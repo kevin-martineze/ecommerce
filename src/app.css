@@ -391,6 +391,15 @@
 	font-family: var(--font-body);
 }
 
+/*
+ * La consola de la plataforma pinta sus páginas directo sobre el gris, sin el
+ * panel blanco del panel de tiendas. La cabecera fija de `PageLayout` toma este
+ * fondo para no dibujar una caja blanca encima.
+ */
+.admin-shell[data-layout='stacked'] {
+	--layout-surface: var(--sidebar);
+}
+
 /* El panel blanco donde va el contenido, como el `SidebarInset` de shadcn. */
 .admin-inset {
 	background-color: var(--background);
