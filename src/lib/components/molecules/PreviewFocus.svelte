@@ -23,7 +23,10 @@
 	const FOCUS_CLASS = 'preview-focus';
 	const LABEL_ATTRIBUTE = 'data-preview-label';
 
-	let marked = $state<HTMLElement | null>(null);
+	// Una referencia al DOM, no estado: nada la pinta. Si fuera `$state`, el efecto
+	// de abajo la leería (en `clear`) y la escribiría (en `show`) en la misma
+	// pasada, y se volvería a disparar sin fin al encontrar la zona.
+	let marked: HTMLElement | null = null;
 
 	function clear() {
 		if (!marked) return;
