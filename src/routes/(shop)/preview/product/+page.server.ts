@@ -5,11 +5,12 @@ import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 
 // Servidor
+import { getProductPreview } from '$lib/server/api/panel-catalog';
 import { getHome, getProduct } from '$lib/server/api/storefront';
-import { orFail, publicContext } from '$lib/server/context';
+import { orFail, panelContext, publicContext } from '$lib/server/context';
 
 export const load: PageServerLoad = async (event) => {
-	const { draftPreview } = await event.parent();
+	const { draftPreview, categories } = await event.parent();
 	const destination = event.request.headers.get('sec-fetch-dest');
 
 	// Solo se entra desde el `iframe` del editor, con el borrador encendido.
@@ -22,7 +23,20 @@ export const load: PageServerLoad = async (event) => {
 	const requested = event.url.searchParams.get('product');
 
 	if (requested) {
-		return { product: orFail(await getProduct(ctx, requested)) };
+		const published = await getProduct(ctx, requested);
+
+		// Un producto en borrador no está en la tienda pública, pero la dueña lo
+		// está editando: se le pide al panel con su sesión, que la cookie
+		// comparte con el subdominio de la tienda.
+		const id = event.url.searchParams.get('id');
+
+		if (!published.ok && published.status === 404 && id && event.locals.session?.storeId) {
+			return {
+				product: orFail(await getProductPreview(panelContext(event), id, categories))
+			};
+		}
+
+		return { product: orFail(published) };
 	}
 
 	// Sin producto elegido se muestra el más reciente: sirve para ver cómo cae
