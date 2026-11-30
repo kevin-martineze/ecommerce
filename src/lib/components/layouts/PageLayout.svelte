@@ -9,6 +9,13 @@ pasa por debajo queda pegado bajo la cabecera, no detrás. Al bajar aparece una
 línea inferior; en reposo no hay línea. En celular la cabecera se va con el
 scroll. `stickyHeader={false}` la deja en el flujo normal.
 
+Si el layout padre tiene barra que se queda arriba (`StackedLayout`, la de la
+plataforma), la cabecera se pega debajo de ella (`--layout-header-h`), no
+detrás. Su fondo es el de la superficie del layout padre (`--layout-surface`,
+o `--background` si no la define), para no dibujar una caja de otro color.
+La altura de la cabecera queda en `--page-header-h`: la columna lateral se
+pega bajo las dos.
+
 La columna `aside` se queda pegada desde `lg` mientras el contenido avanza; en
 celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 -->
@@ -68,15 +75,18 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 			stuck = region.scrollTop > 0;
 		};
 
+		// Con la ventana como región (`StackedLayout`), el evento llega a `window`.
+		const target = region === document.scrollingElement ? window : region;
+
 		onScroll();
-		region.addEventListener('scroll', onScroll, { passive: true });
-		return () => region.removeEventListener('scroll', onScroll);
+		target.addEventListener('scroll', onScroll, { passive: true });
+		return () => target.removeEventListener('scroll', onScroll);
 	});
 </script>
 
 <div
 	data-layout="page"
-	style={header && stickyHeader ? `--layout-header-h: ${headerHeight}px` : undefined}
+	style={header && stickyHeader ? `--page-header-h: ${headerHeight}px` : undefined}
 	class={cn(
 		'mx-auto w-full px-4 pb-8 sm:px-6',
 		!header && 'pt-8',
@@ -92,7 +102,8 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 			bind:offsetHeight={headerHeight}
 			class={cn(
 				'pt-8 pb-6',
-				stickyHeader && 'bg-background md:sticky md:top-0 md:z-10 md:border-b',
+				stickyHeader &&
+					'bg-[var(--layout-surface,var(--background))] md:sticky md:top-[var(--layout-header-h,0px)] md:z-10 md:border-b',
 				stickyHeader && (stuck ? 'md:border-border' : 'md:border-transparent')
 			)}
 		>
@@ -116,7 +127,7 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 				data-slot="aside"
 				data-scroll="fixed"
 				class={cn(
-					'lg:sticky lg:top-[calc(var(--layout-header-h,0px)+1.5rem)] lg:self-start',
+					'lg:sticky lg:top-[calc(var(--layout-header-h,0px)+var(--page-header-h,0px)+1.5rem)] lg:self-start',
 					!asideOnMobile && 'hidden lg:block'
 				)}
 			>
