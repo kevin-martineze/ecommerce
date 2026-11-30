@@ -19,6 +19,9 @@
 	import { Label } from '$lib/components/atoms/label';
 	import ColorField from '$lib/components/molecules/ColorField.svelte';
 
+	// Estado
+	import { FormState } from '$lib/utils/form-state.svelte';
+
 	// Dominio
 	import { INDUSTRIES } from '$lib/domain/industries';
 
@@ -37,11 +40,17 @@
 	 */
 	interface Props {
 		options: ProductOption[];
-		/** Sin ejes que ya estén en uso no se puede quitar nada: lo dirá el servidor. */
-		submitting?: boolean;
 	}
 
-	let { options, submitting = false }: Props = $props();
+	let { options }: Props = $props();
+
+	/**
+	 * Sin vaciar al guardar: los campos de los ejes se crean en el navegador y
+	 * no tienen valor inicial en el HTML, así que `form.reset()` los dejaba en
+	 * blanco —y con ellos los ejes— aunque el servidor ya los tuviera. Un
+	 * segundo «Guardar ejes» habría mandado la lista vacía.
+	 */
+	const saving = new FormState();
 
 	interface EditableValue {
 		value: string;
@@ -57,8 +66,8 @@
 	 * Copia local: mutar el prop sería editar lo que el servidor dijo que hay.
 	 *
 	 * `untrack` porque es una semilla, no una suscripción: cuando el servidor
-	 * responde, la página se recarga y el componente se monta de nuevo con los
-	 * ejes ya guardados. Sin él, lo tecleado se perdería en cada respuesta.
+	 * responde, el componente sigue montado y lo que se ve es lo que se acaba
+	 * de guardar. Sin él, lo tecleado se perdería en cada respuesta.
 	 */
 	let axes = $state<EditableAxis[]>(
 		untrack(() =>
@@ -158,7 +167,12 @@
 	</Card.Header>
 
 	<Card.Content>
-		<form method="POST" action="?/axes" class="space-y-6" use:enhance>
+		<form
+			method="POST"
+			action="?/axes"
+			class="space-y-6"
+			use:enhance={saving.submit({ reset: false })}
+		>
 			<input type="hidden" name="options" value={payload} />
 
 			{#if axes.length === 0}
@@ -243,8 +257,8 @@
 					</Button>
 				{/if}
 
-				<Button type="submit" disabled={submitting}>
-					{submitting ? 'Guardando…' : 'Guardar ejes'}
+				<Button type="submit" disabled={saving.pending}>
+					{saving.pending ? 'Guardando…' : 'Guardar ejes'}
 				</Button>
 
 				{#if axes.length > 0}
