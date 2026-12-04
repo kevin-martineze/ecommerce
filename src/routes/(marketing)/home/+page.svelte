@@ -1,35 +1,32 @@
 <script lang="ts">
 	// Tipos
-	import type { ModuleName } from '$lib/components/molecules/ModuleIcon.svelte';
-	import type { Industry } from '$lib/components/molecules/VariantDemo.svelte';
+	import type { SaleMoment } from '$lib/components/organisms/HeroCommercial.svelte';
 	import type { PageData } from './$types';
-
-	// Iconos
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import BookOpen from '@lucide/svelte/icons/book-open';
-	import Check from '@lucide/svelte/icons/check';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import Coffee from '@lucide/svelte/icons/coffee';
-	import Shirt from '@lucide/svelte/icons/shirt';
-	import Zap from '@lucide/svelte/icons/zap';
 
 	// Componentes
 	import * as Accordion from '$lib/components/atoms/accordion';
 	import { Button } from '$lib/components/atoms/button';
+	import HangTag from '$lib/components/molecules/HangTag.svelte';
 	import OrderCard from '$lib/components/molecules/OrderCard.svelte';
-	import PaymentCard from '$lib/components/molecules/PaymentCard.svelte';
 	import PlanCard from '$lib/components/molecules/PlanCard.svelte';
-	import SectionTag from '$lib/components/molecules/SectionTag.svelte';
-	import StockCard from '$lib/components/molecules/StockCard.svelte';
 	import StoreShowcase from '$lib/components/molecules/StoreShowcase.svelte';
-	import VariantDemo from '$lib/components/molecules/VariantDemo.svelte';
 	import HeroCommercial from '$lib/components/organisms/HeroCommercial.svelte';
-	import ModulesBento from '$lib/components/organisms/ModulesBento.svelte';
 	import MarketingTemplate from '$lib/components/templates/MarketingTemplate.svelte';
 
 	// Dominio
-	import { PHOTO_CUSTOMER_NIGHT, PHOTO_FOUNDER, PHOTO_INDUSTRY } from '$lib/config/photos';
-	import { SHOT_HIGHLIGHTS, SHOT_PRODUCT_MOBILE } from '$lib/config/screenshots';
+	import { MOCKUP_HOST, MOCKUP_STORE } from '$lib/config/mockup';
+	import {
+		PHOTO_CUSTOMER_NIGHT,
+		PHOTO_FOUNDER,
+		PHOTO_INDUSTRY,
+		PHOTO_SHOP
+	} from '$lib/config/photos';
+	import {
+		SHOT_CATALOG_MOBILE,
+		SHOT_COVER,
+		SHOT_HIGHLIGHTS,
+		SHOT_PRODUCT_MOBILE
+	} from '$lib/config/screenshots';
 	import { TRIAL_DAYS } from '$lib/domain/account';
 
 	// Utilidades
@@ -41,81 +38,111 @@
 
 	let { data }: Props = $props();
 
+	const DOMAIN = MOCKUP_HOST.slice(MOCKUP_STORE.slug.length + 1);
+
 	/**
-	 * Los cuatro módulos del bento, cada uno con su mini-vista del panel
-	 * (`ModulesBento`). Los demás —cupones, colecciones, avisos, equipo— se
-	 * nombran en una línea: cuatro fichas y una cifra caben de un vistazo;
-	 * ocho, no.
+	 * La vitrina de la portada: tres tiendas de rubros que se venden distinto,
+	 * cada una con su etiqueta. Son las mismas tiendas y los mismos productos
+	 * del comercial, para que la página cuente una sola historia.
+	 *
+	 * Cada etiqueta cuelga donde no tapa a nadie: `tagAt` es su esquina.
 	 */
-	const modulos: { modulo: ModuleName; title: string; detail: string }[] = [
+	const windows = [
 		{
-			modulo: 'catalogo',
+			id: 'ropa',
+			photo: PHOTO_SHOP.clothing,
+			host: MOCKUP_HOST,
+			product: 'Blusa Vera',
+			price: 89900,
+			tagAt: 'bottom-4 left-4 origin-bottom-left'
+		},
+		{
+			id: 'cafe',
+			photo: PHOTO_SHOP.coffee,
+			host: `ladera.${DOMAIN}`,
+			product: 'Café de origen 500 g',
+			price: 42000,
+			tagAt: 'bottom-4 left-4 origin-bottom-left'
+		},
+		{
+			id: 'libros',
+			photo: PHOTO_SHOP.books,
+			host: `paramo.${DOMAIN}`,
+			product: 'Cuaderno de viaje',
+			price: 58000,
+			// La lectora está abajo, en el centro de la foto.
+			tagAt: 'top-4 right-4 origin-top-right'
+		}
+	];
+
+	/**
+	 * La venta del comercial, quieta y con su hora. Es secuencia de verdad
+	 * —de noche a la mañana—, por eso va en una lista ordenada. Mientras el
+	 * comercial corre, el paso que está contando se marca (`moment`).
+	 */
+	const sale: { id: SaleMoment; time: string; title: string; detail: string }[] = [
+		{
+			id: 'enlace',
+			time: '23:39',
+			title: 'Le comparten tu tienda por chat',
+			detail:
+				'Valentina abre el enlace y ve fotos, precios y tallas. No tiene que escribirte para preguntar.'
+		},
+		{
+			id: 'pago',
+			time: '23:41',
+			title: 'Elige talla y color, y paga',
+			detail:
+				'Con tarjeta, transferencia o billetera, por tu propia cuenta de Wompi. La plata llega directo a ti.'
+		},
+		{
+			id: 'inventario',
+			time: '23:41',
+			title: 'El inventario se descuenta solo',
+			detail: 'La blusa verde en talla M baja a 3. Si se agota, la tienda lo dice por ti.'
+		},
+		{
+			id: 'pedido',
+			time: '07:30',
+			title: 'Te despiertas con el pedido pagado',
+			detail: 'Lo confirmas y lo despachas desde el celular.'
+		}
+	];
+
+	let moment = $state<SaleMoment | null>(null);
+
+	/**
+	 * Lo que se ve en la tienda de ejemplo, en el orden en que está pintado:
+	 * el celular de la izquierda, el navegador y el celular de la derecha.
+	 */
+	const storeNotes = [
+		{
+			title: 'El catálogo, con filtros',
+			detail: 'Para que encuentren rápido lo que buscan, desde el celular.'
+		},
+		{
+			title: 'Una dirección con tu nombre',
+			detail: `${MOCKUP_HOST}: la pones en tu bio y la mandas por chat.`
+		},
+		{
+			title: 'Cada producto, completo',
+			detail: 'Fotos, tallas y colores, el precio con su descuento y el botón para agregar.'
+		}
+	];
+
+	/**
+	 * Lo que reemplaza al cuaderno. Cuatro y una línea con el resto: ocho
+	 * renglones no se leen de un vistazo.
+	 */
+	const modules = [
+		{
 			title: 'Catálogo',
 			detail: 'Cada producto se divide por lo que tú decidas: talla, color, peso, formato.'
 		},
-		{
-			modulo: 'inventario',
-			title: 'Inventario',
-			detail: 'Existencias por variación, con aviso cuando queda poco.'
-		},
-		{
-			modulo: 'pedidos',
-			title: 'Pedidos',
-			detail: 'Pagados en línea o por WhatsApp, cada uno con su estado.'
-		},
-		{
-			modulo: 'envios',
-			title: 'Envíos',
-			detail: 'Zonas con su costo y envío gratis desde un monto.'
-		}
+		{ title: 'Inventario', detail: 'Existencias por variación, con aviso cuando queda poco.' },
+		{ title: 'Pedidos', detail: 'Pagados en línea o por WhatsApp, cada uno con su estado.' },
+		{ title: 'Envíos', detail: 'Zonas con su costo y envío gratis desde un monto.' }
 	];
-
-	/**
-	 * Tres rubros que se dividen distinto. Decir «sirve para cualquier
-	 * producto» no convence a nadie; ver la ficha cambiar, sí.
-	 */
-	const industries: {
-		id: Industry;
-		icon: typeof Shirt;
-		displayName: string;
-		axis: string;
-		title: string;
-		detail: string;
-	}[] = [
-		{
-			id: 'clothing',
-			icon: Shirt,
-			displayName: 'Ropa y calzado',
-			axis: 'Talla y color',
-			title: 'Una blusa se vende por talla y color',
-			detail:
-				'Cada combinación con su existencia. Cuando se acaba la M verde, la tienda lo dice sola y sigue vendiendo las demás.'
-		},
-		{
-			id: 'coffee',
-			icon: Coffee,
-			displayName: 'Café y alimentos',
-			axis: 'Molienda y peso',
-			title: 'Un café, por molienda y por peso',
-			detail:
-				'Tú declaras los ejes que uses y el precio de cada presentación. La tienda arma las opciones; tú no repites productos.'
-		},
-		{
-			id: 'single',
-			icon: BookOpen,
-			displayName: 'Libros y piezas únicas',
-			axis: 'Sin variaciones',
-			title: 'Un libro no se divide en nada',
-			detail:
-				'Productos de una sola existencia, sin talla ni color. Se venden una vez y salen de la vitrina solos.'
-		}
-	];
-
-	/** Lo que de verdad pide el registro para tener la tienda andando. */
-	const steps = ['Nombras tu tienda', 'Subes fotos y precios', 'Compartes el enlace'];
-
-	let activeIndustry = $state(0);
-	const industry = $derived(industries[activeIndustry]);
 
 	const guarantees = [
 		{
@@ -168,7 +195,7 @@
 </script>
 
 <svelte:head>
-	<title>Globerce — Que te compren sin esperar tu respuesta</title>
+	<title>Globerce — Una tienda a la altura de lo que haces</title>
 	<meta
 		name="description"
 		content="Crea tu tienda online en minutos: subes tus fotos, pones precios y compartes el enlace. Pagos en línea directo a tu cuenta, {TRIAL_DAYS} días gratis y sin comisión por venta."
@@ -178,7 +205,7 @@
 	     donde va a llegar casi todo el mundo. -->
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Globerce" />
-	<meta property="og:title" content="Que te compren sin esperar tu respuesta" />
+	<meta property="og:title" content="Una tienda a la altura de lo que haces" />
 	<meta
 		property="og:description"
 		content="Crea tu tienda online en minutos, vendas ropa, café o libros. {TRIAL_DAYS} días gratis, sin comisión por venta."
@@ -188,280 +215,225 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
+<!-- La portada como vitrina: un titular enorme, fotos grandes de tiendas
+     reales con su etiqueta de precio, y una sola cosa que se mueve, el
+     comercial, en su banda Botella. Todo lo demás está quieto. -->
 <MarketingTemplate signedIn={data.signedIn}>
-	<!-- Portada en pizarra, en dos tiempos. Primero, el comercial a
-	     pantalla completa: la tienda sale del celular, la clienta compra
-	     sola y a la dueña le llega el pedido pagado (`HeroCommercial`).
-	     Al bajar, lo que se promete: el titular dice para qué sirve, el
-	     subtítulo cómo se hace y los tres pasos lo confirman. -->
-	<section class="marketing-dark">
-		<HeroCommercial next="empieza" />
-	</section>
-
-	<section id="empieza" class="marketing-dark bg-background text-foreground py-16 md:py-24">
-		<div class="mx-auto max-w-6xl px-4 text-center sm:px-6" data-reveal>
-			<p
-				class="border-primary/30 bg-primary/10 text-primary inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium"
-			>
-				<Zap class="size-4" aria-hidden="true" />
-				Tu tienda online en minutos · {TRIAL_DAYS} días gratis
-			</p>
-
-			<h1 class="mx-auto mt-6 max-w-4xl text-4xl text-balance sm:text-5xl md:text-6xl lg:text-7xl">
-				Que te compren <em class="text-primary">sin esperar tu respuesta</em>
+	<!-- Portada: el titular a todo el ancho y debajo la vitrina. -->
+	<section class="pt-28 pb-20 md:pt-36 md:pb-28">
+		<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+			<h1 class="headline">
+				Una tienda a la altura <span class="md:block">de lo que haces</span>
 			</h1>
 
-			<p class="text-muted-foreground mx-auto mt-6 max-w-xl text-lg text-pretty md:text-xl">
-				Subes tus fotos, pones precios y compartes el enlace: Globerce arma tu tienda y te pagan en
-				línea. Sin saber de tecnología y sin comisión por venta.
-			</p>
+			<div
+				class="mt-8 flex flex-col gap-8 md:mt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-16"
+			>
+				<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty md:text-xl">
+					Tus fotos, tus precios y tu nombre en una tienda que se ve como una marca grande, aunque
+					la manejes desde el celular.
+				</p>
 
-			<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-				<Button href="/signup" size="lg" class="h-12 px-7 text-base">
-					Crea tu tienda gratis
-					<ArrowRight class="size-4" />
-				</Button>
-				{#if data.demoUrl}
-					<Button href={data.demoUrl} variant="outline" size="lg" class="h-12 px-7 text-base">
-						Ver una tienda
-					</Button>
-				{:else}
-					<Button href="#precios" variant="outline" size="lg" class="h-12 px-7 text-base">
-						Ver precios
-					</Button>
-				{/if}
+				<div class="flex flex-col gap-3 lg:items-end">
+					<div class="flex flex-col gap-3 sm:flex-row">
+						<Button href="/signup" size="lg" class="h-12 px-7 text-base">
+							Crea tu tienda gratis
+						</Button>
+						{#if data.demoUrl}
+							<Button href={data.demoUrl} variant="outline" size="lg" class="h-12 px-7 text-base">
+								Ver una tienda
+							</Button>
+						{:else}
+							<Button href="#precios" variant="outline" size="lg" class="h-12 px-7 text-base">
+								Ver precios
+							</Button>
+						{/if}
+					</div>
+					<p class="text-muted-foreground text-sm">
+						{TRIAL_DAYS} días gratis, sin comisión por venta.
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- La vitrina. En celular se desliza de lado, una tienda por vez y la
+		     siguiente asomando. Sin `tabindex`: Chrome y Firefox ya dejan enfocar
+		     con el teclado un carril sin nada enfocable adentro, y moverlo con
+		     las flechas. -->
+		<div
+			role="region"
+			aria-label="Tiendas en Globerce"
+			class="windows focus-visible:ring-ring mx-auto mt-12 max-w-[88rem] overflow-x-auto outline-none focus-visible:ring-2 md:mt-16 md:overflow-visible md:px-6 lg:px-10"
+		>
+			<ul class="flex w-max gap-3 px-4 md:grid md:w-auto md:grid-cols-3 md:gap-4 md:px-0">
+				{#each windows as shop (shop.id)}
+					<li class="relative w-[78vw] flex-none snap-start sm:w-[45vw] md:w-auto">
+						<img
+							src={shop.photo.src}
+							srcset={shop.photo.srcset}
+							sizes="(min-width: 768px) 30vw, 78vw"
+							width={shop.photo.width}
+							height={shop.photo.height}
+							alt={shop.photo.alt}
+							decoding="async"
+							class="aspect-[4/5] w-full rounded-lg object-cover"
+						/>
+						<HangTag
+							host={shop.host}
+							product={shop.product}
+							price={shop.price}
+							class={cn('absolute md:max-lg:scale-[0.85]', shop.tagAt)}
+						/>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</section>
+
+	<!-- La banda Botella: la venta contada dos veces. A la derecha el
+	     comercial, alto como una historia de celular; a la izquierda la misma
+	     venta en pasos, con su hora, que se marcan a medida que el comercial
+	     los cuenta. Quieto, se lee igual.
+	     El comercial no va en una caja: la banda es su pizarra, más oscura en
+	     los bordes, y detrás de él se aclara (`.escena`). -->
+	<section
+		id="como-funciona"
+		class="pizarra vitrina-dark text-foreground isolate overflow-x-clip py-20 md:py-28"
+	>
+		<div
+			class="mx-auto grid max-w-[88rem] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-20 lg:px-10"
+		>
+			<div>
+				<h2 class="section-title max-w-[14ch]">Una venta mientras duermes</h2>
+				<p class="text-muted-foreground mt-5 max-w-[34rem] text-lg text-pretty">
+					Así le llega un pedido a una tienda de ropa en Globerce, de la primera visita al despacho.
+				</p>
 			</div>
 
-			<ol
-				class="text-muted-foreground mt-10 flex flex-col items-center justify-center gap-3 text-sm sm:flex-row sm:gap-4"
+			<!-- Angosto, así el comercial compone en vertical. En escritorio
+			     toma el alto de la ventana para verse entero. -->
+			<div
+				class="escena relative mx-auto aspect-[27/44] w-full max-w-[25rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:h-[min(46rem,calc(100svh-8rem))] lg:self-center"
 			>
-				{#each steps as step, index (step)}
-					<li class="flex items-center gap-2.5">
-						<span
-							class="bg-secondary text-foreground flex size-7 flex-none items-center justify-center rounded-full text-xs font-semibold tabular-nums"
-						>
-							{index + 1}
-						</span>
-						{step}
-						{#if index < steps.length - 1}
-							<ChevronRight class="hidden size-4 opacity-50 sm:block" aria-hidden="true" />
-						{/if}
+				<HeroCommercial onMoment={(next) => (moment = next)} />
+			</div>
+
+			<ol class="lg:col-start-1 lg:row-start-2 lg:self-end">
+				{#each sale as step (step.id)}
+					<li
+						class={cn(
+							'border-l-2 py-4 pl-5 motion-safe:transition-[opacity,border-color] motion-safe:duration-500',
+							moment === step.id ? 'border-primary' : 'border-border',
+							moment !== null && moment !== step.id && 'opacity-45'
+						)}
+					>
+						<p class="text-muted-foreground text-sm tabular-nums">{step.time}</p>
+						<h3 class="mt-1 text-xl text-balance">{step.title}</h3>
+						<p class="text-muted-foreground mt-1.5 max-w-[46ch] text-pretty">{step.detail}</p>
 					</li>
 				{/each}
 			</ol>
 		</div>
 	</section>
 
-	<!-- Bento: la cifra $0 alta a la izquierda —no es una función, es lo
-	     que no cobramos— y cuatro módulos con su mini-vista del panel. En
-	     celular, un slide horizontal (`ModulesBento`). -->
-	<section id="incluye" class="py-16 md:py-24">
-		<div class="mx-auto max-w-6xl px-4 sm:px-6" data-reveal>
-			<h2 class="mx-auto max-w-lg text-center text-3xl text-balance md:text-4xl">
-				Todo lo que hoy llevas en cuadernos, <span class="text-muted-foreground"
-					>en un solo lugar</span
-				>
-			</h2>
-
-			<ModulesBento {modulos} />
-
-			<p class="text-muted-foreground mt-6 text-center text-sm">
-				Y también cupones, colecciones, avisos de reposición y equipo con permisos.
+	<!-- La tienda terminada, en capturas de una tienda de verdad
+	     (`StoreShowcase`), sobre la foto de un perchero: la tienda de
+	     siempre, detrás, y la de Globerce, delante. La foto va desenfocada y
+	     oscurecida para que mande lo de adelante. -->
+	<section id="tu-tienda" class="pt-20 md:pt-28">
+		<div
+			class="mx-auto grid max-w-[88rem] gap-5 px-4 sm:px-6 lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-10"
+		>
+			<h2 class="section-title text-balance lg:col-span-7">Tu tienda, con tu nombre y tus fotos</h2>
+			<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty lg:col-span-5">
+				Así se ve {MOCKUP_STORE.name}, una tienda de ropa hecha con Globerce. La tuya lleva tu
+				nombre, tus fotos y tus colores.
 			</p>
 		</div>
-	</section>
 
-	<!-- Cómo funciona, en tres piezas: la vitrina grande y dos fichas. -->
-	<section id="como-funciona" class="py-16 md:py-24">
-		<div class="mx-auto max-w-6xl px-4 sm:px-6">
-			<div class="max-w-2xl" data-reveal>
-				<SectionTag label="Cómo funciona" />
-				<h2 class="mt-3 text-3xl md:text-5xl">De tus fotos a tu primer pedido</h2>
-				<p class="text-muted-foreground mt-4 text-lg text-pretty">
-					Tres pasos. Sin saber de tecnología.
-				</p>
-			</div>
+		<div class="relative isolate mt-12 overflow-hidden py-14 md:mt-16 md:py-24">
+			<img
+				src={PHOTO_INDUSTRY.clothing.src}
+				srcset={PHOTO_INDUSTRY.clothing.srcset}
+				sizes="100vw"
+				width={PHOTO_INDUSTRY.clothing.width}
+				height={PHOTO_INDUSTRY.clothing.height}
+				alt={PHOTO_INDUSTRY.clothing.alt}
+				loading="lazy"
+				decoding="async"
+				class="absolute inset-0 -z-10 size-full scale-110 object-cover object-[center_35%] blur-[3px] brightness-60"
+			/>
 
-			<div
-				class="marketing-dark bg-background text-foreground mt-10 grid gap-8 overflow-hidden rounded-lg p-6 md:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center"
-				data-reveal
-			>
-				<div>
-					<p class="text-primary text-sm font-semibold tabular-nums">01</p>
-					<h3 class="mt-2 text-2xl md:text-3xl">Subes tus productos y ya tienes tienda</h3>
-					<p class="text-muted-foreground mt-3 text-pretty">
-						Fotos, precios y las variaciones que uses. Queda en tu dirección propia, lista para
-						ponerla en tu bio.
-					</p>
-					{#if data.demoUrl}
-						<Button href={data.demoUrl} variant="outline" class="mt-6 h-11 px-6">
-							Ver una tienda
-						</Button>
-					{/if}
-				</div>
-				<div class="lg:pl-4">
-					<StoreShowcase desktop={SHOT_HIGHLIGHTS} mobile={SHOT_PRODUCT_MOBILE} />
-				</div>
-			</div>
-
-			<div class="mt-4 grid gap-4 lg:grid-cols-12" data-reveal-group>
-				<div class="bg-secondary flex flex-col gap-8 rounded-lg p-6 md:p-8 lg:col-span-7">
-					<div class="mx-auto w-full max-w-sm">
-						<StockCard />
-					</div>
-					<div>
-						<p class="text-primary text-sm font-semibold tabular-nums">02</p>
-						<h3 class="mt-2 text-xl md:text-2xl">El inventario se descuenta solo</h3>
-						<p class="text-muted-foreground mt-2 text-pretty">
-							Cada venta baja la existencia de esa variación. Cuando queda poco te avisa; cuando se
-							agota, la tienda lo dice por ti.
-						</p>
-					</div>
-				</div>
-
-				<div class="bg-secondary flex flex-col gap-8 rounded-lg p-6 md:p-8 lg:col-span-5">
-					<div class="mx-auto w-full max-w-xs">
-						<PaymentCard />
-					</div>
-					<div>
-						<p class="text-primary text-sm font-semibold tabular-nums">03</p>
-						<h3 class="mt-2 text-xl md:text-2xl">Te pagan en línea, directo a tu cuenta</h3>
-						<p class="text-muted-foreground mt-2 text-pretty">
-							Tarjeta, transferencia o billetera, con tu propia cuenta de Wompi. Quien prefiera
-							escribirte por WhatsApp, también puede.
-						</p>
-					</div>
-				</div>
-			</div>
+			<StoreShowcase
+				desktop={SHOT_COVER}
+				highlights={SHOT_HIGHLIGHTS}
+				catalog={SHOT_CATALOG_MOBILE}
+				product={SHOT_PRODUCT_MOBILE}
+				class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-10"
+			/>
 		</div>
+
+		<dl
+			class="mx-auto grid max-w-[88rem] gap-8 px-4 py-12 sm:grid-cols-3 sm:gap-6 sm:px-6 md:py-16 lg:gap-10 lg:px-10"
+		>
+			{#each storeNotes as note (note.title)}
+				<div>
+					<dt class="font-semibold">{note.title}</dt>
+					<dd class="text-muted-foreground mt-1.5 max-w-[36ch] text-pretty">{note.detail}</dd>
+				</div>
+			{/each}
+		</dl>
 	</section>
 
-	<!-- Banda oscura: el panel cabe en el celular. A la derecha, la dueña
-	     empacando un pedido con el celular en la mano, y encima, en claro
-	     para que se lea sobre la pizarra, el pedido que le acaba de llegar. -->
-	<section
-		id="celular"
-		class="marketing-dark bg-background text-foreground overflow-hidden py-16 md:py-24"
-	>
-		<div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 md:grid-cols-2 md:items-center">
-			<div data-reveal>
-				<SectionTag label="Desde el celular" />
-				<h2 class="mt-3 text-3xl md:text-5xl">Todo desde tu celular</h2>
-				<p class="text-muted-foreground mt-4 text-lg text-pretty">
-					El pedido te llega, lo confirmas y lo despachas sin abrir un computador.
-				</p>
-
-				<ul class="mt-8 space-y-4">
-					{#each ['Subes las fotos desde la galería.', 'Cada pedido llega escrito, con el total y el envío.', 'Invitas a quien te ayuda, con su propio acceso.'] as punto (punto)}
-						<li class="flex items-start gap-3">
-							<Check class="text-primary mt-0.5 size-5 flex-none" aria-hidden="true" />
-							<span>{punto}</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
-
-			<div class="relative sm:pb-10" data-reveal>
+	<!-- Lo que va en el panel, junto a la foto de quien lo usa y el pedido que
+	     le acaba de llegar. Sin tarjetas: cada módulo es un renglón. -->
+	<section id="incluye" class="py-20 md:py-28">
+		<div
+			class="mx-auto grid max-w-[88rem] gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-10"
+		>
+			<div class="relative pb-10 sm:max-w-md lg:col-span-5 lg:max-w-none">
 				<img
 					src={PHOTO_FOUNDER.src}
 					srcset={PHOTO_FOUNDER.srcset}
-					sizes="(min-width: 768px) 28rem, 90vw"
+					sizes="(min-width: 1024px) 38vw, 100vw"
 					width={PHOTO_FOUNDER.width}
 					height={PHOTO_FOUNDER.height}
 					alt={PHOTO_FOUNDER.alt}
 					loading="lazy"
 					decoding="async"
-					class="aspect-[4/5] w-full rounded-lg object-cover sm:ml-auto sm:w-10/12"
+					class="aspect-[4/5] w-full rounded-lg object-cover"
 				/>
-				<div
-					class="marketing-light relative z-10 mx-4 -mt-16 sm:absolute sm:bottom-0 sm:left-0 sm:mx-0 sm:mt-0 sm:w-72"
-				>
-					<OrderCard />
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- Para quién es: tres rubros, y la ficha cambia con cada uno. -->
-	<section id="que-vendes" class="py-16 md:py-24">
-		<div class="mx-auto max-w-6xl px-4 sm:px-6">
-			<div class="bg-secondary grid gap-1 rounded-lg p-1 sm:grid-cols-3" role="tablist" data-reveal>
-				{#each industries as item, index (item.id)}
-					<button
-						type="button"
-						role="tab"
-						aria-selected={index === activeIndustry}
-						aria-controls="rubro-panel"
-						onclick={() => (activeIndustry = index)}
-						class={cn(
-							'flex items-center gap-3 rounded-[calc(var(--radius)-4px)] px-4 py-3 text-left text-sm font-medium transition-colors',
-							index === activeIndustry
-								? 'bg-background text-foreground shadow-sm'
-								: 'text-muted-foreground hover:bg-background/60'
-						)}
-					>
-						<item.icon class="size-5 flex-none" aria-hidden="true" />
-						{item.displayName}
-					</button>
-				{/each}
+				<OrderCard class="absolute inset-x-4 bottom-0 sm:right-auto sm:w-72 lg:-left-6" />
 			</div>
 
-			<div
-				id="rubro-panel"
-				role="tabpanel"
-				class="mt-10 grid gap-10 md:grid-cols-[1fr_1.4fr] md:items-center"
-			>
-				{#key industry.id}
-					<div class="fade-up">
-						<SectionTag label={industry.axis} />
-						<h2 class="mt-3 text-3xl md:text-4xl">{industry.title}</h2>
-						<p class="text-muted-foreground mt-4 text-lg text-pretty">{industry.detail}</p>
-						<Button href="/signup" size="lg" class="mt-8 h-12 px-7 text-base">
-							Empieza gratis
-							<ArrowRight class="size-4" />
-						</Button>
-					</div>
-				{/key}
+			<div class="lg:col-span-6 lg:col-start-7">
+				<h2 class="section-title text-balance">
+					Todo lo que hoy llevas en cuadernos, en un solo lugar
+				</h2>
 
-				<!-- Detrás de la ficha, el lugar donde se vende eso: las tres fotos
-				     están montadas y se cruzan al cambiar de pestaña, así no hay
-				     un hueco mientras carga la siguiente. -->
-				<div
-					class="bg-secondary relative isolate flex items-center justify-center overflow-hidden rounded-lg p-6 md:min-h-[460px] md:p-10"
-				>
-					{#each industries as item, index (item.id)}
-						<img
-							src={PHOTO_INDUSTRY[item.id].src}
-							srcset={PHOTO_INDUSTRY[item.id].srcset}
-							sizes="(min-width: 768px) 36rem, 100vw"
-							width={PHOTO_INDUSTRY[item.id].width}
-							height={PHOTO_INDUSTRY[item.id].height}
-							alt={PHOTO_INDUSTRY[item.id].alt}
-							loading="lazy"
-							decoding="async"
-							class={cn(
-								'absolute inset-0 -z-10 size-full object-cover transition-opacity duration-500',
-								index === activeIndustry ? 'opacity-100' : 'opacity-0'
-							)}
-						/>
+				<dl class="border-border mt-10 border-t">
+					{#each modules as item (item.title)}
+						<div class="border-border grid gap-1 border-b py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+							<dt class="text-xl font-semibold tracking-tight">{item.title}</dt>
+							<dd class="text-muted-foreground text-pretty sm:pt-0.5">{item.detail}</dd>
+						</div>
 					{/each}
-					<div class="bg-foreground/20 absolute inset-0 -z-10" aria-hidden="true"></div>
+				</dl>
 
-					{#key industry.id}
-						<VariantDemo industry={industry.id} class="fade-up" />
-					{/key}
-				</div>
+				<p class="text-muted-foreground mt-6 text-pretty">
+					Y también cupones, colecciones, avisos de reposición y equipo con permisos.
+				</p>
 			</div>
 		</div>
 	</section>
 
-	<!-- Precios sobre lino: los tres planes, del panel. -->
-	<section id="precios" class="bg-secondary py-16 md:py-24">
-		<div class="mx-auto max-w-6xl px-4 sm:px-6" data-reveal>
-			<div class="mx-auto mb-12 max-w-2xl text-center">
-				<div class="flex justify-center"><SectionTag label="Precios" /></div>
-				<h2 class="mt-3 text-3xl md:text-5xl">Una mensualidad, sin comisión por venta</h2>
-				<p class="text-muted-foreground mx-auto mt-4 max-w-lg text-lg text-pretty">
+	<!-- Precios en Niebla: los planes, del panel, y debajo lo que no cambia
+	     con ninguno. -->
+	<section id="precios" class="bg-secondary py-20 md:py-28">
+		<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+			<div class="mb-12 max-w-3xl">
+				<h2 class="section-title text-balance">Una mensualidad, sin comisión por venta</h2>
+				<p class="text-muted-foreground mt-5 max-w-lg text-lg text-pretty">
 					Empiezas con {TRIAL_DAYS} días gratis. Lo que vendas es tuyo.
 				</p>
 			</div>
@@ -473,63 +445,37 @@
 					No pudimos cargar los precios. Escríbenos y te los contamos.
 				</p>
 			{:else}
-				<div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
+				<div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#each data.plans as plan, index (plan.code)}
 						<PlanCard {plan} featured={index === data.plans.length - 1} />
 					{/each}
 				</div>
 			{/if}
 
-			<p class="text-muted-foreground mt-8 text-center text-sm">
+			<p class="text-muted-foreground mt-6 text-sm">
 				Al llegar a un límite no se borra nada: solo no puedes crear más hasta cambiar de plan.
 			</p>
-		</div>
-	</section>
 
-	<!-- Lo que no cambia con el plan: tres garantías y la franja, que es la
-	     que lleva el botón. -->
-	<section class="py-16 md:py-24">
-		<div class="mx-auto max-w-6xl px-4 sm:px-6">
-			<div class="max-w-2xl" data-reveal>
-				<SectionTag label="Sin letra pequeña" />
-				<h2 class="mt-3 text-3xl md:text-5xl">Lo que no cambia con el plan</h2>
-			</div>
-
-			<ul class="mt-10 grid gap-4 md:grid-cols-3" data-reveal-group>
-				{#each guarantees as guarantee (guarantee.title)}
-					<li class="bg-secondary flex flex-col justify-between gap-16 rounded-lg p-7">
-						<h3 class="max-w-[12ch] text-xl md:text-2xl">{guarantee.title}</h3>
-						<p class="text-muted-foreground text-pretty">{guarantee.detail}</p>
-					</li>
-				{/each}
-			</ul>
-
-			<div
-				class="bg-primary text-primary-foreground mt-4 flex flex-col items-center justify-between gap-4 rounded-lg px-7 py-6 md:flex-row"
-				data-reveal
-			>
-				<p class="text-center text-lg font-medium md:text-left">
-					{TRIAL_DAYS} días gratis y cancelas cuando quieras. Tu tienda queda lista hoy mismo.
-				</p>
-				<Button
-					href="/signup"
-					size="lg"
-					class="bg-background text-foreground hover:bg-background/90 h-12 flex-none px-7 text-base"
-				>
-					Empieza gratis
-					<ArrowRight class="size-4" />
-				</Button>
+			<div class="border-border mt-16 grid gap-8 border-t pt-10 lg:grid-cols-[16rem_1fr] lg:gap-12">
+				<h3 class="text-2xl text-balance">Lo que no cambia con el plan</h3>
+				<ul class="grid gap-8 sm:grid-cols-3">
+					{#each guarantees as guarantee (guarantee.title)}
+						<li>
+							<p class="font-semibold">{guarantee.title}</p>
+							<p class="text-muted-foreground mt-2 text-pretty">{guarantee.detail}</p>
+						</li>
+					{/each}
+				</ul>
 			</div>
 		</div>
 	</section>
 
 	<!-- Preguntas: el titular a la izquierda, el acordeón a la derecha. -->
-	<section id="preguntas" class="py-16 md:py-24">
-		<div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 md:grid-cols-[1fr_1.4fr]">
-			<div data-reveal>
-				<SectionTag label="Preguntas" />
-				<h2 class="mt-3 text-3xl md:text-5xl">Lo que nos preguntan siempre</h2>
-				<p class="text-muted-foreground mt-4 text-lg text-pretty">
+	<section id="preguntas" class="py-20 md:py-28">
+		<div class="mx-auto grid max-w-[88rem] gap-12 px-4 sm:px-6 md:grid-cols-[1fr_1.4fr] lg:px-10">
+			<div>
+				<h2 class="section-title text-balance">Lo que nos preguntan siempre</h2>
+				<p class="text-muted-foreground mt-5 text-lg text-pretty">
 					¿Te queda alguna? Escríbenos antes de crear la tienda.
 				</p>
 				<Button href="/contact" variant="outline" size="lg" class="mt-8 h-12 px-7 text-base">
@@ -537,7 +483,7 @@
 				</Button>
 			</div>
 
-			<Accordion.Root type="single" class="border-border border-t" data-reveal>
+			<Accordion.Root type="single" class="border-border border-t">
 				{#each questions as item (item.question)}
 					<Accordion.Item value={item.question}>
 						<Accordion.Trigger class="py-5 text-base font-medium hover:no-underline">
@@ -552,12 +498,10 @@
 		</div>
 	</section>
 
-	<!-- Cierre en pizarra: el mismo golpe de contraste con el que abre, sobre
-	     la clienta que compra a las once de la noche. La foto se apaga
-	     hacia la izquierda, donde va el texto, y se funde abajo con el pie. -->
-	<section
-		class="marketing-dark bg-background text-foreground relative isolate overflow-hidden py-24 md:py-36"
-	>
+	<!-- Cierre: la clienta que compra de noche, a sangre. En escritorio la
+	     foto llena la banda y se apaga en Botella solo a la izquierda, donde va
+	     el texto; en celular va encima del texto, entera. -->
+	<section class="vitrina-dark bg-background text-foreground relative isolate overflow-hidden">
 		<img
 			src={PHOTO_CUSTOMER_NIGHT.src}
 			srcset={PHOTO_CUSTOMER_NIGHT.srcset}
@@ -567,30 +511,73 @@
 			alt={PHOTO_CUSTOMER_NIGHT.alt}
 			loading="lazy"
 			decoding="async"
-			class="absolute inset-0 -z-10 size-full object-cover object-[70%_center]"
+			class="aspect-video w-full object-cover md:absolute md:inset-0 md:-z-10 md:aspect-auto md:h-full md:object-[center_40%]"
 		/>
 		<div
-			class="bg-background/80 md:from-background md:via-background/85 absolute inset-0 -z-10 md:bg-transparent md:bg-linear-to-r md:to-transparent"
-			aria-hidden="true"
-		></div>
-		<div
-			class="from-background absolute inset-x-0 bottom-0 -z-10 h-24 bg-linear-to-t"
+			class="md:from-background md:via-background/80 absolute inset-0 -z-10 hidden md:block md:bg-linear-to-r md:via-35% md:to-transparent md:to-55%"
 			aria-hidden="true"
 		></div>
 
-		<div class="mx-auto max-w-6xl px-4 sm:px-6" data-reveal>
-			<div class="max-w-xl">
-				<h2 class="text-4xl text-balance md:text-6xl">Abre tu tienda hoy</h2>
-				<p class="text-muted-foreground mt-5 text-lg text-pretty md:text-xl">
-					Nadie compra a las once de la noche si tiene que esperar tu respuesta.
+		<div class="mx-auto max-w-[88rem] px-4 py-16 sm:px-6 md:py-40 lg:px-10">
+			<!-- Angosto: así el texto queda sobre la parte oscura y la clienta
+			     se ve sin velo. -->
+			<div>
+				<h2 class="section-title">Abre tu tienda hoy</h2>
+				<p class="text-muted-foreground mt-5 max-w-md text-lg text-pretty md:text-xl">
+					Subes tus fotos hoy y mañana ya tienes dónde mandar a quien te pregunte.
 				</p>
-				<div class="mt-8">
-					<Button href="/signup" size="lg" class="h-12 px-7 text-base">
-						Empieza gratis
-						<ArrowRight class="size-4" />
-					</Button>
-				</div>
+				<Button href="/signup" size="lg" class="mt-8 h-12 px-7 text-base">
+					Crea tu tienda gratis
+				</Button>
 			</div>
 		</div>
 	</section>
 </MarketingTemplate>
+
+<style>
+	/*
+	 * El titular de la portada es lo único grande de verdad: a todo el ancho,
+	 * apretado, en dos renglones desde `md`. Lo demás de la página es
+	 * tranquilo para que esto se note.
+	 */
+	.headline {
+		font-size: clamp(3rem, 7.6vw, 8.25rem);
+		line-height: 0.92;
+		letter-spacing: -0.05em;
+	}
+
+	.section-title {
+		font-size: clamp(2.25rem, 4.4vw, 4rem);
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+
+	/* La vitrina se desliza de a una tienda en celular. */
+	.windows {
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: 1rem;
+		scrollbar-width: none;
+	}
+
+	.windows::-webkit-scrollbar {
+		display: none;
+	}
+
+	/*
+	 * La pizarra del comercial, a lo ancho de la banda: Botella hundido hacia
+	 * negro, el mismo fondo que antes pintaba el comercial dentro de su caja.
+	 */
+	.pizarra {
+		background: color-mix(in oklab, var(--background) 58%, black);
+	}
+
+	/* Detrás del comercial la pizarra se aclara a Botella y se funde sola. */
+	.escena::before {
+		content: '';
+		position: absolute;
+		inset: -20% -70%;
+		z-index: -1;
+		background: radial-gradient(closest-side, var(--background) 30%, transparent 100%);
+		pointer-events: none;
+	}
+</style>

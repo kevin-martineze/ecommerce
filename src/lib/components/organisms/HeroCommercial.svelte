@@ -1,10 +1,14 @@
+<script lang="ts" module>
+	/** Los pasos de la venta que cuenta el comercial, en el orden en que pasan. */
+	export type SaleMoment = 'enlace' | 'pago' | 'inventario' | 'pedido';
+</script>
+
 <script lang="ts">
 	// Svelte
 	import { onMount } from 'svelte';
 
 	// Iconos
 	import Check from '@lucide/svelte/icons/check';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
@@ -32,30 +36,37 @@
 	 * paga; a la dueña le llega el pedido pagado; tiendas de otros rubros; la
 	 * promesa; y el cierre con la marca.
 	 *
-	 * Ocupa toda la primera pantalla. El fondo —pizarra y luz— llena el
-	 * marco de borde a borde; las escenas van en un escenario de tamaño fijo
-	 * —1280 × 720 en pantallas anchas, 540 × 880 en el celular— que se escala
-	 * para caber entero debajo de la cabecera. Así cada escena se compone una
-	 * vez, en píxeles, y no se descuadra en ninguna pantalla.
+	 * Llena la caja que le da la página: en la portada, el marco alto junto
+	 * al titular, que así se lee desde el primer segundo y no al terminar el
+	 * comercial. El fondo —pizarra y luz— llena el marco de borde a borde; las
+	 * escenas van en un escenario de tamaño fijo —1280 × 720 en un marco
+	 * ancho, 540 × 880 en uno angosto— que se escala para caber entero. Así
+	 * cada escena se compone una vez, en píxeles, y no se descuadra.
+	 *
+	 * Qué composición usa lo decide el ancho del marco y no el de la ventana:
+	 * en escritorio el marco es una columna angosta y le sienta la vertical.
 	 *
 	 * Cómo se reproduce:
-	 * - Arranca solo al entrar, para todos, y da `VUELTAS` vueltas. Después se
-	 *   queda en el cierre —la marca sobre la luz—, que hace de banner.
+	 * - Arranca solo al entrar y da `LAPS` vueltas. Después se queda en el
+	 *   cierre —la marca sobre la luz—, que hace de banner.
+	 * - Quien pidió al sistema reducir el movimiento ve el banner quieto, y el
+	 *   botón lo pasa una vez si lo pide.
 	 * - El botón de la esquina pausa mientras corre (más de 5 s de movimiento
 	 *   automático lo exigen) y, ya en el banner, lo pasa una vez más.
 	 * - Sin JavaScript, o antes de que cargue GSAP, se ve ese mismo banner.
 	 * - Fuera de la pantalla se pausa solo: no gasta batería a nadie.
 	 *
 	 * Decorativo para lectores de pantalla: lo que cuenta ya lo dice el texto
-	 * de la portada, justo debajo.
+	 * de al lado.
+	 *
+	 * Ese texto puede seguirlo: `onMoment` avisa en qué paso de la venta va
+	 * (`null` en las escenas que no son de la venta). Quieto, no avisa nada.
 	 */
-
 	interface Props {
-		/** El ancla de lo que sigue: la flecha de abajo lleva allí. */
-		next: string;
+		onMoment?: (moment: SaleMoment | null) => void;
 	}
 
-	let { next }: Props = $props();
+	let { onMoment }: Props = $props();
 
 	const DOMAIN = MOCKUP_HOST.slice(MOCKUP_STORE.slug.length + 1);
 
@@ -64,11 +75,13 @@
 		horizontal: { widthPx: 1280, heightPx: 720 },
 		vertical: { widthPx: 540, heightPx: 880 }
 	};
-	/** Lo que tapa la cabecera fija: el escenario se centra debajo. */
-	const HEADER = 64;
 	/** Más grande que esto, las fotos se empiezan a ver blandas. */
 	const MAX_SCALE = 1.25;
-	const VERTICAL = '(max-width: 639px)';
+	/**
+	 * Por debajo de este ancho del marco, la escena va en vertical. Es el
+	 * mismo corte del `@container` del CSS.
+	 */
+	const VERTICAL_BELOW = 640;
 
 	const catalog = [
 		{
@@ -157,6 +170,18 @@
 	const LAPS = 2;
 	/** El segundo del guion en que el cierre ya está armado: el banner. */
 	const BANNER = 27;
+	/**
+	 * Cuándo empieza cada paso de la venta en el guion: el chat y el catálogo
+	 * son el enlace; «quedan 3» es el inventario.
+	 */
+	const MOMENTS: ReadonlyArray<readonly [SaleMoment | null, number]> = [
+		[null, 0],
+		['enlace', 2.6],
+		['pago', 10.5],
+		['inventario', 12.9],
+		['pedido', 14.7],
+		[null, 18.3]
+	];
 
 	let laps = 0;
 	let limit = LAPS;
@@ -186,14 +211,23 @@
 		const rootFrame = marco;
 		const root = scenario;
 
+		// Sin bucle para quien pidió reducir el movimiento: el banner, quieto.
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (reducedMotion) finished = true;
+
+		const isVertical = () => rootFrame.clientWidth < VERTICAL_BELOW;
+
+		/** Arma el guion para la composición del momento; existe cuando carga GSAP. */
+		let build = () => {};
+
 		const measure = () => {
-			const vertical = window.matchMedia(VERTICAL).matches;
-			const { widthPx, heightPx } = vertical ? SCENARIO.vertical : SCENARIO.horizontal;
+			const { widthPx, heightPx } = isVertical() ? SCENARIO.vertical : SCENARIO.horizontal;
 			scaleFactor = Math.min(
 				rootFrame.clientWidth / widthPx,
-				(rootFrame.clientHeight - HEADER) / heightPx,
+				rootFrame.clientHeight / heightPx,
 				MAX_SCALE
 			);
+			build();
 		};
 		const observer = new ResizeObserver(measure);
 		observer.observe(rootFrame);
@@ -207,12 +241,21 @@
 
 			if (isCancelled) return;
 
-			const medios = gsap.matchMedia(rootFrame);
+			let scene: ReturnType<typeof gsap.context> | null = null;
+			let builtVertical: boolean | null = null;
 
-			// Se arma de nuevo si se cruza el corte entre horizontal y vertical:
-			// las escenas cambian de composición y las distancias, de escala.
-			medios.add({ vertical: VERTICAL, horizontal: '(min-width: 640px)' }, (contextText) => {
-				const vertical = contextText.conditions?.vertical === true;
+			// Se arma de nuevo si el marco cruza el corte entre horizontal y
+			// vertical: las escenas cambian de composición y las distancias, de
+			// escala. `gsap.matchMedia` no sirve: mira la ventana, no el marco.
+			build = () => {
+				const vertical = isVertical();
+				if (vertical === builtVertical) return;
+				builtVertical = vertical;
+				scene?.revert();
+				scene = gsap.context(() => buildScene(vertical), rootFrame);
+			};
+
+			const buildScene = (vertical: boolean) => {
 				/** Desplazamientos de la luz: en vertical hay menos ancho. */
 				const k = vertical ? 0.45 : 1;
 				const TEAL = getComputedStyle(root).getPropertyValue('--primary').trim();
@@ -497,16 +540,19 @@
 					() => {
 						laps += 1;
 						if (laps < limit) return;
-						tl.pause();
 						finished = true;
+						apply();
 					},
 					[],
 					BANNER
 				);
 
+				for (const [moment, at] of MOMENTS) tl.call(() => onMoment?.(moment), [], at);
+
 				apply = () => {
 					tl.paused(manualPause || finished || !visible);
-					breather.paused(!visible);
+					// La luz que respira tampoco se mueve sola si se pidió quietud.
+					breather.paused(!visible || (reducedMotion && finished));
 				};
 
 				restartLoop = () => {
@@ -518,7 +564,7 @@
 				// banner si ya terminó.
 				if (finished) tl.pause(BANNER);
 				apply();
-			});
+			};
 
 			// Fuera de la pantalla no se mueve: ni batería ni procesador.
 			const vigia = new IntersectionObserver(([entry]) => {
@@ -527,9 +573,11 @@
 			});
 			vigia.observe(rootFrame);
 
+			build();
+
 			clear = () => {
 				vigia.disconnect();
-				medios.revert();
+				scene?.revert();
 			};
 		})();
 
@@ -542,198 +590,196 @@
 </script>
 
 <div bind:this={marco} class="marco relative">
-	<div
-		bind:this={scenario}
-		class="escenario"
-		style:--escala={scaleFactor ?? undefined}
-		aria-hidden="true"
-	>
-		<div class="luz-aire"><div class="luz"></div></div>
+	<div class="lienzo">
+		<div
+			bind:this={scenario}
+			class="escenario"
+			style:--escala={scaleFactor ?? undefined}
+			aria-hidden="true"
+		>
+			<div class="luz-aire"><div class="luz"></div></div>
 
-		<!-- 1. Marca -->
-		<div class="capa marca">
-			<GloberceMark size={96} label="" class="marca-logo" />
-			<span>Globerce</span>
-		</div>
-
-		<!-- 2. Le comparten la tienda por chat -->
-		<div class="capa celular">
-			<div class="pantalla">
-				<div class="estado"><span>23:39</span><span>5G</span></div>
-				<div class="chat-cabeza">
-					<div class="avatar">VA</div>
-					<div><b>Valentina</b><small>en línea</small></div>
-				</div>
-				<div class="chat">
-					<div class="msg">¿Ya viste la colección nueva de {MOCKUP_STORE.name}?</div>
-					<div class="msg enlace">
-						<img src={PHOTO_INDUSTRY.clothing.src} alt="" width="512" height="512" />
-						<div class="enlace-texto">
-							<b>{MOCKUP_STORE.name}</b>
-							<small>Ropa en lino, hecha en Medellín</small>
-							<span>{MOCKUP_HOST}</span>
-						</div>
-						<i class="toque toque-enlace"></i>
-					</div>
-					<div class="msg propio">Ya mismo la miro</div>
-				</div>
-				<div class="escribir">Escribe un mensaje</div>
-			</div>
-		</div>
-
-		<!-- 3. La tienda sale del celular -->
-		<div class="capa catalogo">
-			<div class="barra">
-				<b>{MOCKUP_STORE.name}</b>
-				<ShoppingBag class="size-7" />
-			</div>
-			<div class="chips">
-				<span class="chip">Todo</span>
-				<span class="chip chip-blusas">Blusas</span>
-				<span class="chip">Vestidos</span>
-				<span class="chip">Accesorios</span>
-			</div>
-			<div class="filas">
-				{#each catalog as item, index (item.name)}
-					<div class={cn('fila', index === 0 && 'fila-elegida')}>
-						<div
-							class="miniatura"
-							style:background-image="url({item.photo})"
-							style:background-size={item.zoom}
-							style:background-position={item.focusZone}
-						></div>
-						<div>
-							<b>{item.name}</b>
-							<small>{formatMoney(item.price)}</small>
-						</div>
-					</div>
-				{/each}
-			</div>
-		</div>
-
-		<!-- 4. Elige talla y color, y paga -->
-		<div class="capa ficha">
-			<img
-				src={PHOTO_PRODUCT.clothing.src}
-				srcset={PHOTO_PRODUCT.clothing.srcset}
-				sizes="440px"
-				alt=""
-				width={PHOTO_PRODUCT.clothing.width}
-				height={PHOTO_PRODUCT.clothing.height}
-			/>
-			<div class="ficha-info">
-				<div class="miga">Tienda / Blusas</div>
-				<div class="ficha-nombre">Blusa Vera</div>
-				<div class="ficha-precio">{formatMoney(89900)}</div>
-				<div>
-					<div class="rotulo">Talla</div>
-					<div class="tallas">
-						{#each sizes as sizeLabel (sizeLabel)}
-							<span class={cn('talla', sizeLabel === 'M' && 'talla-elegida')}>
-								{sizeLabel}
-								{#if sizeLabel === 'M'}<i class="toque toque-talla"></i>{/if}
-							</span>
-						{/each}
-					</div>
-				</div>
-				<div>
-					<div class="rotulo">Color</div>
-					<div class="colores">
-						{#each colores as color, index (color.name)}
-							<span class="color" style:background-color={color.value}>
-								{#if index === 0}
-									<i class="color-elegido"></i>
-									<i class="toque toque-color"></i>
-								{/if}
-							</span>
-						{/each}
-					</div>
-				</div>
-				<div class="quedan">Quedan 3 en talla M, verde</div>
-				<div class="pagar">
-					<span class="comprar"><ShoppingBag class="size-5" />Comprar · {formatMoney(89900)}</span>
-					<span class="pagado"><Check class="size-5" />Pagado con tarjeta</span>
-					<i class="toque toque-pagar"></i>
-				</div>
-			</div>
-		</div>
-
-		<!-- 5. A la dueña le llega el pedido pagado -->
-		<div class="capa pedido marketing-light">
-			<div class="linea pedido-cabeza">
-				<span class="punto"></span><b>Pedido nuevo</b><span>23:41</span>
-			</div>
-			<p class="linea mt-3.5">Blusa Vera · talla M · verde ×1</p>
-			<p class="linea apagado">Envío Medellín · {formatMoney(SHIPPING)}</p>
-			<p class="linea cobrado">Pagado en línea · Tarjeta</p>
-			<div class="linea pedido-total"><span>Total</span><strong>{total}</strong></div>
-		</div>
-		<div class="leyenda">Te compraron a las 23:41. <em>Sin escribirte.</em></div>
-
-		<!-- 6. Sirve para lo que vendas -->
-		<div class="capa tiendas">
-			<div class="tiendas-titulo">Tiendas hechas con Globerce</div>
-			<div class="chips">
-				<span class="chip chip-activo">Todas</span>
-				<span class="chip">Ropa</span>
-				<span class="chip">Café</span>
-				<span class="chip">Libros</span>
-			</div>
-			<div class="rejilla">
-				{#each stores as store (store.host)}
-					<div class="tarjeta">
-						<div class="tarjeta-meta">
-							<i>{store.initials}</i>
-							<div><b>{store.name}</b><small>{store.host}</small></div>
-						</div>
-						<img
-							src={store.photo.src}
-							alt=""
-							width={store.photo.width}
-							height={store.photo.height}
-						/>
-					</div>
-				{/each}
-				{#each products as product (product.name)}
-					<div class="tarjeta">
-						<img
-							src={product.photo.src}
-							alt=""
-							width={product.photo.width}
-							height={product.photo.height}
-						/>
-						<div class="tarjeta-precio">
-							<span>{product.name}</span><span>{formatMoney(product.price)}</span>
-						</div>
-					</div>
-				{/each}
-			</div>
-		</div>
-
-		<!-- 7. La promesa -->
-		<div class="capa promesa">
-			{#each promise as item (item.word)}
-				<span class={cn('palabra', item.highlighted && 'resaltada')}>{item.word}</span>
-				{#if item.jump}<br />{/if}
-			{/each}
-		</div>
-
-		<!-- 8. Cierre: también es lo que se ve sin JavaScript -->
-		<div class="capa cierre">
-			<div class="marca-fila">
+			<!-- 1. Marca -->
+			<div class="capa marca">
 				<GloberceMark size={96} label="" class="marca-logo" />
 				<span>Globerce</span>
 			</div>
-			<p>Tu tienda online en minutos</p>
+
+			<!-- 2. Le comparten la tienda por chat -->
+			<div class="capa celular">
+				<div class="pantalla">
+					<div class="estado"><span>23:39</span><span>5G</span></div>
+					<div class="chat-cabeza">
+						<div class="avatar">VA</div>
+						<div><b>Valentina</b><small>en línea</small></div>
+					</div>
+					<div class="chat">
+						<div class="msg">¿Ya viste la colección nueva de {MOCKUP_STORE.name}?</div>
+						<div class="msg enlace">
+							<img src={PHOTO_INDUSTRY.clothing.src} alt="" width="512" height="512" />
+							<div class="enlace-texto">
+								<b>{MOCKUP_STORE.name}</b>
+								<small>Ropa en lino, hecha en Medellín</small>
+								<span>{MOCKUP_HOST}</span>
+							</div>
+							<i class="toque toque-enlace"></i>
+						</div>
+						<div class="msg propio">Ya mismo la miro</div>
+					</div>
+					<div class="escribir">Escribe un mensaje</div>
+				</div>
+			</div>
+
+			<!-- 3. La tienda sale del celular -->
+			<div class="capa catalogo">
+				<div class="barra">
+					<b>{MOCKUP_STORE.name}</b>
+					<ShoppingBag class="size-7" />
+				</div>
+				<div class="chips">
+					<span class="chip">Todo</span>
+					<span class="chip chip-blusas">Blusas</span>
+					<span class="chip">Vestidos</span>
+					<span class="chip">Accesorios</span>
+				</div>
+				<div class="filas">
+					{#each catalog as item, index (item.name)}
+						<div class={cn('fila', index === 0 && 'fila-elegida')}>
+							<div
+								class="miniatura"
+								style:background-image="url({item.photo})"
+								style:background-size={item.zoom}
+								style:background-position={item.focusZone}
+							></div>
+							<div>
+								<b>{item.name}</b>
+								<small>{formatMoney(item.price)}</small>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+
+			<!-- 4. Elige talla y color, y paga -->
+			<div class="capa ficha">
+				<img
+					src={PHOTO_PRODUCT.clothing.src}
+					srcset={PHOTO_PRODUCT.clothing.srcset}
+					sizes="440px"
+					alt=""
+					width={PHOTO_PRODUCT.clothing.width}
+					height={PHOTO_PRODUCT.clothing.height}
+				/>
+				<div class="ficha-info">
+					<div class="miga">Tienda / Blusas</div>
+					<div class="ficha-nombre">Blusa Vera</div>
+					<div class="ficha-precio">{formatMoney(89900)}</div>
+					<div>
+						<div class="rotulo">Talla</div>
+						<div class="tallas">
+							{#each sizes as sizeLabel (sizeLabel)}
+								<span class={cn('talla', sizeLabel === 'M' && 'talla-elegida')}>
+									{sizeLabel}
+									{#if sizeLabel === 'M'}<i class="toque toque-talla"></i>{/if}
+								</span>
+							{/each}
+						</div>
+					</div>
+					<div>
+						<div class="rotulo">Color</div>
+						<div class="colores">
+							{#each colores as color, index (color.name)}
+								<span class="color" style:background-color={color.value}>
+									{#if index === 0}
+										<i class="color-elegido"></i>
+										<i class="toque toque-color"></i>
+									{/if}
+								</span>
+							{/each}
+						</div>
+					</div>
+					<div class="quedan">Quedan 3 en talla M, verde</div>
+					<div class="pagar">
+						<span class="comprar"><ShoppingBag class="size-5" />Comprar · {formatMoney(89900)}</span
+						>
+						<span class="pagado"><Check class="size-5" />Pagado con tarjeta</span>
+						<i class="toque toque-pagar"></i>
+					</div>
+				</div>
+			</div>
+
+			<!-- 5. A la dueña le llega el pedido pagado -->
+			<div class="capa pedido marketing-light">
+				<div class="linea pedido-cabeza">
+					<span class="punto"></span><b>Pedido nuevo</b><span>23:41</span>
+				</div>
+				<p class="linea mt-3.5">Blusa Vera · talla M · verde ×1</p>
+				<p class="linea apagado">Envío Medellín · {formatMoney(SHIPPING)}</p>
+				<p class="linea cobrado">Pagado en línea · Tarjeta</p>
+				<div class="linea pedido-total"><span>Total</span><strong>{total}</strong></div>
+			</div>
+			<div class="leyenda">Te compraron a las 23:41. <em>Sin escribirte.</em></div>
+
+			<!-- 6. Sirve para lo que vendas -->
+			<div class="capa tiendas">
+				<div class="tiendas-titulo">Tiendas hechas con Globerce</div>
+				<div class="chips">
+					<span class="chip chip-activo">Todas</span>
+					<span class="chip">Ropa</span>
+					<span class="chip">Café</span>
+					<span class="chip">Libros</span>
+				</div>
+				<div class="rejilla">
+					{#each stores as store (store.host)}
+						<div class="tarjeta">
+							<div class="tarjeta-meta">
+								<i>{store.initials}</i>
+								<div><b>{store.name}</b><small>{store.host}</small></div>
+							</div>
+							<img
+								src={store.photo.src}
+								alt=""
+								width={store.photo.width}
+								height={store.photo.height}
+							/>
+						</div>
+					{/each}
+					{#each products as product (product.name)}
+						<div class="tarjeta">
+							<img
+								src={product.photo.src}
+								alt=""
+								width={product.photo.width}
+								height={product.photo.height}
+							/>
+							<div class="tarjeta-precio">
+								<span>{product.name}</span><span>{formatMoney(product.price)}</span>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+
+			<!-- 7. La promesa -->
+			<div class="capa promesa">
+				{#each promise as item (item.word)}
+					<span class={cn('palabra', item.highlighted && 'resaltada')}>{item.word}</span>
+					{#if item.jump}<br />{/if}
+				{/each}
+			</div>
+
+			<!-- 8. Cierre: también es lo que se ve sin JavaScript -->
+			<div class="capa cierre">
+				<div class="marca-fila">
+					<GloberceMark size={96} label="" class="marca-logo" />
+					<span>Globerce</span>
+				</div>
+				<p>Tu tienda online en minutos</p>
+			</div>
 		</div>
+
+		<div class="destello"></div>
 	</div>
-
-	<div class="destello"></div>
-	<div class="sombra"></div>
-
-	<a href="#{next}" class="seguir float" aria-label="Ver cómo funciona">
-		<ChevronDown class="size-6" />
-	</a>
 
 	<Button
 		type="button"
@@ -753,32 +799,38 @@
 
 <style>
 	/*
-	 * El marco es la primera pantalla entera: pinta la pizarra y la sombra de
-	 * los bordes, y recorta. El escenario mide siempre lo mismo y se escala
-	 * con `--escala`, que calcula el componente; centrado debajo de la
-	 * cabecera. El valor por defecto es el de una pantalla de portátil, para
-	 * que el primer cuadro —antes de medir— ya caiga casi en su sitio.
+	 * El marco llena la caja que le da la página y recorta, pero no pinta
+	 * fondo: la pizarra la pone la banda que lo contiene, así el comercial no
+	 * se lee como un video metido en una caja. Lo que se mueve se desvanece
+	 * en los bordes (`.lienzo`) en vez de cortarse en seco; el botón queda
+	 * fuera del desvanecido. El escenario mide siempre lo mismo y se escala
+	 * con `--escala`, que calcula el componente, centrado en el marco. El
+	 * valor por defecto es el del marco de la portada en un portátil, para que
+	 * el primer cuadro —antes de medir— ya caiga casi en su sitio.
 	 *
-	 * Los colores salen de los tokens de `.marketing-dark`; los pocos fijos
-	 * son de objetos (el cuerpo del celular, la tela), no de la marca.
+	 * Es contenedor de consulta: la composición vertical la decide su ancho
+	 * (`@container` más abajo), no el de la ventana.
+	 *
+	 * Los colores salen de los tokens de la banda que lo contiene
+	 * (`.vitrina-dark`); los pocos fijos son de objetos (el cuerpo del
+	 * celular, la tela), no de la marca.
 	 */
 	.marco {
 		--noche: color-mix(in oklab, var(--background) 55%, black);
 		--ficha-2: color-mix(in oklab, var(--card) 85%, white 6%);
-		--teal-hondo: color-mix(in oklab, var(--primary) 55%, var(--background));
-		--cabecera: 64px;
+		/* Botella un poco más claro: los mensajes propios y los avatares. */
+		--hondo: color-mix(in oklab, var(--foreground) 16%, var(--background));
 
 		position: relative;
-		height: 100svh;
-		min-height: 560px;
+		height: 100%;
+		container-type: inline-size;
 		overflow: hidden;
-		background: radial-gradient(ellipse 70% 70% at 50% 55%, var(--background) 0%, var(--noche) 80%);
 		color: var(--foreground);
 	}
 
 	.escenario {
 		position: absolute;
-		top: calc(50% + var(--cabecera) / 2);
+		top: 50%;
 		left: 50%;
 		width: 1280px;
 		height: 720px;
@@ -786,30 +838,6 @@
 		perspective: 1600px;
 		perspective-origin: 50% 45%;
 		user-select: none;
-	}
-
-	.seguir {
-		position: absolute;
-		bottom: 1.25rem;
-		left: 50%;
-		z-index: 10;
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		margin-left: -1.375rem;
-		border-radius: 999px;
-		color: var(--muted-foreground);
-		transition: color 0.2s;
-	}
-
-	.seguir:hover {
-		color: var(--foreground);
-	}
-
-	.seguir:focus-visible {
-		outline: 2px solid var(--ring);
-		outline-offset: 2px;
 	}
 
 	.capa,
@@ -841,18 +869,28 @@
 		width: 800px;
 		height: 800px;
 		border-radius: 50%;
+		/* Luz de vitrina de noche: blanca pero apagada contra el fondo; más
+		   fuerte encandila y se come el texto del cierre. */
 		background: radial-gradient(
 			circle,
-			color-mix(in oklab, var(--primary) 85%, white) 0%,
-			color-mix(in oklab, var(--primary) 60%, transparent) 22%,
-			color-mix(in oklab, var(--primary) 22%, transparent) 46%,
-			transparent 68%
+			color-mix(in oklab, var(--foreground) 11%, var(--background)) 0%,
+			color-mix(in oklab, var(--foreground) 6%, transparent) 22%,
+			color-mix(in oklab, var(--foreground) 2%, transparent) 46%,
+			transparent 62%
 		);
 		filter: blur(28px);
 	}
 
-	.destello,
-	.sombra {
+	.lienzo {
+		position: absolute;
+		inset: 0;
+		mask-image:
+			linear-gradient(to bottom, transparent, black 12%, black 88%, transparent),
+			linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+		mask-composite: intersect;
+	}
+
+	.destello {
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
@@ -865,10 +903,6 @@
 			color-mix(in oklab, var(--primary) 55%, transparent),
 			transparent 60%
 		);
-	}
-
-	.sombra {
-		background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 55%, rgb(0 0 0 / 65%) 100%);
 	}
 
 	.toque {
@@ -914,8 +948,9 @@
 		text-align: center;
 	}
 
+	/* En el centro de la luz: el gris no se lee, va en el color del texto. */
 	.cierre p {
-		color: var(--muted-foreground);
+		color: var(--foreground);
 		font-size: 26px;
 	}
 
@@ -998,7 +1033,7 @@
 	.msg.propio {
 		align-self: flex-end;
 		border-radius: 14px 4px 14px 14px;
-		background: var(--teal-hondo);
+		background: var(--hondo);
 	}
 
 	.enlace {
@@ -1350,7 +1385,7 @@
 		width: 28px;
 		height: 28px;
 		border-radius: 50%;
-		background: var(--teal-hondo);
+		background: var(--hondo);
 		font-size: 11px;
 		font-style: normal;
 		font-weight: 700;
@@ -1402,11 +1437,12 @@
 	}
 
 	/*
-	 * En el celular el escenario es vertical y cada escena se recompone: una
-	 * columna en el catálogo, la foto arriba en la ficha, dos columnas en la
-	 * rejilla. El corte es el mismo `VERTICAL` del script.
+	 * En un marco angosto el escenario es vertical y cada escena se recompone:
+	 * una columna en el catálogo, la foto arriba en la ficha, dos columnas en
+	 * la rejilla. El corte es el mismo `VERTICAL_BELOW` del script, medido en
+	 * el ancho del marco.
 	 */
-	@media (max-width: 639px) {
+	@container (max-width: 639px) {
 		.escenario {
 			width: 540px;
 			height: 880px;
