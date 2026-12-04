@@ -171,6 +171,9 @@
 	--color-success-foreground: var(--success-foreground);
 	--color-whatsapp: var(--whatsapp);
 	--color-whatsapp-foreground: var(--whatsapp-foreground);
+	/* La etiqueta de precio de la portada (`.vitrina`). */
+	--color-tag: var(--tag);
+	--color-tag-foreground: var(--tag-foreground);
 
 	--color-sidebar: var(--sidebar);
 	--color-sidebar-foreground: var(--sidebar-foreground);
@@ -330,6 +333,81 @@
 	--success-foreground: #0e1a1c;
 	--whatsapp: #7fbdb4;
 	--whatsapp-foreground: #0e1a1c;
+}
+
+/*
+ * La portada como vitrina: fotos grandes de tiendas reales y una etiqueta
+ * de papel colgada de cada una. Va encima de `.marketing` y solo en la portada
+ * (`MarketingTemplate`): el registro, la entrada y las páginas legales
+ * siguen con los tokens de arriba.
+ *
+ * - Botella es el texto y las bandas oscuras. No es negro: es el verde
+ *   hondo de una vitrina de noche, y sobre él las fotos se ven cálidas.
+ * - El teal queda solo en el isotipo. No hay otro acento: la acción es
+ *   Botella sobre papel y papel sobre Botella. El color lo ponen las fotos.
+ * - La etiqueta del precio es papel con letra Botella, como una etiqueta de
+ *   verdad; la separa de la foto su sombra, no un color.
+ * - Niebla es gris frío y no crema: separa secciones sin teñir las fotos.
+ *
+ * Contraste medido: Grafito sobre papel 6.3:1 y sobre Niebla 5.6:1;
+ * Botella sobre papel 12.5:1, y al revés igual.
+ *
+ * `.marketing-light` se repite aquí porque el comercial pinta su ficha de
+ * pedido con ese ámbito, y sin esto volvería el teal.
+ */
+.vitrina,
+.vitrina .marketing-light {
+	--background: #ffffff; /* Papel */
+	--foreground: #0f3a35; /* Botella */
+	--card: #ffffff;
+	--card-foreground: #0f3a35;
+	--popover: #ffffff;
+	--popover-foreground: #0f3a35;
+	--primary: #0f3a35;
+	--primary-foreground: #ffffff;
+	--secondary: #eef1ef; /* Niebla */
+	--secondary-foreground: #0f3a35;
+	--muted: #eef1ef;
+	--muted-foreground: #56625f; /* Grafito */
+	--accent: #e3e8e6;
+	--accent-foreground: #0f3a35;
+	--border: #d9dfdc;
+	--input: #d9dfdc;
+	--ring: #0f3a35;
+	--tag: #ffffff;
+	--tag-foreground: #0f3a35;
+
+	/* Esquinas cortas: las fotos mandan y una esquina muy redonda las
+	   convierte en tarjetas. Los botones siguen en píldora. */
+	--radius: 0.5rem;
+}
+
+/* Las bandas en Botella: el comercial, el cierre y el pie. */
+.vitrina-dark {
+	--background: #0f3a35;
+	--foreground: #ffffff;
+	--card: #174740;
+	--card-foreground: #ffffff;
+	--popover: #174740;
+	--popover-foreground: #ffffff;
+	--primary: #ffffff;
+	--primary-foreground: #0f3a35;
+	--secondary: #174740;
+	--secondary-foreground: #ffffff;
+	--muted: #174740;
+	/* 6:1 sobre Botella. */
+	--muted-foreground: #a3b8b2;
+	--accent: #1f524a;
+	--accent-foreground: #ffffff;
+	--border: rgb(255 255 255 / 14%);
+	--input: rgb(255 255 255 / 18%);
+	--ring: #ffffff;
+	--tag: #ffffff;
+	--tag-foreground: #0f3a35;
+	--sale: #ffffff;
+	--sale-foreground: #0f3a35;
+	--success: #a3d9c9;
+	--success-foreground: #0f3a35;
 }
 
 /*
