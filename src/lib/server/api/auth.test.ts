@@ -14,7 +14,18 @@ const done: ApiResult<undefined> = { ok: true, data: undefined };
 
 const account = {
 	user: { id: 'u1', email: 'ana@tienda.com', fullName: 'Ana' },
-	stores: [{ id: 's1', name: 'Casa Oliva', slug: 'casa-oliva', role: 'OWNER' }],
+	stores: [
+		{
+			id: 's1',
+			name: 'Casa Oliva',
+			slug: 'casa-oliva',
+			role: 'OWNER',
+			country: 'CO',
+			currency: 'COP',
+			currencyDecimals: 0,
+			locale: 'es-CO'
+		}
+	],
 	isPlatformAdmin: false
 };
 

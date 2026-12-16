@@ -12,6 +12,7 @@ import {
 const valid = {
 	storeName: 'Casa Oliva',
 	storeSlug: 'Casa-Oliva',
+	country: 'mx',
 	fullName: 'María',
 	email: ' Maria@Tienda.COM ',
 	whatsappPhone: '+57 300 123 4567',
@@ -26,6 +27,14 @@ describe('registerSchema', () => {
 		expect(parsed.storeSlug).toBe('casa-oliva');
 		expect(parsed.email).toBe('maria@tienda.com');
 		expect(parsed.whatsappPhone).toBe('573001234567');
+		expect(parsed.country).toBe('MX');
+	});
+
+	it('exige el país de la tienda', () => {
+		const result = registerSchema.safeParse({ ...valid, country: '' });
+
+		expect(result.success).toBe(false);
+		expect(result.error?.issues.at(0)?.message).toBe('Elige el país de tu tienda.');
 	});
 
 	it('rechaza una dirección que no sirve como subdominio', () => {
@@ -94,6 +103,7 @@ describe('googleRegisterSchema', () => {
 	const store = {
 		storeName: 'Casa Oliva',
 		storeSlug: 'casa-oliva',
+		country: 'CO',
 		whatsappPhone: '+57 300 123 4567'
 	};
 
@@ -113,5 +123,10 @@ describe('googleRegisterSchema', () => {
 
 		expect(parsed.fullName).toBeUndefined();
 		expect(parsed.whatsappPhone).toBe('573001234567');
+	});
+
+	it('lleva el país de la tienda, como el registro con correo', () => {
+		expect(googleRegisterSchema(false).parse({ ...store, country: 'mx' }).country).toBe('MX');
+		expect(googleRegisterSchema(false).safeParse({ ...store, country: '' }).success).toBe(false);
 	});
 });

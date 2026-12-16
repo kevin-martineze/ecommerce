@@ -94,14 +94,24 @@ async function locationOf(run: () => unknown): Promise<string> {
 	throw new Error('No redirigió.');
 }
 
+const colombia = {
+	country: 'CO',
+	currency: 'COP',
+	currencyDecimals: 0,
+	locale: 'es-CO'
+} satisfies Pick<
+	ApiSession['stores'][number],
+	'country' | 'currency' | 'currencyDecimals' | 'locale'
+>;
+
 const issued: ApiSession = {
 	accessToken: 'access-token',
 	refreshToken: 'refresh-token',
 	expiresIn: 900,
 	user: { id: 'user-1', email: 'maria@gmail.com', fullName: 'María Restrepo' },
 	stores: [
-		{ id: 'store-1', name: 'Primera', slug: 'primera', role: 'owner' },
-		{ id: 'store-2', name: 'Boutique', slug: 'boutique', role: 'owner' }
+		{ id: 'store-1', name: 'Primera', slug: 'primera', role: 'owner', ...colombia },
+		{ id: 'store-2', name: 'Boutique', slug: 'boutique', role: 'owner', ...colombia }
 	],
 	activeStoreId: 'store-1'
 };

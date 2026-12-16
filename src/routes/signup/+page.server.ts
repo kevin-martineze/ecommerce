@@ -8,6 +8,7 @@ import { fail, redirect } from '@sveltejs/kit';
 
 // Servidor
 import { createStore, register, registerWithGoogle } from '$lib/server/api/auth';
+import { listCountries } from '$lib/server/api/countries';
 import { listPublicPlans } from '$lib/server/api/plans';
 import { accountContext, clientAddress, displayStatus } from '$lib/server/context';
 import { serverEnv } from '$lib/server/env';
@@ -15,6 +16,7 @@ import { clearGoogleSignup, googleStartHref, readGoogleSignup } from '$lib/serve
 import { toAdminSession, writeSession } from '$lib/server/session';
 
 // Dominio
+import { suggestCountry } from '$lib/domain/countries';
 import { GOOGLE_NOTICE_CODES, GOOGLE_NOTICES } from '$lib/domain/google-auth';
 import { joinPhone } from '$lib/domain/phone';
 import {
@@ -30,7 +32,7 @@ import { fieldErrors } from '$lib/utils/form';
 export const load: PageServerLoad = async (event) => {
 	const rootDomain = serverEnv().PUBLIC_STORE_ROOT_DOMAIN;
 	const ip = clientAddress(event);
-	const plans = await listPublicPlans(ip);
+	const [plans, countries] = await Promise.all([listPublicPlans(ip), listCountries(ip)]);
 	// Sin planes se registra igual y la API pone el básico: no poder mostrar los
 	// precios no puede ser motivo para no dejar abrir la tienda.
 	const availableItems = plans.ok ? plans.data : [];
@@ -51,6 +53,15 @@ export const load: PageServerLoad = async (event) => {
 				: event.url.searchParams.get('error'),
 		addressSuffix: rootDomain ? `.${rootDomain}` : null,
 		plans: availableItems,
+		// Sin catálogo se registra igual, en Colombia: la API no respondió, y eso
+		// no puede cerrar el registro.
+		countries: countries.ok ? countries.data : [],
+		// Vercel dice desde qué país llega la visita. Es una sugerencia: la dueña
+		// la confirma en el formulario.
+		suggestedCountry: suggestCountry(
+			countries.ok ? countries.data : [],
+			event.request.headers.get('x-vercel-ip-country')
+		),
 		// El que venía de la página de precios; si no, el primero de la lista.
 		selectedPlan:
 			availableItems.find((plan) => plan.code === order)?.code ?? availableItems[0]?.code
@@ -78,6 +89,7 @@ export const actions: Actions = {
 		const fields = {
 			storeName: text('storeName'),
 			storeSlug: text('storeSlug'),
+			country: text('country'),
 			// El indicativo llega en su propio campo: pegarlo en el cliente
 			// obligaría a un input oculto, que sin JavaScript no se actualiza.
 			whatsappPhone: joinPhone(text('whatsappPhoneCountry'), text('whatsappPhone')),
@@ -97,6 +109,7 @@ export const actions: Actions = {
 		const values = {
 			storeName: fields.storeName,
 			storeSlug: fields.storeSlug,
+			country: fields.country,
 			whatsappPhone: fields.whatsappPhone,
 			fullName: fields.fullName,
 			email: fields.email,
@@ -172,6 +185,7 @@ export const actions: Actions = {
 			{
 				storeName: parsed.data.storeName,
 				storeSlug: parsed.data.storeSlug,
+				country: parsed.data.country,
 				whatsappPhone: parsed.data.whatsappPhone,
 				fullName: parsed.data.fullName,
 				email: parsed.data.email,
