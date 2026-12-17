@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Tipos
+	import type { CurrencyCode } from '$lib/domain/money';
 	import type { PageData } from './$types';
 
 	// Iconos
@@ -17,7 +18,7 @@
 	import { FormState } from '$lib/utils/form-state.svelte';
 
 	// Dominio
-	import { PLATFORM_MONEY } from '$lib/domain/money';
+	import { CURRENCY_DECIMALS } from '$lib/domain/money';
 
 	// Utilidades
 	import { formatMoney } from '$lib/utils/money';
@@ -29,6 +30,21 @@
 	let { data }: Props = $props();
 
 	const submission = new FormState();
+
+	// Fuera de una tienda no hay locale que heredar: el de cada moneda es el
+	// del país que la usa, como en el catálogo de la API.
+	const LOCALE: Record<CurrencyCode, string> = {
+		COP: 'es-CO',
+		MXN: 'es-MX',
+		PEN: 'es-PE',
+		CLP: 'es-CL'
+	};
+
+	const money = $derived({
+		currency: data.currency,
+		decimals: CURRENCY_DECIMALS[data.currency],
+		locale: LOCALE[data.currency]
+	});
 </script>
 
 <svelte:head>
@@ -52,7 +68,7 @@
 		</div>
 		<div class="flex justify-between gap-4">
 			<dt class="text-muted-foreground">Total</dt>
-			<dd class="text-lg font-semibold tabular-nums">{formatMoney(data.amount, PLATFORM_MONEY)}</dd>
+			<dd class="text-lg font-semibold tabular-nums">{formatMoney(data.amount, money)}</dd>
 		</div>
 		<div class="flex justify-between gap-4">
 			<dt class="text-muted-foreground">Referencia</dt>
@@ -63,6 +79,7 @@
 	<form method="POST" action="?/approve" class="mt-6 space-y-3" use:enhance={submission.submit()}>
 		<input type="hidden" name="reference" value={data.reference} />
 		<input type="hidden" name="amount" value={data.amount} />
+		<input type="hidden" name="currency" value={data.currency} />
 		<input type="hidden" name="returnTo" value={data.returnTo} />
 
 		<Button type="submit" class="w-full" disabled={submission.pending}>

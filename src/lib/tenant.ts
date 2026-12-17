@@ -34,7 +34,9 @@ const RESERVED = new Set([
 	'ayuda',
 	'soporte',
 	'status',
-	'globerce'
+	'globerce',
+	// Lo reserva la API porque `/public/countries` le ganaría a `/public/:storeSlug`.
+	'countries'
 ]);
 
 export type HostTarget =
