@@ -11,6 +11,9 @@
 	import * as Table from '$lib/components/atoms/table';
 	import PageTemplate from '$lib/components/templates/PageTemplate.svelte';
 
+	// Dominio
+	import { PLATFORM_MONEY } from '$lib/domain/money';
+
 	// Utilidades
 	import { formatMoney } from '$lib/utils/money';
 
@@ -66,15 +69,16 @@
 			<Card.Header class="pb-2">
 				<Card.Description>Cobrado este mes</Card.Description>
 				<Card.Title class="font-sans text-3xl tabular-nums">
-					{formatMoney(dashboard.revenue_this_month)}
+					{formatMoney(dashboard.revenue_this_month, PLATFORM_MONEY)}
 				</Card.Title>
 			</Card.Header>
 			<Card.Content class="text-muted-foreground text-xs">
 				{#if revenueChange === null}
-					Mes anterior: {formatMoney(dashboard.revenue_last_month)}.
+					Mes anterior: {formatMoney(dashboard.revenue_last_month, PLATFORM_MONEY)}.
 				{:else}
 					{revenueChange >= 0 ? '+' : ''}{revenueChange}% frente a {formatMoney(
-						dashboard.revenue_last_month
+						dashboard.revenue_last_month,
+						PLATFORM_MONEY
 					)} el mes anterior.
 				{/if}
 			</Card.Content>
@@ -83,7 +87,8 @@
 		<Card.Root>
 			<Card.Header class="pb-2">
 				<Card.Description>Ingreso mensual recurrente</Card.Description>
-				<Card.Title class="font-sans text-3xl tabular-nums">{formatMoney(dashboard.mrr)}</Card.Title
+				<Card.Title class="font-sans text-3xl tabular-nums"
+					>{formatMoney(dashboard.mrr, PLATFORM_MONEY)}</Card.Title
 				>
 			</Card.Header>
 			<Card.Content class="text-muted-foreground text-xs">
@@ -192,7 +197,7 @@
 									</p>
 								</Table.Cell>
 								<Table.Cell class="text-right tabular-nums">
-									{formatMoney(payment.amount_cop)}
+									{formatMoney(payment.amount_cop, PLATFORM_MONEY)}
 									<p class="text-muted-foreground text-xs">
 										{dateTimeFormatter.format(new Date(payment.created_at))}
 									</p>

@@ -7,7 +7,8 @@ import { paymentLinkSchema } from '$lib/server/api/checkout';
 const enlace = {
 	url: 'https://checkout.wompi.co/p/?reference=ord-1',
 	reference: 'ord-1',
-	amountCop: 45500
+	amount: 45500,
+	currency: 'COP'
 };
 
 const widget = {
@@ -35,6 +36,16 @@ describe('paymentLinkSchema', () => {
 		});
 	});
 
+	it('el widget acepta cualquier moneda del catálogo, y nada más', () => {
+		const mexico = { ...enlace, currency: 'MXN', widget: { ...widget, currency: 'MXN' } };
+
+		expect(paymentLinkSchema.parse(mexico).widget?.currency).toBe('MXN');
+		expect(paymentLinkSchema.parse(mexico).currency).toBe('MXN');
+		expect(
+			paymentLinkSchema.safeParse({ ...enlace, widget: { ...widget, currency: 'USD' } }).success
+		).toBe(false);
+	});
+
 	it('sin email, customer_email es null', () => {
 		const parsed = paymentLinkSchema.parse({
 			...enlace,
@@ -49,7 +60,8 @@ describe('paymentLinkSchema', () => {
 
 		expect(parsed.widget).toBeNull();
 		expect(parsed.url).toBe(enlace.url);
-		expect(parsed.amount_cop).toBe(45500);
+		expect(parsed.amount).toBe(45500);
+		expect(parsed.currency).toBe('COP');
 	});
 
 	it('si la pasarela simulada manda widget null, queda en null', () => {

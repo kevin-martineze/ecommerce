@@ -11,6 +11,7 @@ import {
 	removeCoupon,
 	setCouponActive
 } from '$lib/server/api/panel-commerce';
+import { getStoreMoney } from '$lib/server/api/panel-content';
 import { failWith, orFail, panelContext } from '$lib/server/context';
 import { parseForm } from '$lib/server/form';
 
@@ -24,7 +25,11 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
 	create: async (event) => {
 		const ctx = panelContext(event);
-		const form = await parseForm(event, couponSchema);
+		const money = await getStoreMoney(ctx);
+
+		if (!money.ok) return failWith(money);
+
+		const form = await parseForm(event, couponSchema(money.data));
 
 		if (!form.ok) return form.failure;
 

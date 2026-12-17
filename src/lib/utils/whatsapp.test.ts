@@ -1,5 +1,6 @@
 // Tipos
 import type { OrderWithItems } from '$lib/domain/orders';
+import type { OrderMessageOptions } from '$lib/utils/whatsapp';
 
 // Librerías
 import { describe, expect, it } from 'vitest';
@@ -25,6 +26,7 @@ function makeOrder(overrides: Partial<OrderWithItems> = {}): OrderWithItems {
 		subtotal: 189000,
 		discount: 0,
 		total: 197000,
+		currency: 'COP',
 		whatsapp_opened_at: null,
 		payment_status: 'unpaid',
 		paid_at: null,
@@ -48,7 +50,11 @@ function makeOrder(overrides: Partial<OrderWithItems> = {}): OrderWithItems {
 	};
 }
 
-const options = { storeName: 'Atelier', orderUrl: 'https://tienda.test/order/1042?t=token-1' };
+const options: OrderMessageOptions = {
+	storeName: 'Atelier',
+	orderUrl: 'https://tienda.test/order/1042?t=token-1',
+	money: { currency: 'COP', decimals: 0, locale: 'es-CO' }
+};
 
 describe('buildOrderMessage', () => {
 	it('incluye número, líneas, totales y datos de contacto', () => {
@@ -61,6 +67,16 @@ describe('buildOrderMessage', () => {
 		expect(message).toContain('Total: $197.000');
 		expect(message).toContain('Nombre: Ana Ruiz');
 		expect(message).toContain(options.orderUrl);
+	});
+
+	it('escribe los precios en la moneda de la tienda', () => {
+		const message = buildOrderMessage(makeOrder(), {
+			...options,
+			money: { currency: 'MXN', decimals: 2, locale: 'es-MX' }
+		});
+
+		expect(message).toContain('Subtotal: $1,890.00');
+		expect(message).toContain('Total: $1,970.00');
 	});
 
 	it('muestra el descuento con su código', () => {

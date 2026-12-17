@@ -20,13 +20,15 @@
 	import PageTemplate from '$lib/components/templates/PageTemplate.svelte';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	// Valor inicial del buscador: la URL manda a partir de aquí.
 	let search = $state(untrack(() => data.search ?? ''));
@@ -115,7 +117,7 @@
 							</Table.Cell>
 
 							<Table.Cell data-label="Precio" class="tabular-nums"
-								>{formatMoney(product.base_price)}</Table.Cell
+								>{money.format(product.base_price)}</Table.Cell
 							>
 
 							<Table.Cell data-label="Stock">

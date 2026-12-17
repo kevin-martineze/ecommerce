@@ -1,3 +1,6 @@
+// Tipos
+import type { CurrencyCode } from '$lib/domain/money';
+
 /**
  * Las llaves de Wompi, leídas de lo que la dueña pegue.
  *
@@ -96,8 +99,9 @@ export function mixedModes(keys: PartialWompiKeys): boolean {
  */
 export interface WompiWidget {
 	public_key: string;
-	currency: 'COP';
-	/** Centavos: el peso colombiano por 100. */
+	/** Cualquiera del catálogo. Wompi solo cobra COP: la API rechaza las demás antes de armar el widget. */
+	currency: CurrencyCode;
+	/** Centavos de la moneda: el peso colombiano por 100. */
 	amount_in_cents: number;
 	reference: string;
 	integrity_signature: string;

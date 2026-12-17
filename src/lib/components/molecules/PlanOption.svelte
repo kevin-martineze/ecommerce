@@ -11,6 +11,7 @@
 
 	// Dominio
 	import { planFeatures } from '$lib/domain/account';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 
 	// Utilidades
 	import { cn } from '$lib/utils';
@@ -81,7 +82,9 @@
 		</span>
 
 		<span class="mt-4 block text-3xl font-semibold tabular-nums">
-			{formatMoney(plan.price_cop)}<span class="text-muted-foreground text-xs font-normal">
+			{formatMoney(plan.price_cop, PLATFORM_MONEY)}<span
+				class="text-muted-foreground text-xs font-normal"
+			>
 				/ mes</span
 			>
 		</span>

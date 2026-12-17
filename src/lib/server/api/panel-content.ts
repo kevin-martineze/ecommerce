@@ -1,6 +1,7 @@
 // Tipos
 import type { ApiResult } from '$lib/server/api/client';
 import type { PanelContext } from '$lib/server/context';
+import type { MoneyFormat } from '$lib/domain/money';
 import type { Collection, HomeHighlight, StoreSettings } from '$lib/domain/settings';
 import type { StorefrontTemplate } from '$lib/domain/templates';
 import type { StoreTheme } from '$lib/domain/theme';
@@ -72,6 +73,17 @@ export interface SettingsPatch {
 
 export function getSettings(ctx: PanelContext): Promise<ApiResult<StoreSettings>> {
 	return panelRequest(ctx, '/settings', settingsSchema);
+}
+
+/**
+ * La moneda de la tienda, para leer los precios que escribe la dueña en una
+ * form action: "1,299.50" son 129950 centavos en MXN y no se puede escribir
+ * en COP. Las actions no pasan por el layout, así que la piden aquí.
+ */
+export async function getStoreMoney(ctx: PanelContext): Promise<ApiResult<MoneyFormat>> {
+	const settings = await getSettings(ctx);
+
+	return settings.ok ? { ok: true, data: settings.data.money } : settings;
 }
 
 export function updateSettings(

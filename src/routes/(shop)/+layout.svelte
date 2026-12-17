@@ -26,6 +26,9 @@
 	import { CARD_LOOK, cardLookOf } from '$lib/domain/card-look';
 	import { templateOf } from '$lib/domain/templates';
 
+	// Utilidades
+	import { provideMoney } from '$lib/utils/money-context';
+
 	interface Props {
 		data: LayoutData;
 		children: Snippet;
@@ -50,6 +53,9 @@
 
 	// La dirección canónica es la pública de la tienda (dominio propio si lo tiene), nunca `PUBLIC_SITE_URL`.
 	const canonical = $derived(`${data.public_url.replace(/\/+$/, '')}${page.url.pathname}`);
+
+	// Los precios de la tienda, en su moneda (ver money-context.ts).
+	provideMoney(() => data.settings.money);
 
 	// Lo que la plantilla decide dentro de cada tarjeta (ver card-look.ts).
 	setContext(CARD_LOOK, {

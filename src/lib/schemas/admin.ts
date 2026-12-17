@@ -1,3 +1,6 @@
+// Tipos
+import type { MoneyFormat } from '$lib/domain/money';
+
 // Librerías
 import { z } from 'zod';
 
@@ -7,71 +10,81 @@ import { HEX_COLOR, THEME_CORNERS, THEME_FONTS } from '$lib/domain/theme';
 import { checkbox, formId, optionalInt } from '$lib/schemas/fields';
 
 // Utilidades
-import { parseAmount } from '$lib/utils/money';
+import { isTypedAmount, parseAmount } from '$lib/utils/money';
 
 /**
- * Un monto como lo escribe la dueña: "89.900", "$ 89900", "89 900". Lo que no es
- * un monto (signo, decimal, letra) no pasa: el esquema lo rechaza. Así "-5" no
- * se vuelve 5 y "8.9" no se vuelve 89.
+ * Lo que llega del formulario: un monto escrito en la moneda de la tienda se
+ * lee en unidad mínima ("89.900" → 89900 en COP, "1,299.50" → 129950 en MXN);
+ * cualquier otra cosa pasa tal cual y el esquema la rechaza. Así "-5" no se
+ * vuelve 5 y "8.9" no se vuelve 89 en una moneda sin decimales.
  */
-const TYPED_AMOUNT = /^\s*\$?\s*(\d+|\d{1,3}([.\s]\d{3})+)\s*$/;
-
-/** Lo que llega del formulario: un monto escrito se lee; cualquier otra cosa pasa tal cual. */
-function readAmount(value: unknown): unknown {
+function readAmount(value: unknown, money: MoneyFormat): unknown {
 	if (typeof value !== 'string') return value;
 	if (value.trim() === '') return undefined;
-	if (!TYPED_AMOUNT.test(value)) return value;
+	if (!isTypedAmount(value, money)) return value;
 
-	return parseAmount(value) ?? undefined;
+	return parseAmount(value, money) ?? undefined;
 }
 
-/** Precios en pesos enteros: la administradora los escribe con o sin puntos. */
-const price = z.preprocess(
-	readAmount,
-	z
-		.number({
-			required_error: 'Escribe un precio.',
-			invalid_type_error: 'Escribe un precio válido.'
-		})
-		.int('El precio no lleva decimales.')
-		.min(0, 'El precio no puede ser negativo.')
-		.max(100_000_000, 'Ese precio parece un error.')
-);
+/**
+ * Un precio de la tienda, en la unidad mínima de su moneda: la administradora
+ * lo escribe con o sin separadores, y con decimales solo si la moneda los
+ * tiene. Por eso los esquemas con dinero se arman con la moneda de la tienda.
+ */
+function priceSchema(money: MoneyFormat) {
+	return z.preprocess(
+		(value) => readAmount(value, money),
+		z
+			.number({
+				required_error: 'Escribe un precio.',
+				invalid_type_error: 'Escribe un precio válido.'
+			})
+			.int('Escribe un precio válido.')
+			.min(0, 'El precio no puede ser negativo.')
+			.max(100_000_000, 'Ese precio parece un error.')
+	);
+}
 
 /** El precio propio de una variante: vacío es «el del producto». */
-export const priceOverrideSchema = price.nullable();
+export function priceOverrideSchema(money: MoneyFormat) {
+	return priceSchema(money).nullable();
+}
 
 export const loginSchema = z.object({
 	email: z.string().trim().email('Correo inválido.'),
 	password: z.string().min(8, 'La contraseña tiene mínimo 8 caracteres.')
 });
 
-export const productSchema = z
-	.object({
-		name: z.string().trim().min(2, 'Ponle nombre a el producto.').max(120),
-		slug: z
-			.string()
-			.trim()
-			.regex(/^[a-z0-9-]+$/, 'El slug solo admite minúsculas, números y guiones.')
-			.max(80),
-		description: z.string().trim().max(2000).optional().default(''),
-		categoryId: z.string().uuid().nullable().optional(),
-		basePrice: price,
-		compareAtPrice: price.nullable().optional(),
-		status: z.enum(['draft', 'active', 'archived']),
-		featured: z.boolean().default(false)
-	})
-	.refine(
-		(value) =>
-			value.compareAtPrice === null ||
-			value.compareAtPrice === undefined ||
-			value.compareAtPrice === 0 ||
-			value.compareAtPrice > value.basePrice,
-		{
-			message: 'El precio tachado debe ser mayor que el precio actual.',
-			path: ['compareAtPrice']
-		}
-	);
+export function productSchema(money: MoneyFormat) {
+	const price = priceSchema(money);
+
+	return z
+		.object({
+			name: z.string().trim().min(2, 'Ponle nombre a el producto.').max(120),
+			slug: z
+				.string()
+				.trim()
+				.regex(/^[a-z0-9-]+$/, 'El slug solo admite minúsculas, números y guiones.')
+				.max(80),
+			description: z.string().trim().max(2000).optional().default(''),
+			categoryId: z.string().uuid().nullable().optional(),
+			basePrice: price,
+			compareAtPrice: price.nullable().optional(),
+			status: z.enum(['draft', 'active', 'archived']),
+			featured: z.boolean().default(false)
+		})
+		.refine(
+			(value) =>
+				value.compareAtPrice === null ||
+				value.compareAtPrice === undefined ||
+				value.compareAtPrice === 0 ||
+				value.compareAtPrice > value.basePrice,
+			{
+				message: 'El precio tachado debe ser mayor que el precio actual.',
+				path: ['compareAtPrice']
+			}
+		);
+}
 
 /**
  * Generar las combinaciones que falten.
@@ -126,47 +139,75 @@ export const stockUpdateSchema = z.object({
 	stock: z.coerce.number().int().min(0, 'El stock no puede ser negativo.').max(9999)
 });
 
-export const couponSchema = z
-	.object({
-		code: z
-			.string()
-			.trim()
-			.toUpperCase()
-			.regex(/^[A-Z0-9]{3,40}$/, 'Solo letras y números, entre 3 y 40 caracteres.'),
-		type: z.enum(['percent', 'fixed']),
-		value: z.preprocess(
-			readAmount,
-			z
-				.number({
-					required_error: 'Escribe el valor del cupón.',
-					invalid_type_error: 'Escribe un valor válido.'
-				})
-				.int()
-				.min(1, 'El valor debe ser mayor que cero.')
-		),
-		minSubtotal: price.default(0),
-		startsAt: z.string().optional().default(''),
-		endsAt: z.string().optional().default(''),
-		maxUses: optionalInt.refine((uses) => uses === null || uses >= 1, 'Los usos van desde 1.'),
-		active: checkbox
-	})
-	.refine((value) => value.type !== 'percent' || value.value <= 100, {
-		message: 'Un porcentaje no puede pasar de 100.',
-		path: ['value']
-	});
+/** Un porcentaje se escribe entero ("10"): no es dinero y no lleva la moneda. */
+function readWhole(value: unknown): unknown {
+	if (typeof value !== 'string') return value;
+	if (value.trim() === '') return undefined;
 
-export const shippingZoneSchema = z.object({
-	name: z.string().trim().min(2, 'Ponle nombre a la zona.').max(80),
-	cost: price,
-	etaDays: optionalInt.refine(
-		(days) => days === null || (days >= 0 && days <= 60),
-		'Los días de entrega van de 0 a 60.'
-	),
-	active: checkbox,
-	sortOrder: optionalInt
-		.transform((order) => order ?? 0)
-		.refine((order) => order >= 0 && order <= 999, 'El orden va de 0 a 999.')
-});
+	return /^\s*\d+\s*$/.test(value) ? Number(value) : value;
+}
+
+/**
+ * El valor del cupón depende del tipo: un porcentaje es un número simple y un
+ * monto fijo es dinero de la tienda. Se lee antes de validar el objeto, que es
+ * donde se sabe el tipo.
+ */
+function readCouponValue(input: unknown, money: MoneyFormat): unknown {
+	if (typeof input !== 'object' || input === null) return input;
+
+	const record: Record<string, unknown> = { ...input };
+
+	return {
+		...record,
+		value: record.type === 'percent' ? readWhole(record.value) : readAmount(record.value, money)
+	};
+}
+
+export function couponSchema(money: MoneyFormat) {
+	return z.preprocess(
+		(input) => readCouponValue(input, money),
+		z
+			.object({
+				code: z
+					.string()
+					.trim()
+					.toUpperCase()
+					.regex(/^[A-Z0-9]{3,40}$/, 'Solo letras y números, entre 3 y 40 caracteres.'),
+				type: z.enum(['percent', 'fixed']),
+				value: z
+					.number({
+						required_error: 'Escribe el valor del cupón.',
+						invalid_type_error: 'Escribe un valor válido.'
+					})
+					.int('Escribe un valor válido.')
+					.min(1, 'El valor debe ser mayor que cero.'),
+				minSubtotal: priceSchema(money).default(0),
+				startsAt: z.string().optional().default(''),
+				endsAt: z.string().optional().default(''),
+				maxUses: optionalInt.refine((uses) => uses === null || uses >= 1, 'Los usos van desde 1.'),
+				active: checkbox
+			})
+			.refine((value) => value.type !== 'percent' || value.value <= 100, {
+				message: 'Un porcentaje no puede pasar de 100.',
+				path: ['value']
+			})
+	);
+}
+
+export function shippingZoneSchema(money: MoneyFormat) {
+	return z.object({
+		name: z.string().trim().min(2, 'Ponle nombre a la zona.').max(80),
+		cost: priceSchema(money),
+		etaDays: optionalInt.refine(
+			(days) => days === null || (days >= 0 && days <= 60),
+			'Los días de entrega van de 0 a 60.'
+		),
+		active: checkbox,
+		sortOrder: optionalInt
+			.transform((order) => order ?? 0)
+			.refine((order) => order >= 0 && order <= 999, 'El orden va de 0 a 999.')
+	});
+}
 
 /** La marca que se edita en Diseño: el nombre y la barra de anuncio. */
 export const storeSchema = z.object({
@@ -175,14 +216,16 @@ export const storeSchema = z.object({
 });
 
 /** Lo de Ajustes: WhatsApp, Instagram y el envío gratis. No es diseño. */
-export const adjustmentsSchema = z.object({
-	whatsappPhone: z
-		.string()
-		.trim()
-		.regex(/^[0-9]{10,15}$/, 'Escribe el número con indicativo y sin símbolos. Ej: 573001234567'),
-	instagramUrl: z.string().trim().url('Escribe una URL válida.').or(z.literal('')).default(''),
-	freeShippingThreshold: price.nullable().optional()
-});
+export function adjustmentsSchema(money: MoneyFormat) {
+	return z.object({
+		whatsappPhone: z
+			.string()
+			.trim()
+			.regex(/^[0-9]{10,15}$/, 'Escribe el número con indicativo y sin símbolos. Ej: 573001234567'),
+		instagramUrl: z.string().trim().url('Escribe una URL válida.').or(z.literal('')).default(''),
+		freeShippingThreshold: priceSchema(money).nullable().optional()
+	});
+}
 
 export const collectionSchema = z.object({
 	name: z.string().trim().min(2, 'Ponle nombre a la colección.').max(80),
@@ -196,8 +239,8 @@ export const collectionSchema = z.object({
 	sortOrder: z.coerce.number().int().min(0).max(999).default(0)
 });
 
-export type ProductInput = z.infer<typeof productSchema>;
-export type CouponInput = z.infer<typeof couponSchema>;
+export type ProductInput = z.infer<ReturnType<typeof productSchema>>;
+export type CouponInput = z.infer<ReturnType<typeof couponSchema>>;
 
 /** Un formulario que solo manda el id de lo que se toca (borrar, quitar). */
 export const idFormSchema = z.object({ id: formId });
@@ -207,9 +250,9 @@ export const toggleFormSchema = z.object({
 	id: formId,
 	active: z.enum(['true', 'false']).transform((value) => value === 'true')
 });
-export type ShippingZoneInput = z.infer<typeof shippingZoneSchema>;
+export type ShippingZoneInput = z.infer<ReturnType<typeof shippingZoneSchema>>;
 export type StoreInput = z.infer<typeof storeSchema>;
-export type AdjustmentsInput = z.infer<typeof adjustmentsSchema>;
+export type AdjustmentsInput = z.infer<ReturnType<typeof adjustmentsSchema>>;
 export type CollectionInput = z.infer<typeof collectionSchema>;
 
 /** Categorías: cómo agrupa la tienda sus productos. */

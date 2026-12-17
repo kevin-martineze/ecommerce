@@ -9,6 +9,7 @@ import type { CouponInput } from '$lib/schemas/admin';
 import { z } from 'zod';
 
 // Servidor
+import { currencySchema } from '$lib/server/api/countries';
 import { panelRequest, segment } from '$lib/server/api/request';
 import {
 	orderPaymentStatusSchema,
@@ -39,6 +40,7 @@ const orderShape = {
 	subtotal: z.number(),
 	discount: z.number(),
 	total: z.number(),
+	currency: currencySchema,
 	whatsappOpenedAt: z.string().nullable(),
 	paymentStatus: orderPaymentStatusSchema,
 	paidAt: z.string().nullable(),
@@ -64,6 +66,7 @@ function toOrder(order: z.output<z.ZodObject<typeof orderShape>>): Order {
 		subtotal: order.subtotal,
 		discount: order.discount,
 		total: order.total,
+		currency: order.currency,
 		whatsapp_opened_at: order.whatsappOpenedAt,
 		payment_status: order.paymentStatus,
 		paid_at: order.paidAt,

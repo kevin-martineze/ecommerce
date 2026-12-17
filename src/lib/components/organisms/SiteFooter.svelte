@@ -11,6 +11,7 @@
 	import StoreBrand from '$lib/components/molecules/StoreBrand.svelte';
 
 	// Utilidades
+	import { formatMoney } from '$lib/utils/money';
 	import { buildWhatsAppUrl } from '$lib/utils/whatsapp';
 
 	interface Props {
@@ -92,7 +93,9 @@
 			<ul class="text-muted-foreground space-y-2 text-sm">
 				<li>Pedidos y pagos se coordinan por WhatsApp.</li>
 				{#if settings.free_shipping_threshold}
-					<li>Envío gratis desde ${settings.free_shipping_threshold.toLocaleString('es-CO')}.</li>
+					<li>
+						Envío gratis desde {formatMoney(settings.free_shipping_threshold, settings.money)}.
+					</li>
 				{/if}
 				<li><a href="/favorites" class="hover:text-foreground">Mis favoritos</a></li>
 			</ul>

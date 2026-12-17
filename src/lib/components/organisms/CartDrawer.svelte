@@ -14,7 +14,9 @@
 	import { cart } from '$lib/stores/cart.svelte';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
+
+	const money = useMoney();
 </script>
 
 <Sheet.Root bind:open={cart.open}>
@@ -96,7 +98,7 @@
 									</div>
 
 									<span class="text-sm tabular-nums">
-										{formatMoney(line.preview.unitPrice * line.qty)}
+										{money.format(line.preview.unitPrice * line.qty)}
 									</span>
 								</div>
 							</div>
@@ -108,7 +110,7 @@
 			<div class="border-border space-y-4 border-t px-4 py-4">
 				<div class="flex items-center justify-between text-sm">
 					<span class="text-muted-foreground">Subtotal estimado</span>
-					<span class="tabular-nums">{formatMoney(cart.previewSubtotal)}</span>
+					<span class="tabular-nums">{money.format(cart.previewSubtotal)}</span>
 				</div>
 
 				<Separator />

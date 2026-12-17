@@ -13,7 +13,7 @@
 	import { storefrontDraft } from '$lib/stores/storefront-draft.svelte';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	/**
 	 * El carrito en borrador: lo que Envíos y Cupones necesitan ver.
@@ -28,6 +28,8 @@
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	interface ZoneView {
 		id: string;
@@ -82,8 +84,8 @@
 			benefit:
 				draft.type === 'percent'
 					? `${draft.value}% de descuento`
-					: `${formatMoney(draft.value)} de descuento`,
-			minimum: draft.minSubtotal > 0 ? `Compra mínima ${formatMoney(draft.minSubtotal)}` : null
+					: `${money.format(draft.value)} de descuento`,
+			minimum: draft.minSubtotal > 0 ? `Compra mínima ${money.format(draft.minSubtotal)}` : null
 		};
 	});
 </script>
@@ -145,7 +147,7 @@
 						>
 							{#each zones as zone (zone.id)}
 								<option value={zone.id}>
-									{zone.name} — {zone.cost === 0 ? 'Gratis' : formatMoney(zone.cost)}
+									{zone.name} — {zone.cost === 0 ? 'Gratis' : money.format(zone.cost)}
 									{zone.etaDays ? `· ${zone.etaDays} días` : ''}
 								</option>
 							{/each}
@@ -159,7 +161,7 @@
 							<p class="text-muted-foreground text-xs">
 								{selectedZone.cost === 0
 									? 'Envío gratis'
-									: `Costo ${formatMoney(selectedZone.cost)}`}
+									: `Costo ${money.format(selectedZone.cost)}`}
 								{selectedZone.etaDays ? `· llega en ${selectedZone.etaDays} días` : ''}
 							</p>
 						{/if}

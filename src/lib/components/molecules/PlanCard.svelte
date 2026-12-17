@@ -12,6 +12,7 @@
 
 	// Dominio
 	import { planFeatures } from '$lib/domain/account';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 
 	// Utilidades
 	import { cn } from '$lib/utils';
@@ -50,7 +51,7 @@
 
 		<!-- Precio en la mono del kit: los datos se escriben en JetBrains. -->
 		<p class="mt-5 font-mono text-4xl font-medium tabular-nums">
-			{formatMoney(plan.price_cop)}<span
+			{formatMoney(plan.price_cop, PLATFORM_MONEY)}<span
 				class={cn(
 					'text-base font-normal',
 					featured ? 'text-background/70' : 'text-muted-foreground'

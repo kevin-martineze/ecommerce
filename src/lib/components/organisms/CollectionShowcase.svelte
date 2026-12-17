@@ -7,7 +7,7 @@
 
 	// Utilidades
 	import { reveal } from '$lib/actions/reveal';
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	/**
 	 * La página de una colección: foto grande con puntos sobre los productos,
@@ -33,6 +33,8 @@
 	}
 
 	let { name, description, imageUrl, items, previewZone = false }: Props = $props();
+
+	const money = useMoney();
 
 	const products = $derived(items.map((item) => item.product));
 
@@ -71,7 +73,7 @@
 				<span
 					class="bg-background pointer-events-none absolute top-8 left-1/2 w-max -translate-x-1/2 px-3 py-2 text-xs opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
 				>
-					{item.product.name} · {formatMoney(item.product.price)}
+					{item.product.name} · {money.format(item.product.price)}
 				</span>
 			</a>
 		{/each}

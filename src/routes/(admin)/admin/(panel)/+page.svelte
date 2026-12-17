@@ -16,13 +16,15 @@
 	import { ORDER_STATUS_LABEL } from '$lib/domain/orders';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	const stats = $derived(data.stats);
 
@@ -84,7 +86,7 @@
 			<Card.Header class="pb-2">
 				<Card.Description>Ventas del mes</Card.Description>
 				<Card.Title class="font-sans text-3xl tabular-nums">
-					{formatMoney(stats.monthRevenue)}
+					{money.format(stats.monthRevenue)}
 				</Card.Title>
 			</Card.Header>
 			<Card.Content>
@@ -139,7 +141,9 @@
 								</div>
 
 								<div class="flex items-center gap-3">
-									<span class="text-sm tabular-nums">{formatMoney(order.total)}</span>
+									<span class="text-sm tabular-nums"
+										>{money.formatIn(order.total, order.currency)}</span
+									>
 									<Badge variant={order.status === 'cancelled' ? 'destructive' : 'secondary'}>
 										{ORDER_STATUS_LABEL[order.status]}
 									</Badge>

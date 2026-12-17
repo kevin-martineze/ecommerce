@@ -16,6 +16,9 @@
 	// Estado
 	import { FormState } from '$lib/utils/form-state.svelte';
 
+	// Dominio
+	import { PLATFORM_MONEY } from '$lib/domain/money';
+
 	// Utilidades
 	import { formatMoney } from '$lib/utils/money';
 
@@ -49,7 +52,7 @@
 		</div>
 		<div class="flex justify-between gap-4">
 			<dt class="text-muted-foreground">Total</dt>
-			<dd class="text-lg font-semibold tabular-nums">{formatMoney(data.amount)}</dd>
+			<dd class="text-lg font-semibold tabular-nums">{formatMoney(data.amount, PLATFORM_MONEY)}</dd>
 		</div>
 		<div class="flex justify-between gap-4">
 			<dt class="text-muted-foreground">Referencia</dt>

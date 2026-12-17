@@ -19,13 +19,15 @@
 	import { storefrontDraft } from '$lib/stores/storefront-draft.svelte';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	const product = $derived(data.product);
 
@@ -135,7 +137,7 @@
 							El pedido se confirma por WhatsApp. Elegimos juntos la forma de pago y el envío según
 							tu ciudad.
 							{#if data.settings.free_shipping_threshold}
-								Envío gratis desde {formatMoney(data.settings.free_shipping_threshold)}.
+								Envío gratis desde {money.format(data.settings.free_shipping_threshold)}.
 							{/if}
 						</Accordion.Content>
 					</Accordion.Item>

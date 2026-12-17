@@ -22,7 +22,7 @@
 	import { DeleteConfirm } from '$lib/utils/delete-confirm.svelte';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		/** Los ejes declarados por el producto. Vacío: una sola existencia. */
@@ -32,6 +32,8 @@
 	}
 
 	let { options, variants, basePrice }: Props = $props();
+
+	const money = useMoney();
 
 	let defaultStock = $state(0);
 
@@ -192,7 +194,7 @@
 										data-label="Se vende a"
 										class="text-muted-foreground text-sm tabular-nums"
 									>
-										{formatMoney(variant.price_override ?? basePrice)}
+										{money.format(variant.price_override ?? basePrice)}
 									</Table.Cell>
 
 									<Table.Cell data-label="Activa">

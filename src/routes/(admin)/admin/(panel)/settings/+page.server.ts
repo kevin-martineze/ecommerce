@@ -5,7 +5,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
 
 // Servidor
-import { getSettings, updateSettings } from '$lib/server/api/panel-content';
+import { getSettings, getStoreMoney, updateSettings } from '$lib/server/api/panel-content';
 import { failWith, orFail, panelContext } from '$lib/server/context';
 
 // Dominio
@@ -24,7 +24,11 @@ export const actions: Actions = {
 		const ctx = panelContext(event);
 		const formData = await event.request.formData();
 
-		const parsed = adjustmentsSchema.safeParse({
+		const money = await getStoreMoney(ctx);
+
+		if (!money.ok) return failWith(money);
+
+		const parsed = adjustmentsSchema(money.data).safeParse({
 			whatsappPhone: String(formData.get('whatsappPhone') ?? '').replace(/\D/g, ''),
 			instagramUrl: formData.get('instagramUrl') ?? '',
 			freeShippingThreshold: String(formData.get('freeShippingThreshold') ?? '') || null

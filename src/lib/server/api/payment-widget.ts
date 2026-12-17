@@ -4,6 +4,9 @@ import type { WompiWidget } from '$lib/domain/wompi';
 // Librerías
 import { z } from 'zod';
 
+// Servidor
+import { currencySchema } from '$lib/server/api/countries';
+
 /**
  * El widget embebido de Wompi, tal como lo manda la API.
  *
@@ -13,7 +16,7 @@ import { z } from 'zod';
 export const widgetSchema = z
 	.object({
 		publicKey: z.string(),
-		currency: z.literal('COP'),
+		currency: currencySchema,
 		amountInCents: z.number(),
 		reference: z.string(),
 		integritySignature: z.string(),

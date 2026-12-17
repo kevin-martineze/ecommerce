@@ -25,6 +25,7 @@
 	// Dominio
 	import { MOCKUP_STORE } from '$lib/config/mockup';
 	import { TRIAL_DAYS } from '$lib/domain/account';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 	import { joinPhone, splitPhone } from '$lib/domain/phone';
 	import {
 		googleRegisterSchema,
@@ -543,7 +544,8 @@
 			{@const chosen = plans.find((plan) => plan.code === planCode)}
 			{#if chosen}
 				<p class="text-muted-foreground text-xs">
-					Plan {chosen.name} · {formatMoney(chosen.price_cop)} / mes, gratis los primeros {TRIAL_DAYS}
+					Plan {chosen.name} · {formatMoney(chosen.price_cop, PLATFORM_MONEY)} / mes, gratis los primeros
+					{TRIAL_DAYS}
 					días.
 				</p>
 			{/if}

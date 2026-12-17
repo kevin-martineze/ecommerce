@@ -42,3 +42,42 @@ export const CURRENCY_NAME: Record<CurrencyCode, string> = {
 export function isCurrencyCode(value: string): value is CurrencyCode {
 	return CURRENCY_CODES.some((code) => code === value);
 }
+
+/**
+ * Los decimales de cada moneda, los mismos del catálogo de la API (`§ 1` de
+ * `plan-multipais.md`). Hacen falta aquí porque un pedido trae solo su
+ * `currency`: el resto de su formato sale de esto y del locale de la tienda.
+ */
+export const CURRENCY_DECIMALS: Record<CurrencyCode, CurrencyDecimals> = {
+	COP: 0,
+	MXN: 2,
+	PEN: 2,
+	CLP: 0
+};
+
+/**
+ * Cómo se escribe un monto en `currency` dentro de una tienda: los decimales
+ * de esa moneda y el locale de la tienda. Para un pedido: su moneda es la de la
+ * tienda desde el primer pedido, así que coinciden.
+ */
+export function moneyIn(currency: CurrencyCode, store: MoneyFormat): MoneyFormat {
+	return { currency, decimals: CURRENCY_DECIMALS[currency], locale: store.locale };
+}
+
+/**
+ * El símbolo con que se escribe el precio. Se pone a mano y no con `Intl`:
+ * según el runtime, `Intl` escribe «COP 89.900» o «$ 89.900», y un precio
+ * tiene que verse igual en el servidor y en el navegador.
+ */
+export const CURRENCY_SYMBOL: Record<CurrencyCode, string> = {
+	COP: '$',
+	MXN: '$',
+	PEN: 'S/',
+	CLP: '$'
+};
+
+/**
+ * La clave del contexto con la moneda de la tienda. La ponen los layouts de la
+ * tienda y del panel; los componentes la leen con `useMoney`.
+ */
+export const MONEY_CONTEXT = Symbol('money');

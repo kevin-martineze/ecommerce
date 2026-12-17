@@ -6,12 +6,18 @@
 	// Componentes
 	import AdminTemplate from '$lib/components/templates/AdminTemplate.svelte';
 
+	// Utilidades
+	import { provideMoney } from '$lib/utils/money-context';
+
 	interface Props {
 		data: LayoutData;
 		children: Snippet;
 	}
 
 	let { data, children }: Props = $props();
+
+	// Los precios del panel, en la moneda de la tienda (ver money-context.ts).
+	provideMoney(() => data.settings.money);
 
 	const shell = $derived({
 		storeName: data.settings.store_name,

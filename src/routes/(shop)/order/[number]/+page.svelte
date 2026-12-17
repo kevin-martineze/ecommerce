@@ -22,7 +22,7 @@
 	import { wompiCharge } from '$lib/utils/wompi-checkout.svelte';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
@@ -30,6 +30,8 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	const money = useMoney();
 
 	let openForm = $state<HTMLFormElement | null>(null);
 
@@ -102,7 +104,9 @@
 				<input type="hidden" name="t" value={data.order.public_token} />
 				<Button type="submit" size="lg" class="w-full" disabled={charge.opening}>
 					<CreditCard class="mr-2 size-5" />
-					{charge.opening ? 'Abriendo el pago…' : `Pagar ${formatMoney(data.order.total)} en línea`}
+					{charge.opening
+						? 'Abriendo el pago…'
+						: `Pagar ${money.formatIn(data.order.total, data.order.currency)} en línea`}
 				</Button>
 			</form>
 
@@ -146,7 +150,7 @@
 							{item.qty === 1 ? 'unidad' : 'unidades'}
 						</p>
 					</div>
-					<span class="tabular-nums">{formatMoney(item.line_total)}</span>
+					<span class="tabular-nums">{money.formatIn(item.line_total, data.order.currency)}</span>
 				</li>
 			{/each}
 		</ul>
@@ -156,13 +160,13 @@
 		<dl class="space-y-2 text-sm">
 			<div class="flex justify-between">
 				<dt class="text-muted-foreground">Subtotal</dt>
-				<dd class="tabular-nums">{formatMoney(data.order.subtotal)}</dd>
+				<dd class="tabular-nums">{money.formatIn(data.order.subtotal, data.order.currency)}</dd>
 			</div>
 
 			{#if data.order.discount > 0}
 				<div class="text-success flex justify-between">
 					<dt>Descuento {data.order.coupon_code ? `(${data.order.coupon_code})` : ''}</dt>
-					<dd class="tabular-nums">-{formatMoney(data.order.discount)}</dd>
+					<dd class="tabular-nums">-{money.formatIn(data.order.discount, data.order.currency)}</dd>
 				</div>
 			{/if}
 
@@ -171,7 +175,9 @@
 					Envío {data.order.shipping_zone_name ? `· ${data.order.shipping_zone_name}` : ''}
 				</dt>
 				<dd class="tabular-nums">
-					{data.order.shipping_cost === 0 ? 'Gratis' : formatMoney(data.order.shipping_cost)}
+					{data.order.shipping_cost === 0
+						? 'Gratis'
+						: money.formatIn(data.order.shipping_cost, data.order.currency)}
 				</dd>
 			</div>
 
@@ -179,7 +185,7 @@
 
 			<div class="flex justify-between text-base font-medium">
 				<dt>Total</dt>
-				<dd class="tabular-nums">{formatMoney(data.order.total)}</dd>
+				<dd class="tabular-nums">{money.formatIn(data.order.total, data.order.currency)}</dd>
 			</div>
 		</dl>
 
