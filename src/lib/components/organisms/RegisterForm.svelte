@@ -343,10 +343,10 @@
 	{#if countries.length > 0}
 		<!-- Va primero y se confirma antes que todo lo demás: el país decide la
 		     moneda de la tienda, y después no se cambia. -->
-		<div class="sm:max-w-xs" hidden={hydrated && currentStep !== 0}>
+		<div hidden={hydrated && currentStep !== 0}>
 			<CountryField
 				name="country"
-				label="País de tu tienda"
+				label="¿En qué país vas a vender?"
 				{countries}
 				bind:value={country}
 				error={errors.country}
