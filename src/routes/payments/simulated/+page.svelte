@@ -1,6 +1,5 @@
 <script lang="ts">
 	// Tipos
-	import type { CurrencyCode } from '$lib/domain/money';
 	import type { PageData } from './$types';
 
 	// Iconos
@@ -18,7 +17,7 @@
 	import { FormState } from '$lib/utils/form-state.svelte';
 
 	// Dominio
-	import { CURRENCY_DECIMALS } from '$lib/domain/money';
+	import { moneyOf } from '$lib/domain/money';
 
 	// Utilidades
 	import { formatMoney } from '$lib/utils/money';
@@ -31,20 +30,8 @@
 
 	const submission = new FormState();
 
-	// Fuera de una tienda no hay locale que heredar: el de cada moneda es el
-	// del país que la usa, como en el catálogo de la API.
-	const LOCALE: Record<CurrencyCode, string> = {
-		COP: 'es-CO',
-		MXN: 'es-MX',
-		PEN: 'es-PE',
-		CLP: 'es-CL'
-	};
-
-	const money = $derived({
-		currency: data.currency,
-		decimals: CURRENCY_DECIMALS[data.currency],
-		locale: LOCALE[data.currency]
-	});
+	// Fuera de una tienda: el locale es el del país de la moneda.
+	const money = $derived(moneyOf(data.currency));
 </script>
 
 <svelte:head>

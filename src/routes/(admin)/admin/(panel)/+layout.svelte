@@ -21,6 +21,7 @@
 
 	const shell = $derived({
 		storeName: data.settings.store_name,
+		storeLogo: data.settings.logo_url,
 		storeUrl: data.storeUrl,
 		role: data.role,
 		email: data.adminEmail,
@@ -32,8 +33,10 @@
 
 <svelte:head>
 	<meta name="robots" content="noindex" />
+	<!-- Instalable desde el celular: en iPhone es lo que habilita el push. -->
+	<link rel="manifest" href="/manifest.webmanifest" />
 </svelte:head>
 
-<AdminTemplate {shell} notice={data.notice}>
+<AdminTemplate {shell} notice={data.notice} notifications={data.notifications}>
 	{@render children()}
 </AdminTemplate>

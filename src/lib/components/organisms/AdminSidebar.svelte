@@ -5,7 +5,11 @@ tienda, la navegación y la sesión.
 -->
 <script lang="ts">
 	// Tipos
+	import type { Snippet } from 'svelte';
 	import type { AdminShell, NavGroup } from '$lib/config/admin-nav';
+
+	// Svelte
+	import { tick } from 'svelte';
 
 	// Iconos
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -19,7 +23,8 @@ tienda, la navegación y la sesión.
 	// Componentes
 	import { Badge } from '$lib/components/atoms/badge';
 	import { Button } from '$lib/components/atoms/button';
-	import GloberceMark from '$lib/components/molecules/GloberceMark.svelte';
+	import SelectField from '$lib/components/molecules/SelectField.svelte';
+	import StoreBrand from '$lib/components/molecules/StoreBrand.svelte';
 
 	// Dominio
 	import { isActiveLink } from '$lib/config/admin-nav';
@@ -31,24 +36,45 @@ tienda, la navegación y la sesión.
 	interface Props {
 		shell: AdminShell;
 		groups: NavGroup[];
+		/** Lo que va junto al nombre de la tienda: la campana de avisos. */
+		actions?: Snippet;
 	}
 
-	let { shell, groups }: Props = $props();
+	let { shell, groups, actions }: Props = $props();
+
+	// Las otras tiendas de la cuenta. La que se administra no va en la lista:
+	// es el texto del selector.
+	const switchOptions = $derived(
+		shell.otherStores.map((store) => ({ value: store.id, label: store.name }))
+	);
+
+	let switchForm = $state<HTMLFormElement | null>(null);
+
+	// Elegir una tienda envía el form. El valor llega al input oculto en el
+	// siguiente tick, así que el envío espera a ese tick para llevar la tienda.
+	function submitSwitch() {
+		void tick().then(() => switchForm?.requestSubmit());
+	}
 </script>
 
 <div class="flex min-h-full flex-col gap-2 p-3">
-	<!-- La marca y la tienda: el nombre lleva a la vitrina, que es lo que
-	     la dueña quiere abrir cada dos por tres. -->
-	<a
-		href={shell.storeUrl}
-		target="_blank"
-		rel="noopener noreferrer"
-		class="hover:bg-sidebar-accent flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors"
-	>
-		<GloberceMark size={24} label="" />
-		<span class="truncate text-sm font-semibold">{shell.storeName}</span>
-		<ExternalLink class="text-muted-foreground ml-auto size-3.5 flex-none" />
-	</a>
+	<!-- La marca de la tienda que se administra (su logo o, si no tiene, su
+	     nombre), no la de Globerce. Lleva a la vitrina, que es lo que la
+	     dueña quiere abrir cada dos por tres. -->
+	<div class="flex items-center gap-1">
+		<a
+			href={shell.storeUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="hover:bg-sidebar-accent flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 transition-colors"
+		>
+			<span class="flex min-w-0 items-center truncate text-sm font-semibold">
+				<StoreBrand name={shell.storeName} logoUrl={shell.storeLogo} class="h-7 max-w-40 md:h-7" />
+			</span>
+			<ExternalLink class="text-muted-foreground ml-auto size-3.5 flex-none" />
+		</a>
+		{@render actions?.()}
+	</div>
 
 	<!-- La acción rápida: lo que más se crea es un producto. -->
 	<Button href="/admin/products/new" size="sm" class="mt-1 h-9 w-full justify-start">
@@ -59,22 +85,17 @@ tienda, la navegación y la sesión.
 	{#if shell.otherStores.length > 0}
 		<!-- Una cuenta puede administrar varias tiendas. Sin esto, cambiar
 		     de una a otra era escribir el subdominio a mano. -->
-		<form method="POST" action="/admin/switch-store" class="px-2 pt-2">
+		<form bind:this={switchForm} method="POST" action="/admin/switch-store" class="px-2 pt-2">
 			<label class="text-muted-foreground text-xs" for="switch-store">Cambiar de tienda</label>
-			<select
+			<SelectField
 				id="switch-store"
 				name="storeId"
-				class="border-sidebar-border bg-background mt-1 w-full rounded-md border px-2 py-1 text-sm"
-				onchange={(event) => event.currentTarget.form?.requestSubmit()}
-			>
-				<option value="">{shell.storeName}</option>
-				{#each shell.otherStores as store (store.id)}
-					<option value={store.id}>{store.name}</option>
-				{/each}
-			</select>
-			<noscript>
-				<button type="submit" class="mt-1 text-xs underline">Ir</button>
-			</noscript>
+				class="mt-1"
+				placeholder={shell.storeName}
+				options={switchOptions}
+				align="start"
+				onValueChange={submitSwitch}
+			/>
 		</form>
 	{/if}
 

@@ -56,6 +56,26 @@ export const CURRENCY_DECIMALS: Record<CurrencyCode, CurrencyDecimals> = {
 };
 
 /**
+ * El locale con que se escribe cada moneda en su país. Para un monto que
+ * llega solo con su moneda y sin una tienda alrededor (avisos, pago simulado).
+ */
+export const CURRENCY_LOCALE: Record<CurrencyCode, string> = {
+	COP: 'es-CO',
+	MXN: 'es-MX',
+	PEN: 'es-PE',
+	CLP: 'es-CL'
+};
+
+/** Cómo se escribe un monto en `currency` fuera de una tienda: "$3,001.40" en MXN. */
+export function moneyOf(currency: CurrencyCode): MoneyFormat {
+	return {
+		currency,
+		decimals: CURRENCY_DECIMALS[currency],
+		locale: CURRENCY_LOCALE[currency]
+	};
+}
+
+/**
  * Cómo se escribe un monto en `currency` dentro de una tienda: los decimales
  * de esa moneda y el locale de la tienda. Para un pedido: su moneda es la de la
  * tienda desde el primer pedido, así que coinciden.

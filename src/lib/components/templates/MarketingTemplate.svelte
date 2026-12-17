@@ -2,6 +2,7 @@
 @component
 La portada comercial de Globerce: `StackedLayout` con la barra flotando sobre
 la portada, el pie fijo y el scroll suave. La página pone las secciones.
+Con los colores de la vitrina (`.vitrina`), que son solo de la portada.
 -->
 <script lang="ts">
 	// Tipos
@@ -22,7 +23,7 @@ la portada, el pie fijo y el scroll suave. La página pone las secciones.
 	let { signedIn, children }: Props = $props();
 </script>
 
-<StackedLayout class="marketing" headerPosition="overlay">
+<StackedLayout class="marketing vitrina" headerPosition="overlay">
 	{#snippet header()}
 		<MarketingHeader {signedIn} />
 	{/snippet}

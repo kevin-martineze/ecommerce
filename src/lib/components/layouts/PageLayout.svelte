@@ -3,6 +3,19 @@
 Layout de una página dentro de otro layout (el del panel, el de la
 plataforma): cabecera, contenido y, si hace falta, una columna al lado.
 
+Desde `md` la cabecera se queda arriba mientras el contenido avanza. Sigue
+siendo la misma región de scroll del layout padre: no hay una segunda. Lo que
+pasa por debajo queda pegado bajo la cabecera, no detrás. Al bajar aparece una
+línea inferior; en reposo no hay línea. En celular la cabecera se va con el
+scroll. `stickyHeader={false}` la deja en el flujo normal.
+
+Si el layout padre tiene barra que se queda arriba (`StackedLayout`, la de la
+plataforma), la cabecera se pega debajo de ella (`--layout-header-h`), no
+detrás. Su fondo es el de la superficie del layout padre (`--layout-surface`,
+o `--background` si no la define), para no dibujar una caja de otro color.
+La altura de la cabecera queda en `--page-header-h`: la columna lateral se
+pega bajo las dos.
+
 La columna `aside` se queda pegada desde `lg` mientras el contenido avanza; en
 celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 -->
@@ -12,6 +25,7 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 
 	// Utilidades
 	import { cn } from '$lib/utils';
+	import { useLayoutScroll } from './layout-scroll';
 
 	interface Props {
 		/** La cabecera de la página: título, descripción, acciones. */
@@ -28,6 +42,8 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 		asideOnMobile?: boolean;
 		/** El ancho máximo de la página. */
 		width?: 'default' | 'narrow' | 'full';
+		/** La cabecera se queda arriba desde `md`. Una página que no la necesite la apaga. */
+		stickyHeader?: boolean;
 		class?: string;
 	}
 
@@ -38,21 +54,59 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 		asideWidth = 'sm',
 		asideOnMobile = true,
 		width = 'default',
+		stickyHeader = true,
 		class: className
 	}: Props = $props();
+
+	// La región de scroll del layout padre: la cabecera se pega dentro de ella.
+	const scrollRegion = useLayoutScroll();
+
+	let headerHeight = $state(0);
+	let stuck = $state(false);
+
+	// La línea de la cabecera aparece solo cuando el contenido ya subió por debajo.
+	$effect(() => {
+		if (!header || !stickyHeader) return;
+
+		const region = scrollRegion();
+		if (!region) return;
+
+		const onScroll = () => {
+			stuck = region.scrollTop > 0;
+		};
+
+		// Con la ventana como región (`StackedLayout`), el evento llega a `window`.
+		const target = region === document.scrollingElement ? window : region;
+
+		onScroll();
+		target.addEventListener('scroll', onScroll, { passive: true });
+		return () => target.removeEventListener('scroll', onScroll);
+	});
 </script>
 
 <div
 	data-layout="page"
+	style={header && stickyHeader ? `--page-header-h: ${headerHeight}px` : undefined}
 	class={cn(
-		'mx-auto w-full px-4 py-8 sm:px-6',
+		'mx-auto w-full px-4 pb-8 sm:px-6',
+		!header && 'pt-8',
 		width === 'default' && 'max-w-6xl',
 		width === 'narrow' && 'max-w-3xl',
 		className
 	)}
 >
 	{#if header}
-		<div data-slot="header" data-scroll="fixed" class="mb-6">
+		<div
+			data-slot="header"
+			data-scroll="fixed"
+			bind:offsetHeight={headerHeight}
+			class={cn(
+				'pt-8 pb-6',
+				stickyHeader &&
+					'bg-[var(--layout-surface,var(--background))] md:sticky md:top-[var(--layout-header-h,0px)] md:z-10 md:border-b',
+				stickyHeader && (stuck ? 'md:border-border' : 'md:border-transparent')
+			)}
+		>
 			{@render header()}
 		</div>
 	{/if}
@@ -73,7 +127,7 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 				data-slot="aside"
 				data-scroll="fixed"
 				class={cn(
-					'lg:sticky lg:top-[calc(var(--layout-header-h,0px)+1.5rem)] lg:self-start',
+					'lg:sticky lg:top-[calc(var(--layout-header-h,0px)+var(--page-header-h,0px)+1.5rem)] lg:self-start',
 					!asideOnMobile && 'hidden lg:block'
 				)}
 			>

@@ -67,6 +67,23 @@ export function formatMoney(value: number, money: MoneyFormat): string {
 	return `${sign}${symbol}${gap}${formatAmount(Math.abs(minor), money)}`;
 }
 
+/**
+ * Versión corta para etiquetas de gráficas: "$49k", "$1,3 M". La completa va
+ * en el tooltip.
+ */
+export function formatCompactMoney(value: number, money: MoneyFormat): string {
+	const units = Math.round(value) / scaleOf(money);
+	const symbol = CURRENCY_SYMBOL[money.currency];
+	const gap = /\p{L}/u.test(symbol) ? ' ' : '';
+	const compact = (scaled: number, decimals: number): string =>
+		new Intl.NumberFormat(money.locale, { maximumFractionDigits: decimals }).format(scaled);
+
+	if (Math.abs(units) >= 1_000_000) return `${symbol}${gap}${compact(units / 1_000_000, 1)} M`;
+	if (Math.abs(units) >= 1_000) return `${symbol}${gap}${compact(units / 1_000, 0)}k`;
+
+	return formatMoney(value, money);
+}
+
 /** Versión sin símbolo, para inputs del panel: "89.900", "1,299.50". */
 export function formatAmount(value: number, money: MoneyFormat): string {
 	return numberFormat(money.locale, money.decimals).format(Math.round(value) / scaleOf(money));

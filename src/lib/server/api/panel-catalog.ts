@@ -1,7 +1,7 @@
 // Tipos
 import type { ApiResult } from '$lib/server/api/client';
 import type { PanelContext } from '$lib/server/context';
-import type { Category, ProductStatus } from '$lib/domain/catalog';
+import type { Category, ProductDetail, ProductStatus } from '$lib/domain/catalog';
 
 // Librerías
 import { z } from 'zod';
@@ -259,6 +259,79 @@ export function listProducts(
 
 export function getProduct(ctx: PanelContext, id: string): Promise<ApiResult<AdminProductDetail>> {
 	return panelRequest(ctx, `/products/${segment(id)}`, detailSchema);
+}
+
+/**
+ * La ficha del panel con la forma de la ficha pública.
+ *
+ * Replica lo que hace la API pública: solo las variantes activas, solo los
+ * ejes que ellas usan y la categoría solo si está entre las visibles. El panel
+ * no trae la foto grande ni el `lqip`: la de tarjeta alcanza para la vista
+ * previa.
+ */
+export function toPreviewDetail(
+	product: AdminProductDetail,
+	categories: Category[]
+): ProductDetail {
+	const variants = product.variants.filter((variant) => variant.active);
+	const used = new Set(variants.flatMap((variant) => variant.value_ids));
+	const category = categories.find(
+		(candidate) => candidate.id === product.category_id && candidate.active
+	);
+
+	return {
+		id: product.id,
+		slug: product.slug,
+		name: product.name,
+		description: product.description,
+		basePrice: product.base_price,
+		compareAtPrice: product.compare_at_price,
+		categoryName: category?.name ?? null,
+		categorySlug: category?.slug ?? null,
+		images: product.product_images.map((image) => ({
+			id: image.id,
+			option_value_id: image.option_value_id,
+			url_full: image.url_card,
+			url_card: image.url_card,
+			url_thumb: image.url_thumb,
+			lqip: null,
+			alt: image.alt,
+			sort_order: image.sort_order
+		})),
+		options: product.options
+			.map((option) => ({
+				...option,
+				values: option.values.filter((optionValue) => used.has(optionValue.id))
+			}))
+			.filter((option) => option.values.length > 0),
+		attributes: product.attributes.map(({ name, value }) => ({ name, value })),
+		variants: variants.map((variant) => ({
+			id: variant.id,
+			valueIds: variant.value_ids,
+			sku: variant.sku,
+			stock: variant.stock,
+			price: variant.price_override ?? product.base_price
+		}))
+	};
+}
+
+/**
+ * Un producto para la vista previa del editor, esté publicado o no.
+ *
+ * La API pública solo entrega productos activos, y uno recién creado nace en
+ * borrador: sin esto, la vista previa de su ficha decía «No encontramos esta
+ * página» justo cuando la dueña lo estaba armando.
+ */
+export async function getProductPreview(
+	ctx: PanelContext,
+	id: string,
+	categories: Category[]
+): Promise<ApiResult<ProductDetail>> {
+	const result = await getProduct(ctx, id);
+
+	if (!result.ok) return result;
+
+	return { ok: true, data: toPreviewDetail(result.data, categories) };
 }
 
 export function createProduct(ctx: PanelContext, input: ProductInput) {

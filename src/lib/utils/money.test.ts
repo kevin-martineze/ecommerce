@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	discountPercent,
 	formatAmount,
+	formatCompactMoney,
 	formatMoney,
 	isTypedAmount,
 	parseAmount,
@@ -45,6 +46,23 @@ describe('formatMoney', () => {
 
 	it('escribe pesos chilenos sin decimales', () => {
 		expect(formatMoney(89900, CLP)).toBe('$89.900');
+	});
+});
+
+describe('formatCompactMoney', () => {
+	it('acorta miles y millones para la etiqueta de la barra', () => {
+		expect(formatCompactMoney(0, COP)).toBe('$0');
+		expect(formatCompactMoney(49000, COP)).toBe('$49k');
+		expect(formatCompactMoney(1250000, COP)).toBe('$1,3 M');
+	});
+
+	it('deja completo lo que no llega a mil', () => {
+		expect(formatCompactMoney(850, COP)).toBe('$850');
+	});
+
+	it('cuenta en unidades de la moneda, no en centavos', () => {
+		expect(formatCompactMoney(4900000, MXN)).toBe('$49k');
+		expect(formatCompactMoney(85050, MXN)).toBe('$850.50');
 	});
 });
 

@@ -4,6 +4,7 @@
 
 	// Componentes
 	import SectionHeading from '$lib/components/molecules/SectionHeading.svelte';
+	import ShareMeta from '$lib/components/molecules/ShareMeta.svelte';
 	import CollectionBand from '$lib/components/organisms/CollectionBand.svelte';
 	import CollectionMosaic from '$lib/components/organisms/CollectionMosaic.svelte';
 	import ProductGrid from '$lib/components/organisms/ProductGrid.svelte';
@@ -14,6 +15,7 @@
 	import { storefrontDraft } from '$lib/stores/storefront-draft.svelte';
 
 	// Dominio
+	import { storeSharePreview } from '$lib/domain/share-preview';
 	import { templateOf } from '$lib/domain/templates';
 	import { heroOf } from '$lib/domain/theme';
 
@@ -99,33 +101,33 @@
 		return data.newest.filter((product) => !shown.has(product.id));
 	});
 
-	// La numeración cuenta solo las secciones que se pintan: sin colecciones
-	// propias, Novedades es 02 y no queda un hueco en la serie. El mosaico no
-	// lleva número: es una fila bajo el hero, no una sección.
-	const sectionNumber = $derived.by(() => {
-		const order: string[] = [];
-
-		if (data.featured.length > 0) order.push('featured');
-		if (!carousel && lookbook.length > 0) order.push('lookbook');
-		if (fresh.length > 0) order.push('newest');
-
-		return (name: string) => String(order.indexOf(name) + 1).padStart(2, '0');
-	});
+	/**
+	 * La tarjeta al compartir la portada: con lo guardado, nunca con el
+	 * borrador del editor, que no es lo que ve quien abre el enlace.
+	 */
+	const share = $derived(
+		storeSharePreview({
+			storeName: data.settings.store_name,
+			publicUrl: data.public_url,
+			hero: data.heroCollection,
+			heroSubtitle: data.settings.hero_subtitle,
+			logoUrl: data.settings.logo_url,
+			productImage: data.newest.at(0)?.images.at(0)?.url_card ?? null
+		})
+	);
 </script>
 
+<ShareMeta preview={share} />
+
 <svelte:head>
-	<title>{data.settings.store_name} — Ropa</title>
-	<meta
-		name="description"
-		content="Productos seleccionadas de {data.settings
-			.store_name}. Pide por WhatsApp: te confirmamos disponibilidad y envío."
-	/>
+	<title>{data.settings.store_name} — {heroTitle}</title>
+	<meta name="description" content={share.description} />
 </svelte:head>
 
 <div data-preview-zone={data.draftPreview ? 'hero' : undefined}>
 	<StoreHero
 		layout={heroOf(look.template, look.theme)}
-		eyebrow={hero ? 'Colección en curso' : 'Nueva temporada'}
+		eyebrow={hero ? 'Colección en curso' : data.settings.store_name}
 		title={heroTitle}
 		subtitle={heroSubtitle}
 		image={heroImage}
@@ -148,12 +150,7 @@
 		class="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28"
 		data-preview-zone={data.draftPreview ? 'featured' : undefined}
 	>
-		<SectionHeading
-			index={sectionNumber('featured')}
-			eyebrow="Selección"
-			title="Lo que más nos piden"
-			href="/shop"
-		/>
+		<SectionHeading eyebrow="Selección" title="Lo que más nos piden" href="/shop" />
 		{#if carousel}
 			<ProductShelf products={data.featured} label="Lo que más nos piden" />
 		{:else}
@@ -163,16 +160,17 @@
 {/if}
 
 {#if highlights.length > 0}
-	<section class="bg-secondary/60" data-preview-zone={data.draftPreview ? 'highlights' : undefined}>
-		<div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-3">
+	<section
+		class="home-highlights bg-secondary/60"
+		data-preview-zone={data.draftPreview ? 'highlights' : undefined}
+	>
+		<div class="highlights-grid mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-3">
 			{#each highlights as highlight, index (highlight.id)}
-				<div class="border-border space-y-2 border-t pt-6" use:reveal={{ delay: index * 80 }}>
-					<p class="eyebrow flex items-center gap-3">
-						<span class="text-muted-foreground tabular-nums">
-							{String(index + 1).padStart(2, '0')}
-						</span>
-						<span>{highlight.eyebrow}</span>
-					</p>
+				<div
+					class="highlight-item border-border space-y-2 border-t pt-6"
+					use:reveal={{ delay: index * 80 }}
+				>
+					<p class="eyebrow">{highlight.eyebrow}</p>
 					<h3 class="text-2xl">{highlight.title}</h3>
 					<p class="text-muted-foreground text-sm leading-relaxed">{highlight.body}</p>
 				</div>
@@ -187,7 +185,6 @@
 		data-preview-zone={data.draftPreview ? 'lookbook' : undefined}
 	>
 		<SectionHeading
-			index={sectionNumber('lookbook')}
 			eyebrow="Lookbook"
 			title="Colecciones"
 			href="/collections"
@@ -208,12 +205,7 @@
 
 {#if fresh.length > 0}
 	<section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
-		<SectionHeading
-			index={sectionNumber('newest')}
-			eyebrow="Recién llegado"
-			title="Novedades"
-			href="/shop"
-		/>
+		<SectionHeading eyebrow="Recién llegado" title="Novedades" href="/shop" />
 		{#if carousel}
 			<ProductShelf products={fresh} label="Novedades" />
 		{:else}

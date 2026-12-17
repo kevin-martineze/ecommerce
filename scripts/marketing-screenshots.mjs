@@ -180,7 +180,7 @@ p { position: absolute; left: 72px; top: 410px; width: 520px; font-size: 22px; l
 .phone img { display: block; width: 100%; border-radius: 27px; }
 </style></head><body>
 <div class="marca"><img src="${logo}" alt="">Globerce</div>
-<h1>Que te compren <em>sin esperar tu respuesta</em></h1>
+<h1>Una tienda a la altura <em>de lo que haces</em></h1>
 <p>Crea tu tienda online en minutos, sin saber de tecnología y sin comisión por venta.</p>
 <div class="chips"><span>14 días gratis</span><span>Sin comisión por venta</span></div>
 <div class="browser"><div class="barra"><i></i><i></i><i></i></div><img src="${asData(portada)}" alt=""></div>

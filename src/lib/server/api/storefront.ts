@@ -123,6 +123,7 @@ const storefrontSchema = z
 			heroSubtitle: z.string().nullable(),
 			// Opcional a propósito: si la tienda sale antes que la API, no se cae.
 			logoUrl: z.string().nullable().optional(),
+			iconUrl: z.string().nullable().optional(),
 			template: templateSchema,
 			theme: themeSchema,
 			assistant: z.boolean(),
@@ -142,6 +143,7 @@ const storefrontSchema = z
 			hero_title: storefront.settings.heroTitle,
 			hero_subtitle: storefront.settings.heroSubtitle,
 			logo_url: storefront.settings.logoUrl ?? null,
+			icon_url: storefront.settings.iconUrl ?? null,
 			template: storefront.settings.template,
 			theme: storefront.settings.theme,
 			assistant: storefront.settings.assistant,
@@ -181,6 +183,25 @@ export function findStoreByDomain(
 	clientIp: string | null
 ): Promise<ApiResult<z.infer<typeof storeByDomainSchema>>> {
 	return apiRequest(`/store-domains/${segment(host)}`, storeByDomainSchema, { clientIp });
+}
+
+// ---------------------------------------------------------------------------
+// Subdominio anterior: a dónde se mudó una tienda
+// ---------------------------------------------------------------------------
+
+const movedStoreSchema = z.object({ slug: z.string() });
+
+/**
+ * El subdominio actual de la tienda que antes usaba `slug`. Como la de
+ * dominios propios, es una ruta sin `:storeSlug`: ese slug ya no es de nadie.
+ *
+ * 404 si el subdominio nunca fue de una tienda o la tienda está suspendida.
+ */
+export function findMovedStore(
+	slug: string,
+	clientIp: string | null
+): Promise<ApiResult<z.infer<typeof movedStoreSchema>>> {
+	return apiRequest(`/store-slugs/${segment(slug)}`, movedStoreSchema, { clientIp });
 }
 
 const homeSchema = z.object({

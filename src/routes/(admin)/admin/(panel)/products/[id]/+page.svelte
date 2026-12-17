@@ -83,6 +83,9 @@
 	const previewSrc = $derived.by(() => {
 		const url = new URL('/preview/product', data.previewUrl);
 		url.searchParams.set('product', product.slug);
+		// Si todavía es un borrador, la tienda pública no lo tiene: con el id
+		// la vista previa lo pide al panel.
+		url.searchParams.set('id', product.id);
 
 		return themePreviewUrl(url.toString(), data.settings.template, data.settings.theme);
 	});

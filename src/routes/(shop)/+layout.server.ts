@@ -8,6 +8,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { getStorefront } from '$lib/server/api/storefront';
 import { publicContext } from '$lib/server/context';
 import { serverEnv } from '$lib/server/env';
+import { movedStoreLocation } from '$lib/server/moved-store';
 import { resolveTemplatePreview } from '$lib/server/template-preview';
 
 // Utilidades
@@ -18,7 +19,15 @@ export const load: LayoutServerLoad = async (event) => {
 	const result = await getStorefront(publicContext(event));
 
 	if (!result.ok) {
-		if (result.status === 404) error(404, 'Esta tienda no existe.');
+		if (result.status === 404) {
+			// Un subdominio que la tienda dejó sigue llevando a ella. Es un 308:
+			// la mudanza es para siempre y así los buscadores pasan al nuevo.
+			const moved = await movedStoreLocation(event);
+
+			if (moved) redirect(308, moved);
+			error(404, 'Esta tienda no existe.');
+		}
+
 		error(503, result.message);
 	}
 
