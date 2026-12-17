@@ -26,13 +26,15 @@
 	import { ShippingEditor } from './shipping-editor.svelte';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	const editor = new ShippingEditor(() => data);
 	/** La fila que se guarda: al terminar, lo guardado ya trae sus cambios. */
@@ -159,7 +161,7 @@
 							</div>
 
 							<p class="text-muted-foreground pb-2 text-xs">
-								En la tienda: {zone.cost === 0 ? 'Gratis' : formatMoney(zone.cost ?? 0)}
+								En la tienda: {zone.cost === 0 ? 'Gratis' : money.format(zone.cost ?? 0)}
 								{zone.etaDays ? ` · ${zone.etaDays} días` : ''}
 							</p>
 						</div>

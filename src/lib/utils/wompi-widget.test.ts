@@ -23,6 +23,10 @@ describe('esWidget', () => {
 		expect(isWidget({ ...validWidget, customer_email: 'clienta@example.com' })).toBe(true);
 	});
 
+	it('acepta cualquier moneda del catálogo', () => {
+		expect(isWidget({ ...validWidget, currency: 'MXN' })).toBe(true);
+	});
+
 	it('rechaza lo que no tiene la forma o la moneda', () => {
 		expect(isWidget(null)).toBe(false);
 		expect(isWidget('widget')).toBe(false);

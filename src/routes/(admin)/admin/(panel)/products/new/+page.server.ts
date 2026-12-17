@@ -6,6 +6,7 @@ import { fail, redirect } from '@sveltejs/kit';
 
 // Servidor
 import { createProduct, listCategories } from '$lib/server/api/panel-catalog';
+import { getStoreMoney } from '$lib/server/api/panel-content';
 import { failWith, orFail, panelContext } from '$lib/server/context';
 
 // Dominio
@@ -25,7 +26,11 @@ export const actions: Actions = {
 		const name = String(formData.get('name') ?? '');
 		const rawSlug = String(formData.get('slug') ?? '').trim();
 
-		const parsed = productSchema.safeParse({
+		const money = await getStoreMoney(ctx);
+
+		if (!money.ok) return failWith(money);
+
+		const parsed = productSchema(money.data).safeParse({
 			name,
 			slug: rawSlug === '' ? slugify(name) : rawSlug,
 			description: formData.get('description') ?? '',

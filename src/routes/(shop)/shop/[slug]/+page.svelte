@@ -36,7 +36,7 @@
 
 	// Utilidades
 	import { cn } from '$lib/utils';
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 	import { buildProductInquiryUrl } from '$lib/utils/whatsapp';
 
 	interface Props {
@@ -45,6 +45,8 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	const money = useMoney();
 
 	const product = $derived(data.product);
 
@@ -144,8 +146,9 @@
 			image: product.images.map((image) => image.url_full),
 			offers: {
 				'@type': 'Offer',
-				price: product.basePrice,
-				priceCurrency: 'COP',
+				// schema.org pide el precio en unidades, no en la unidad mínima.
+				price: product.basePrice / 10 ** money.unit.decimals,
+				priceCurrency: money.unit.currency,
 				availability: product.variants.some((variant) => variant.stock > 0)
 					? 'https://schema.org/InStock'
 					: 'https://schema.org/OutOfStock',
@@ -249,7 +252,7 @@
 							disabled={selectedVariant === null}
 						>
 							<ShoppingBag class="mr-2 size-4" />
-							{selectedVariant ? `Agregar — ${formatMoney(price)}` : 'Elige variación'}
+							{selectedVariant ? `Agregar — ${money.format(price)}` : 'Elige variación'}
 						</Button>
 					{/if}
 
@@ -294,7 +297,7 @@
 							El pedido se confirma por WhatsApp. Elegimos juntos la forma de pago y el envío según
 							tu ciudad.
 							{#if data.settings.free_shipping_threshold}
-								Envío gratis desde {formatMoney(data.settings.free_shipping_threshold)}.
+								Envío gratis desde {money.format(data.settings.free_shipping_threshold)}.
 							{/if}
 						</Accordion.Content>
 					</Accordion.Item>
@@ -331,7 +334,7 @@
 			disabled={selectedVariant === null}
 		>
 			<ShoppingBag class="mr-2 size-4" />
-			{selectedVariant ? `Agregar — ${formatMoney(price)}` : 'Elige variación'}
+			{selectedVariant ? `Agregar — ${money.format(price)}` : 'Elige variación'}
 		</Button>
 	</div>
 {/if}

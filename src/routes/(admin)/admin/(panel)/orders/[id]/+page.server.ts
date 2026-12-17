@@ -9,6 +9,7 @@ import { getOrder, updateOrder } from '$lib/server/api/panel-commerce';
 import { failWith, orFail, panelContext } from '$lib/server/context';
 
 // Dominio
+import { moneyIn } from '$lib/domain/money';
 import { isOrderStatus } from '$lib/domain/orders';
 
 // Utilidades
@@ -32,7 +33,11 @@ export const load: PageServerLoad = async (event) => {
 	// Enlace para volver a escribirle a el cliente con el pedido a la vista.
 	const customerChatUrl = buildWhatsAppUrl(
 		order.customer_phone,
-		buildOrderMessage(order, { storeName: settings.store_name, orderUrl })
+		buildOrderMessage(order, {
+			storeName: settings.store_name,
+			orderUrl,
+			money: moneyIn(order.currency, settings.money)
+		})
 	);
 
 	return { order, customerChatUrl, orderUrl };

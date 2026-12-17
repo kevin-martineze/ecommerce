@@ -22,6 +22,7 @@
 	// Dominio
 	import { STORE_STATUS_LABEL } from '$lib/domain/account';
 	import { ACTIVATION_STAGE_LABEL, ACTIVATION_STAGES, daysSince } from '$lib/domain/activation';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 
 	// Utilidades
 	import { formatMoney } from '$lib/utils/money';
@@ -200,7 +201,7 @@
 		<div class="grid gap-4 sm:grid-cols-2">
 			{#each data.plans as plan (plan.code)}
 				<div class="border-border bg-card rounded-lg border p-4 text-sm">
-					<p class="font-medium">{plan.name} · {formatMoney(plan.price_cop)}/mes</p>
+					<p class="font-medium">{plan.name} · {formatMoney(plan.price_cop, PLATFORM_MONEY)}/mes</p>
 					<p class="text-muted-foreground">
 						{plan.max_products ?? 'Sin límite de'} productos ·
 						{plan.max_orders_per_month ?? 'sin límite de'} pedidos/mes ·

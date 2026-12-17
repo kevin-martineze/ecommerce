@@ -11,6 +11,9 @@ import { getOrderByNumber } from '$lib/server/api/panel-commerce';
 import { getStorefront } from '$lib/server/api/storefront';
 import { panelContext, publicContext } from '$lib/server/context';
 
+// Dominio
+import { moneyIn } from '$lib/domain/money';
+
 // Utilidades
 import { buildOrderMessage, buildWhatsAppUrl } from '$lib/utils/whatsapp';
 
@@ -48,7 +51,11 @@ export const load: PageServerLoad = async (event) => {
 	const { settings, public_url } = await event.parent();
 	const orderUrl = new URL(`/order/${order.number}?t=${order.public_token}`, public_url).toString();
 
-	const message = buildOrderMessage(order, { storeName: settings.store_name, orderUrl });
+	const message = buildOrderMessage(order, {
+		storeName: settings.store_name,
+		orderUrl,
+		money: moneyIn(order.currency, settings.money)
+	});
 
 	return {
 		order,

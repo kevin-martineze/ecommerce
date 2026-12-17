@@ -1,6 +1,7 @@
 // Tipos
 import type { ApiResult } from '$lib/server/api/client';
 import type { PanelContext } from '$lib/server/context';
+import type { MoneyFormat } from '$lib/domain/money';
 import type { Collection, HomeHighlight, StoreSettings } from '$lib/domain/settings';
 import type { StorefrontTemplate } from '$lib/domain/templates';
 import type { StoreTheme } from '$lib/domain/theme';
@@ -9,6 +10,7 @@ import type { StoreTheme } from '$lib/domain/theme';
 import { z } from 'zod';
 
 // Servidor
+import { storeMoneyShape, toMoney } from '$lib/server/api/countries';
 import { panelRequest, segment } from '$lib/server/api/request';
 import { templateSchema, themeSchema } from '$lib/server/api/statuses';
 
@@ -33,7 +35,8 @@ const settingsSchema = z
 		publicUrl: z.string(),
 		// Los ajustes del panel no hablan de cobros: eso vive en su propia
 		// pantalla. Se completa para que el tipo del dominio sea uno solo.
-		onlinePayments: z.boolean().optional()
+		onlinePayments: z.boolean().optional(),
+		...storeMoneyShape
 	})
 	.transform((settings): StoreSettings => ({
 		store_name: settings.storeName,
@@ -50,7 +53,9 @@ const settingsSchema = z
 		theme: settings.theme,
 		assistant: settings.assistant,
 		online_payments: settings.onlinePayments ?? false,
-		public_url: settings.publicUrl
+		public_url: settings.publicUrl,
+		country: settings.country,
+		money: toMoney(settings)
 	}));
 
 /** Lo que se cambia; lo que no viene, no se toca. En los opcionales, null o vacío lo quita. */
@@ -70,6 +75,17 @@ export interface SettingsPatch {
 
 export function getSettings(ctx: PanelContext): Promise<ApiResult<StoreSettings>> {
 	return panelRequest(ctx, '/settings', settingsSchema);
+}
+
+/**
+ * La moneda de la tienda, para leer los precios que escribe la dueña en una
+ * form action: "1,299.50" son 129950 centavos en MXN y no se puede escribir
+ * en COP. Las actions no pasan por el layout, así que la piden aquí.
+ */
+export async function getStoreMoney(ctx: PanelContext): Promise<ApiResult<MoneyFormat>> {
+	const settings = await getSettings(ctx);
+
+	return settings.ok ? { ok: true, data: settings.data.money } : settings;
 }
 
 export function updateSettings(

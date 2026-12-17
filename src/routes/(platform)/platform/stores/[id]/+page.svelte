@@ -35,6 +35,7 @@
 	// Dominio
 	import { MEMBER_ROLE_LABEL } from '$lib/domain/account';
 	import { DOMAIN_STATUS_LABEL } from '$lib/domain/domain';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 
 	// Utilidades
 	import { formatMoney } from '$lib/utils/money';
@@ -171,7 +172,9 @@
 				<div class="flex justify-between gap-4">
 					<dt class="text-muted-foreground">Plan</dt>
 					<dd>
-						{currentPlan ? `${currentPlan.name} · ${formatMoney(currentPlan.price_cop)}` : '—'}
+						{currentPlan
+							? `${currentPlan.name} · ${formatMoney(currentPlan.price_cop, PLATFORM_MONEY)}`
+							: '—'}
 					</dd>
 				</div>
 				<div class="flex justify-between gap-4">
@@ -217,6 +220,7 @@
 						<MoneyField
 							id="amountCop"
 							name="amountCop"
+							money={PLATFORM_MONEY}
 							required
 							value={currentPlan?.price_cop ?? null}
 						/>
@@ -273,7 +277,7 @@
 							.filter((plan) => plan.active)
 							.map((plan) => ({
 								value: plan.code,
-								label: `${plan.name} · ${formatMoney(plan.price_cop)}`
+								label: `${plan.name} · ${formatMoney(plan.price_cop, PLATFORM_MONEY)}`
 							}))}
 					/>
 				</div>
@@ -347,7 +351,7 @@
 								{formatDate(payment.period_start)} – {formatDate(payment.period_end)}
 							</Table.Cell>
 							<Table.Cell data-label="Monto" class="tabular-nums">
-								{formatMoney(payment.amount_cop)}
+								{formatMoney(payment.amount_cop, PLATFORM_MONEY)}
 							</Table.Cell>
 							<Table.Cell data-label="Medio">
 								{payment.method}{payment.reference ? ` · ${payment.reference}` : ''}

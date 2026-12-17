@@ -6,6 +6,9 @@
 	import ModuleIcon from '$lib/components/molecules/ModuleIcon.svelte';
 	import ModulePreview from '$lib/components/molecules/ModulePreview.svelte';
 
+	// Dominio
+	import { PLATFORM_MONEY } from '$lib/domain/money';
+
 	// Utilidades
 	import { cn } from '$lib/utils';
 	import { formatMoney } from '$lib/utils/money';
@@ -37,9 +40,9 @@
 	const sale = 89900;
 
 	const receipt = [
-		{ label: 'Venta', value: formatMoney(sale), total: false },
-		{ label: 'Comisión', value: formatMoney(0), total: false },
-		{ label: 'Recibes', value: formatMoney(sale), total: true }
+		{ label: 'Venta', value: formatMoney(sale, PLATFORM_MONEY), total: false },
+		{ label: 'Comisión', value: formatMoney(0, PLATFORM_MONEY), total: false },
+		{ label: 'Recibes', value: formatMoney(sale, PLATFORM_MONEY), total: true }
 	];
 </script>
 

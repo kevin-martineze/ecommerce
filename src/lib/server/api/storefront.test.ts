@@ -65,7 +65,14 @@ describe('findMovedStore', () => {
 
 describe('getStorefront: logo de la tienda', () => {
 	const vitrina = {
-		store: { name: 'Boutique', publicUrl: 'https://boutique.globerce.store' },
+		store: {
+			name: 'Boutique',
+			publicUrl: 'https://boutique.globerce.store',
+			country: 'CO',
+			currency: 'COP',
+			currencyDecimals: 0,
+			locale: 'es-CO'
+		},
 		settings: {
 			whatsappPhone: '573001234567',
 			instagramUrl: null,
@@ -111,5 +118,61 @@ describe('getStorefront: logo de la tienda', () => {
 		const result = schema.safeParse(vitrina);
 
 		expect(result).toMatchObject({ success: true, data: { settings: { logo_url: null } } });
+	});
+});
+
+describe('getStorefront: país y moneda de la tienda', () => {
+	const store = {
+		name: 'Boutique',
+		publicUrl: 'https://boutique.globerce.store'
+	};
+	const settings = {
+		whatsappPhone: '525512345678',
+		instagramUrl: null,
+		announcement: null,
+		freeShippingThreshold: 50000,
+		heroCollectionId: null,
+		heroTitle: null,
+		heroSubtitle: null,
+		template: 'editorial',
+		theme: { accent: null, fonts: null, corners: null, hero: null },
+		assistant: false,
+		onlinePayments: false
+	};
+
+	async function readSchema() {
+		vi.mocked(apiRequest).mockResolvedValue(notFound);
+		await getStorefront({ storeSlug: 'boutique', clientIp: null });
+
+		return vi.mocked(apiRequest).mock.calls[0][1];
+	}
+
+	beforeEach(() => vi.clearAllMocks());
+
+	it('lleva el país y la moneda de la tienda a los ajustes', async () => {
+		const schema = await readSchema();
+		const mexico = { country: 'MX', currency: 'MXN', currencyDecimals: 2, locale: 'es-MX' };
+
+		const result = schema.safeParse({
+			store: { ...store, ...mexico },
+			settings,
+			categories: [],
+			collections: []
+		});
+
+		expect(result).toMatchObject({
+			success: true,
+			data: {
+				settings: { country: 'MX', money: { currency: 'MXN', decimals: 2, locale: 'es-MX' } }
+			}
+		});
+	});
+
+	it('sin moneda no hay vitrina: son campos obligatorios del contrato', async () => {
+		const schema = await readSchema();
+
+		expect(schema.safeParse({ store, settings, categories: [], collections: [] }).success).toBe(
+			false
+		);
 	});
 });

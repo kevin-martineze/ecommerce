@@ -2,6 +2,7 @@
 import type { ApiResult } from '$lib/server/api/client';
 import type { PricedCart, RawCartLine } from '$lib/server/cart';
 import type { PublicContext } from '$lib/server/context';
+import type { CurrencyCode } from '$lib/domain/money';
 import type { CartTotals, OrderItem, PricedLine, PublicOrderView } from '$lib/domain/orders';
 import type { AppliedCoupon, ShippingZone } from '$lib/domain/settings';
 import type { WompiWidget } from '$lib/domain/wompi';
@@ -10,6 +11,7 @@ import type { WompiWidget } from '$lib/domain/wompi';
 import { z } from 'zod';
 
 // Servidor
+import { currencySchema } from '$lib/server/api/countries';
 import { widgetSchema } from '$lib/server/api/payment-widget';
 import { publicRequest } from '$lib/server/api/request';
 import { orderPaymentStatusSchema, orderStatusSchema } from '$lib/server/api/statuses';
@@ -120,6 +122,7 @@ const publicOrderSchema = z
 		subtotal: z.number(),
 		discount: z.number(),
 		total: z.number(),
+		currency: currencySchema,
 		whatsappOpenedAt: z.string().nullable(),
 		paymentStatus: orderPaymentStatusSchema,
 		paidAt: z.string().nullable(),
@@ -166,6 +169,7 @@ const publicOrderSchema = z
 		subtotal: order.subtotal,
 		discount: order.discount,
 		total: order.total,
+		currency: order.currency,
 		whatsapp_opened_at: order.whatsappOpenedAt,
 		payment_status: order.paymentStatus,
 		paid_at: order.paidAt,
@@ -250,7 +254,9 @@ export function markWhatsappOpened(
 export interface PaymentLink {
 	url: string;
 	reference: string;
-	amount_cop: number;
+	/** Unidad mínima de `currency`. */
+	amount: number;
+	currency: CurrencyCode;
 	/** Con esto el pago se abre dentro de la tienda; sin esto, se redirige a `url`. */
 	widget: WompiWidget | null;
 }
@@ -259,14 +265,16 @@ export const paymentLinkSchema = z
 	.object({
 		url: z.string().url(),
 		reference: z.string(),
-		amountCop: z.number(),
+		amount: z.number(),
+		currency: currencySchema,
 		// Puede faltar (API anterior) o venir null (pasarela simulada): en los dos casos, redirección.
 		widget: widgetSchema.nullish()
 	})
 	.transform((link): PaymentLink => ({
 		url: link.url,
 		reference: link.reference,
-		amount_cop: link.amountCop,
+		amount: link.amount,
+		currency: link.currency,
 		widget: link.widget ?? null
 	}));
 

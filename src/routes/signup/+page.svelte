@@ -48,6 +48,8 @@
 		addressSuffix={data.addressSuffix}
 		plans={data.plans}
 		selectedPlan={data.selectedPlan}
+		countries={data.countries}
+		suggestedCountry={data.suggestedCountry}
 		result={form ?? null}
 	/>
 

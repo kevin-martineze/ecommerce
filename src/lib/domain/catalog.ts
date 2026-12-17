@@ -1,4 +1,4 @@
-/** Tipos del catálogo. Los precios son enteros en pesos colombianos. */
+/** Tipos del catálogo. Los precios son enteros en la unidad mínima de la moneda de la tienda. */
 
 export type ProductStatus = 'draft' | 'active' | 'archived';
 

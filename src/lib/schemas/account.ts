@@ -93,8 +93,19 @@ export const paymentTokensSchema = z.object({
 
 export const STORE_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 
+/**
+ * El país de la tienda, ISO alfa-2. Si se abren tiendas allá lo decide la API
+ * (400 con su mensaje): el catálogo es suyo.
+ */
+const country = z
+	.string()
+	.trim()
+	.toUpperCase()
+	.regex(/^[A-Z]{2}$/, 'Elige el país de tu tienda.');
+
 export const registerSchema = withConfirmation({
 	storeName: z.string().trim().min(2, 'Ponle nombre a tu tienda.').max(80),
+	country,
 	storeSlug: z
 		.string()
 		.trim()
@@ -123,6 +134,7 @@ export const registerSchema = withConfirmation({
  */
 export const storeFieldsSchema = registerSchema.innerType().pick({
 	storeName: true,
+	country: true,
 	storeSlug: true,
 	whatsappPhone: true
 });
@@ -140,6 +152,9 @@ export const storeFieldsSchema = registerSchema.innerType().pick({
  * cuenta quedaba sin nombre. Con `askName` es obligatorio y viaja a la API;
  * sin él, lo que llegue en el campo (el nombre de Google, de solo lectura) se
  * descarta y la API usa el de Google.
+ *
+ * El país va igual que en el registro con correo: la tienda se abre en el que
+ * la dueña confirme.
  */
 export function googleRegisterSchema(askName: boolean) {
 	return storeFieldsSchema.extend({

@@ -20,13 +20,15 @@
 	import { ORDER_STATUSES, ORDER_STATUS_LABEL } from '$lib/domain/orders';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	// Valor inicial del buscador: la URL manda a partir de aquí.
 	let search = $state(untrack(() => data.filters.q ?? ''));
@@ -141,7 +143,7 @@
 								{/if}
 							</Table.Cell>
 							<Table.Cell data-label="Total" class="text-right tabular-nums"
-								>{formatMoney(order.total)}</Table.Cell
+								>{money.formatIn(order.total, order.currency)}</Table.Cell
 							>
 						</Table.Row>
 					{/each}

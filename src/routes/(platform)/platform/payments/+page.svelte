@@ -11,6 +11,9 @@
 	import * as Table from '$lib/components/atoms/table';
 	import PageTemplate from '$lib/components/templates/PageTemplate.svelte';
 
+	// Dominio
+	import { PLATFORM_MONEY } from '$lib/domain/money';
+
 	// Utilidades
 	import { formatMoney } from '$lib/utils/money';
 
@@ -88,7 +91,7 @@
 
 	<div class="border-border bg-card rounded-lg mb-6 border p-6">
 		<p class="text-muted-foreground text-sm">Total cobrado</p>
-		<p class="text-3xl font-semibold tabular-nums">{formatMoney(report.total)}</p>
+		<p class="text-3xl font-semibold tabular-nums">{formatMoney(report.total, PLATFORM_MONEY)}</p>
 	</div>
 
 	{#if report.payments.length === 0}
@@ -134,7 +137,7 @@
 								{/if}
 							</Table.Cell>
 							<Table.Cell data-label="Monto" class="text-right tabular-nums">
-								{formatMoney(payment.amount_cop)}
+								{formatMoney(payment.amount_cop, PLATFORM_MONEY)}
 							</Table.Cell>
 						</Table.Row>
 					{/each}

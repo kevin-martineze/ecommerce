@@ -19,6 +19,7 @@ import {
 	updateVariant,
 	uploadProductImage
 } from '$lib/server/api/panel-catalog';
+import { getStoreMoney } from '$lib/server/api/panel-content';
 import { failWith, orFail, panelContext } from '$lib/server/context';
 
 // Dominio
@@ -58,7 +59,11 @@ export const actions: Actions = {
 		const name = String(formData.get('name') ?? '');
 		const rawSlug = String(formData.get('slug') ?? '').trim();
 
-		const parsed = productSchema.safeParse({
+		const money = await getStoreMoney(ctx);
+
+		if (!money.ok) return failWith(money);
+
+		const parsed = productSchema(money.data).safeParse({
 			name,
 			slug: rawSlug === '' ? slugify(name) : rawSlug,
 			description: formData.get('description') ?? '',
@@ -199,7 +204,13 @@ export const actions: Actions = {
 		}
 
 		const priceRaw = String(formData.get('priceOverride') ?? '').trim();
-		const priceParsed = priceOverrideSchema.safeParse(priceRaw === '' ? null : priceRaw);
+		const money = await getStoreMoney(ctx);
+
+		if (!money.ok) return failWith(money);
+
+		const priceParsed = priceOverrideSchema(money.data).safeParse(
+			priceRaw === '' ? null : priceRaw
+		);
 
 		if (!priceParsed.success) {
 			return fail(400, {

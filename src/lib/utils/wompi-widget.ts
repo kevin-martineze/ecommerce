@@ -2,6 +2,9 @@
 import type { ActionResult } from '@sveltejs/kit';
 import type { WompiWidget } from '$lib/domain/wompi';
 
+// Dominio
+import { isCurrencyCode } from '$lib/domain/money';
+
 /**
  * El widget embebido de Wompi, solo para el navegador.
  *
@@ -89,7 +92,8 @@ export function isWidget(value: unknown): value is WompiWidget {
 
 	return (
 		typeof value.public_key === 'string' &&
-		value.currency === 'COP' &&
+		typeof value.currency === 'string' &&
+		isCurrencyCode(value.currency) &&
 		typeof value.amount_in_cents === 'number' &&
 		typeof value.reference === 'string' &&
 		typeof value.integrity_signature === 'string' &&

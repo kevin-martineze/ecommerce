@@ -21,6 +21,7 @@
 	// Dominio
 	import { MOCKUP_HOST, MOCKUP_STORE } from '$lib/config/mockup';
 	import { PHOTO_PRODUCT, PHOTO_INDUSTRY } from '$lib/config/photos';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 
 	// Utilidades
 	import { cn } from '$lib/utils';
@@ -164,7 +165,7 @@
 	let scaleFactor = $state<number | null>(null);
 	let manualPause = $state(false);
 	let finished = $state(false);
-	let total = $state(formatMoney(TOTAL));
+	let total = $state(formatMoney(TOTAL, PLATFORM_MONEY));
 
 	/** Vueltas que da solo al entrar; las demás, a pedido. */
 	const LAPS = 2;
@@ -470,7 +471,7 @@
 							duration: 1,
 							ease: 'power2.out',
 							onUpdate: () => {
-								total = formatMoney(Math.round(account.v / 100) * 100);
+								total = formatMoney(Math.round(account.v / 100) * 100, PLATFORM_MONEY);
 							}
 						},
 						15.7
@@ -653,7 +654,7 @@
 							></div>
 							<div>
 								<b>{item.name}</b>
-								<small>{formatMoney(item.price)}</small>
+								<small>{formatMoney(item.price, PLATFORM_MONEY)}</small>
 							</div>
 						</div>
 					{/each}
@@ -673,7 +674,7 @@
 				<div class="ficha-info">
 					<div class="miga">Tienda / Blusas</div>
 					<div class="ficha-nombre">Blusa Vera</div>
-					<div class="ficha-precio">{formatMoney(89900)}</div>
+					<div class="ficha-precio">{formatMoney(89900, PLATFORM_MONEY)}</div>
 					<div>
 						<div class="rotulo">Talla</div>
 						<div class="tallas">
@@ -700,7 +701,8 @@
 					</div>
 					<div class="quedan">Quedan 3 en talla M, verde</div>
 					<div class="pagar">
-						<span class="comprar"><ShoppingBag class="size-5" />Comprar · {formatMoney(89900)}</span
+						<span class="comprar"
+							><ShoppingBag class="size-5" />Comprar · {formatMoney(89900, PLATFORM_MONEY)}</span
 						>
 						<span class="pagado"><Check class="size-5" />Pagado con tarjeta</span>
 						<i class="toque toque-pagar"></i>
@@ -714,7 +716,7 @@
 					<span class="punto"></span><b>Pedido nuevo</b><span>23:41</span>
 				</div>
 				<p class="linea mt-3.5">Blusa Vera · talla M · verde ×1</p>
-				<p class="linea apagado">Envío Medellín · {formatMoney(SHIPPING)}</p>
+				<p class="linea apagado">Envío Medellín · {formatMoney(SHIPPING, PLATFORM_MONEY)}</p>
 				<p class="linea cobrado">Pagado en línea · Tarjeta</p>
 				<div class="linea pedido-total"><span>Total</span><strong>{total}</strong></div>
 			</div>
@@ -753,7 +755,7 @@
 								height={product.photo.height}
 							/>
 							<div class="tarjeta-precio">
-								<span>{product.name}</span><span>{formatMoney(product.price)}</span>
+								<span>{product.name}</span><span>{formatMoney(product.price, PLATFORM_MONEY)}</span>
 							</div>
 						</div>
 					{/each}

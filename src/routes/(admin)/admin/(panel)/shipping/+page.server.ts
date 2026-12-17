@@ -7,6 +7,7 @@ import { fail } from '@sveltejs/kit';
 
 // Servidor
 import { createZone, listZones, removeZone, updateZone } from '$lib/server/api/panel-commerce';
+import { getStoreMoney } from '$lib/server/api/panel-content';
 import { failWith, orFail, panelContext } from '$lib/server/context';
 import { parseForm } from '$lib/server/form';
 
@@ -37,7 +38,11 @@ function toInput(zone: {
 export const actions: Actions = {
 	create: async (event) => {
 		const ctx = panelContext(event);
-		const form = await parseForm(event, shippingZoneSchema);
+		const money = await getStoreMoney(ctx);
+
+		if (!money.ok) return failWith(money);
+
+		const form = await parseForm(event, shippingZoneSchema(money.data));
 
 		if (!form.ok) return form.failure;
 
@@ -50,7 +55,11 @@ export const actions: Actions = {
 
 	update: async (event) => {
 		const ctx = panelContext(event);
-		const form = await parseForm(event, shippingZoneSchema.extend({ id: formId }));
+		const money = await getStoreMoney(ctx);
+
+		if (!money.ok) return failWith(money);
+
+		const form = await parseForm(event, shippingZoneSchema(money.data).extend({ id: formId }));
 
 		if (!form.ok) return form.failure;
 

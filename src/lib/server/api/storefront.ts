@@ -16,6 +16,7 @@ import { z } from 'zod';
 
 // Servidor
 import { apiRequest } from '$lib/server/api/client';
+import { storeMoneyShape, toMoney } from '$lib/server/api/countries';
 import { publicRequest, segment } from '$lib/server/api/request';
 import { templateSchema, themeSchema } from '$lib/server/api/statuses';
 
@@ -111,7 +112,7 @@ function toCollection(collection: z.infer<z.ZodObject<typeof collectionShape>>):
 
 const storefrontSchema = z
 	.object({
-		store: z.object({ name: z.string(), publicUrl: z.string() }),
+		store: z.object({ name: z.string(), publicUrl: z.string(), ...storeMoneyShape }),
 		settings: z.object({
 			whatsappPhone: z.string(),
 			instagramUrl: z.string().nullable(),
@@ -147,7 +148,9 @@ const storefrontSchema = z
 			theme: storefront.settings.theme,
 			assistant: storefront.settings.assistant,
 			online_payments: storefront.settings.onlinePayments,
-			public_url: storefront.store.publicUrl
+			public_url: storefront.store.publicUrl,
+			country: storefront.store.country,
+			money: toMoney(storefront.store)
 		};
 
 		return {

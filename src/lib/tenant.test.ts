@@ -31,6 +31,7 @@ describe('resolveHost', () => {
 
 	it('los subdominios reservados y los anidados son de la plataforma, no tiendas', () => {
 		expect(resolveHost('api.globerce.com', 'globerce.com')).toEqual({ kind: 'platform' });
+		expect(resolveHost('countries.globerce.com', 'globerce.com')).toEqual({ kind: 'platform' });
 		expect(resolveHost('a.b.globerce.com', 'globerce.com')).toEqual({ kind: 'platform' });
 		expect(resolveHost('x.globerce.com', 'globerce.com')).toEqual({ kind: 'platform' });
 	});

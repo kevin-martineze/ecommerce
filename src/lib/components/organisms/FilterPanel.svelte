@@ -13,7 +13,7 @@
 	import { Separator } from '$lib/components/atoms/separator';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		facets: CatalogFacets;
@@ -22,6 +22,8 @@
 	}
 
 	let { facets, filters, onapply }: Props = $props();
+
+	const money = useMoney();
 
 	/**
 	 * Los filtros viven en la URL, no en estado local: así funcionan el
@@ -184,7 +186,7 @@
 							: 'text-muted-foreground'}"
 						onclick={() => setPriceCap(filters.maxPrice === step ? null : step)}
 					>
-						Hasta {formatMoney(step)}
+						Hasta {money.format(step)}
 					</button>
 				{/each}
 			</div>

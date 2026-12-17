@@ -23,7 +23,9 @@ const settings: StoreSettings = {
 	theme: { accent: null, fonts: null, corners: null, hero: null },
 	assistant: false,
 	online_payments: false,
-	public_url: 'https://luna.globerce.co'
+	public_url: 'https://luna.globerce.co',
+	country: 'CO',
+	money: { currency: 'COP', decimals: 0, locale: 'es-CO' }
 };
 
 const collection: Collection = {

@@ -26,13 +26,15 @@
 	import { ORDER_PAYMENT_LABEL, ORDER_STATUSES, ORDER_STATUS_LABEL } from '$lib/domain/orders';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	const order = $derived(data.order);
 
@@ -105,9 +107,9 @@
 									</p>
 								</div>
 								<div class="text-right">
-									<p class="tabular-nums">{formatMoney(item.line_total)}</p>
+									<p class="tabular-nums">{money.formatIn(item.line_total, order.currency)}</p>
 									<p class="text-muted-foreground text-xs tabular-nums">
-										{item.qty} × {formatMoney(item.unit_price)}
+										{item.qty} × {money.formatIn(item.unit_price, order.currency)}
 									</p>
 								</div>
 							</li>
@@ -119,7 +121,7 @@
 					<dl class="space-y-2 text-sm">
 						<div class="flex justify-between">
 							<dt class="text-muted-foreground">Subtotal</dt>
-							<dd class="tabular-nums">{formatMoney(order.subtotal)}</dd>
+							<dd class="tabular-nums">{money.formatIn(order.subtotal, order.currency)}</dd>
 						</div>
 
 						{#if order.discount > 0}
@@ -127,7 +129,7 @@
 								<dt class="text-muted-foreground">
 									Descuento {order.coupon_code ? `(${order.coupon_code})` : ''}
 								</dt>
-								<dd class="tabular-nums">-{formatMoney(order.discount)}</dd>
+								<dd class="tabular-nums">-{money.formatIn(order.discount, order.currency)}</dd>
 							</div>
 						{/if}
 
@@ -135,14 +137,14 @@
 							<dt class="text-muted-foreground">
 								Envío {order.shipping_zone_name ? `· ${order.shipping_zone_name}` : ''}
 							</dt>
-							<dd class="tabular-nums">{formatMoney(order.shipping_cost)}</dd>
+							<dd class="tabular-nums">{money.formatIn(order.shipping_cost, order.currency)}</dd>
 						</div>
 
 						<Separator />
 
 						<div class="flex justify-between font-medium">
 							<dt>Total</dt>
-							<dd class="tabular-nums">{formatMoney(order.total)}</dd>
+							<dd class="tabular-nums">{money.formatIn(order.total, order.currency)}</dd>
 						</div>
 					</dl>
 				</Card.Content>

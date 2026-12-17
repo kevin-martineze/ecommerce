@@ -1,3 +1,6 @@
+// Tipos
+import type { CurrencyCode } from '$lib/domain/money';
+
 export const ORDER_STATUSES = [
 	'pending',
 	'confirmed',
@@ -73,6 +76,8 @@ export interface Order {
 	payment_status: OrderPaymentStatus;
 	paid_at: string | null;
 	created_at: string;
+	/** La moneda del pedido. Queda fija desde el primer pedido: es la de la tienda. */
+	currency: CurrencyCode;
 }
 
 export interface OrderWithItems extends Order {

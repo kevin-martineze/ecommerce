@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Utilidades
 	import { cn } from '$lib/utils';
-	import { discountPercent, formatMoney } from '$lib/utils/money';
+	import { discountPercent } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		price: number;
@@ -11,6 +12,8 @@
 	}
 
 	let { price, compareAtPrice = null, size = 'md', class: className }: Props = $props();
+
+	const money = useMoney();
 
 	const percent = $derived(discountPercent(price, compareAtPrice));
 
@@ -22,11 +25,11 @@
 </script>
 
 <div class={cn('price-tag flex flex-wrap items-baseline gap-2', sizeClass[size], className)}>
-	<span class="tabular-nums">{formatMoney(price)}</span>
+	<span class="tabular-nums">{money.format(price)}</span>
 
 	{#if percent !== null && compareAtPrice !== null}
 		<span class="text-muted-foreground text-xs line-through tabular-nums">
-			{formatMoney(compareAtPrice)}
+			{money.format(compareAtPrice)}
 		</span>
 		<span class="text-sale text-xs font-medium">-{percent}%</span>
 	{/if}

@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 // Servidor
 import { apiRequest } from '$lib/server/api/client';
+import { storeMoneyShape } from '$lib/server/api/countries';
 import { memberRoleSchema } from '$lib/server/api/statuses';
 
 /**
@@ -22,7 +23,8 @@ const storeSchema = z.object({
 	id: z.string(),
 	name: z.string(),
 	slug: z.string(),
-	role: memberRoleSchema
+	role: memberRoleSchema,
+	...storeMoneyShape
 });
 
 const userSchema = z.object({
@@ -87,6 +89,8 @@ export interface RegisterInput {
 	fullName: string;
 	storeName: string;
 	storeSlug: string;
+	/** ISO alfa-2. De él salen la moneda, el locale y la zona horaria de la tienda. */
+	country: string;
 	whatsappPhone: string;
 	/** El plan que eligió en la página de precios. Sin él, la API pone el básico. */
 	planCode?: string;
@@ -155,6 +159,8 @@ export interface GoogleRegisterInput {
 	signupToken: string;
 	storeName: string;
 	storeSlug: string;
+	/** ISO alfa-2, como en `RegisterInput`. */
+	country: string;
 	whatsappPhone: string;
 	planCode?: string;
 	/** Reemplaza el nombre que dio Google. Solo se manda cuando Google no dio ninguno. */

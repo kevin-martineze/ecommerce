@@ -7,6 +7,7 @@
 	import { Badge } from '$lib/components/atoms/badge';
 
 	// Dominio
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 	import { ORDER_STATUS_LABEL } from '$lib/domain/orders';
 
 	// Utilidades
@@ -138,7 +139,9 @@
 				<li class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
 					<div class="min-w-0">
 						<p class="font-medium tabular-nums">{order.id}</p>
-						<p class="text-muted-foreground text-xs tabular-nums">{formatMoney(order.total)}</p>
+						<p class="text-muted-foreground text-xs tabular-nums">
+							{formatMoney(order.total, PLATFORM_MONEY)}
+						</p>
 					</div>
 					<Badge variant={order.variant} class={order.tone}>{order.label}</Badge>
 				</li>
@@ -149,10 +152,10 @@
 			{#each zones as zone (zone.name)}
 				<li class="flex items-center justify-between py-2 first:pt-0 last:pb-0">
 					<span>{zone.name}</span>
-					<span class="font-medium tabular-nums">{formatMoney(zone.cost)}</span>
+					<span class="font-medium tabular-nums">{formatMoney(zone.cost, PLATFORM_MONEY)}</span>
 				</li>
 			{/each}
 		</ul>
-		<p class="text-success font-medium">Gratis desde {formatMoney(freeFrom)}</p>
+		<p class="text-success font-medium">Gratis desde {formatMoney(freeFrom, PLATFORM_MONEY)}</p>
 	{/if}
 </div>

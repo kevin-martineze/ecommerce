@@ -30,7 +30,7 @@
 	import { COUPON_REJECTION_LABEL } from '$lib/domain/settings';
 
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
@@ -38,6 +38,8 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	const money = useMoney();
 
 	let prepareForm = $state<HTMLFormElement | null>(null);
 	let couponCode = $state('');
@@ -136,14 +138,14 @@
 							<div class="flex justify-between">
 								<span class="text-muted-foreground">Subtotal</span>
 								<span class="tabular-nums">
-									{formatMoney(totals?.subtotal ?? cart.previewSubtotal)}
+									{money.format(totals?.subtotal ?? cart.previewSubtotal)}
 								</span>
 							</div>
 
 							{#if totals && totals.discount > 0}
 								<div class="text-success flex justify-between">
 									<span>Descuento {appliedCoupon ? `(${appliedCoupon.code})` : ''}</span>
-									<span class="tabular-nums">-{formatMoney(totals.discount)}</span>
+									<span class="tabular-nums">-{money.format(totals.discount)}</span>
 								</div>
 							{/if}
 
@@ -154,7 +156,7 @@
 								<span class="tabular-nums">
 									{totals && totals.shippingCost === 0
 										? 'Gratis'
-										: formatMoney(totals?.shippingCost ?? selectedZone?.cost ?? 0)}
+										: money.format(totals?.shippingCost ?? selectedZone?.cost ?? 0)}
 								</span>
 							</div>
 
@@ -163,7 +165,7 @@
 							<div class="flex justify-between text-base font-medium">
 								<span>Total</span>
 								<span class="tabular-nums">
-									{formatMoney(totals?.total ?? cart.previewSubtotal)}
+									{money.format(totals?.total ?? cart.previewSubtotal)}
 								</span>
 							</div>
 
@@ -220,7 +222,7 @@
 							>
 								{#each data.zones as zone (zone.id)}
 									<option value={zone.id}>
-										{zone.name} — {zone.cost === 0 ? 'Gratis' : formatMoney(zone.cost)}
+										{zone.name} — {zone.cost === 0 ? 'Gratis' : money.format(zone.cost)}
 										{zone.eta_days ? `· ${zone.eta_days} días` : ''}
 									</option>
 								{/each}
@@ -366,7 +368,7 @@
 									</div>
 
 									<span class="text-sm tabular-nums">
-										{formatMoney((server?.unitPrice ?? line.preview.unitPrice) * line.qty)}
+										{money.format((server?.unitPrice ?? line.preview.unitPrice) * line.qty)}
 									</span>
 								</div>
 							</div>

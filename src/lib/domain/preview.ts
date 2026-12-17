@@ -12,8 +12,9 @@ import type { StoreTheme } from '$lib/domain/theme';
  * como está.
  *
  * Los nombres van en camelCase porque son los del panel; la tienda los traduce
- * a los tipos de dominio cuando los pinta. Los precios son enteros en pesos,
- * igual que en la API, y se muestran con `formatMoney` sin recalcular nada.
+ * a los tipos de dominio cuando los pinta. Los precios son enteros en la
+ * unidad mínima de la moneda de la tienda, igual que en la API, y se muestran
+ * con `formatMoney` sin recalcular nada.
  */
 
 /** La tienda avisa que ya escucha; el panel contesta con el borrador. */

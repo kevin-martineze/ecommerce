@@ -27,6 +27,9 @@
 	import { storeIcon } from '$lib/domain/share-preview';
 	import { templateOf } from '$lib/domain/templates';
 
+	// Utilidades
+	import { provideMoney } from '$lib/utils/money-context';
+
 	interface Props {
 		data: LayoutData;
 		children: Snippet;
@@ -51,6 +54,9 @@
 
 	// La dirección canónica es la pública de la tienda (dominio propio si lo tiene), nunca `PUBLIC_SITE_URL`.
 	const canonical = $derived(`${data.public_url.replace(/\/+$/, '')}${page.url.pathname}`);
+
+	// Los precios de la tienda, en su moneda (ver money-context.ts).
+	provideMoney(() => data.settings.money);
 
 	// El icono de la pestaña y de la pantalla de inicio: el de la tienda.
 	const icon = $derived(

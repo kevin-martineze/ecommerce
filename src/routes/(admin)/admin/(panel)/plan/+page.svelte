@@ -25,6 +25,7 @@
 
 	// Dominio
 	import { planFeatures, STORE_STATUS_LABEL } from '$lib/domain/account';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 
 	// Utilidades
 	import { cn } from '$lib/utils';
@@ -120,7 +121,9 @@
 			</div>
 
 			<p class="text-3xl font-semibold">
-				{formatMoney(plan.price_cop)}<span class="text-muted-foreground text-sm font-normal">
+				{formatMoney(plan.price_cop, PLATFORM_MONEY)}<span
+					class="text-muted-foreground text-sm font-normal"
+				>
 					/ mes</span
 				>
 			</p>
@@ -244,7 +247,7 @@
 								{/if}
 							</h3>
 							<p class="font-semibold">
-								{formatMoney(other.price_cop)}<span
+								{formatMoney(other.price_cop, PLATFORM_MONEY)}<span
 									class="text-muted-foreground text-xs font-normal"
 								>
 									/ mes</span
@@ -311,7 +314,7 @@
 								{payment.method === 'simulado' ? 'Pago de prueba' : payment.method}
 							</Table.Cell>
 							<Table.Cell class="text-right tabular-nums"
-								>{formatMoney(payment.amount_cop)}</Table.Cell
+								>{formatMoney(payment.amount_cop, PLATFORM_MONEY)}</Table.Cell
 							>
 						</Table.Row>
 					{/each}

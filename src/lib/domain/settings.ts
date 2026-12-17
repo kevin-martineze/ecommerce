@@ -1,4 +1,6 @@
 // Tipos
+import type { CountryCode } from '$lib/domain/countries';
+import type { MoneyFormat } from '$lib/domain/money';
 import type { StorefrontTemplate } from '$lib/domain/templates';
 import type { StoreTheme } from '$lib/domain/theme';
 
@@ -26,6 +28,10 @@ export interface StoreSettings {
 	online_payments: boolean;
 	/** Dirección pública de la tienda: dominio propio si está activo, o el subdominio. Nunca `PUBLIC_SITE_URL`. */
 	public_url: string;
+	/** El país de la tienda. No cambia: arrastra moneda, pasarela y zona horaria. */
+	country: CountryCode;
+	/** La moneda en que vende la tienda: todo monto suyo va en su unidad mínima. */
+	money: MoneyFormat;
 }
 
 /** Bloques cortos que van bajo el hero de la portada. */

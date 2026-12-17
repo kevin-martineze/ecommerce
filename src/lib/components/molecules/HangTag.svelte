@@ -1,4 +1,7 @@
 <script lang="ts">
+	// Dominio
+	import { PLATFORM_MONEY } from '$lib/domain/money';
+
 	// Utilidades
 	import { cn } from '$lib/utils';
 	import { formatMoney } from '$lib/utils/money';
@@ -32,7 +35,9 @@
 	<p class="tag bg-tag text-tag-foreground">
 		<span class="block text-xs">{host}</span>
 		<span class="mt-1 block font-semibold">{product}</span>
-		<span class="block text-lg font-semibold tabular-nums">{formatMoney(price)}</span>
+		<span class="block text-lg font-semibold tabular-nums"
+			>{formatMoney(price, PLATFORM_MONEY)}</span
+		>
 	</p>
 </div>
 

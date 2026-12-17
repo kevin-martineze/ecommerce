@@ -1,5 +1,11 @@
+// Tipos
+import type { CurrencyCode } from '$lib/domain/money';
+
 // Librerías
 import { z } from 'zod';
+
+// Dominio
+import { CURRENCY_CODES, moneyOf, PLATFORM_MONEY } from '$lib/domain/money';
 
 // Utilidades
 import { formatMoney } from '$lib/utils/money';
@@ -25,11 +31,19 @@ export type AppNotification = NotificationMeta &
 				type: 'ORDER_PLACED';
 				order_id: string;
 				number: number;
+				/** En la unidad mínima de `currency`. */
 				total: number;
+				currency: CurrencyCode;
 				item_count: number;
 				paid: boolean;
 		  }
-		| { type: 'ORDER_PAID'; order_id: string; number: number; total: number }
+		| {
+				type: 'ORDER_PAID';
+				order_id: string;
+				number: number;
+				total: number;
+				currency: CurrencyCode;
+		  }
 		| {
 				type: 'STORE_CREATED';
 				store_id: string;
@@ -94,6 +108,9 @@ const meta = {
 	readAt: z.string().nullable()
 };
 
+/** Los avisos guardados antes de multipaís no traen moneda: eran de tiendas en COP. */
+const currency = z.enum(CURRENCY_CODES).default('COP');
+
 const subscriptionData = z.object({
 	storeId: z.string(),
 	storeName: z.string(),
@@ -115,6 +132,7 @@ const wireSchema = z.discriminatedUnion('type', [
 			orderId: z.string(),
 			number: z.number(),
 			total: z.number(),
+			currency,
 			itemCount: z.number(),
 			paid: z.boolean()
 		})
@@ -122,7 +140,7 @@ const wireSchema = z.discriminatedUnion('type', [
 	z.object({
 		...meta,
 		type: z.literal('ORDER_PAID'),
-		data: z.object({ orderId: z.string(), number: z.number(), total: z.number() })
+		data: z.object({ orderId: z.string(), number: z.number(), total: z.number(), currency })
 	}),
 	z.object({
 		...meta,
@@ -163,6 +181,7 @@ function fromWire(wire: Wire): AppNotification {
 				order_id: wire.data.orderId,
 				number: wire.data.number,
 				total: wire.data.total,
+				currency: wire.data.currency,
 				item_count: wire.data.itemCount,
 				paid: wire.data.paid
 			};
@@ -172,7 +191,8 @@ function fromWire(wire: Wire): AppNotification {
 				type: wire.type,
 				order_id: wire.data.orderId,
 				number: wire.data.number,
-				total: wire.data.total
+				total: wire.data.total,
+				currency: wire.data.currency
 			};
 		case 'STORE_CREATED':
 			return {
@@ -240,7 +260,7 @@ export function notificationText(notification: AppNotification): { title: string
 			return {
 				title: `Pedido #${notification.number} nuevo`,
 				body: [
-					formatMoney(notification.total),
+					formatMoney(notification.total, moneyOf(notification.currency)),
 					products(notification.item_count),
 					notification.paid ? 'Pagado' : 'Por pagar'
 				].join(' · ')
@@ -248,7 +268,7 @@ export function notificationText(notification: AppNotification): { title: string
 		case 'ORDER_PAID':
 			return {
 				title: `Te pagaron el pedido #${notification.number}`,
-				body: formatMoney(notification.total)
+				body: formatMoney(notification.total, moneyOf(notification.currency))
 			};
 		case 'STORE_CREATED':
 			return {
@@ -265,12 +285,12 @@ export function notificationText(notification: AppNotification): { title: string
 		case 'SUBSCRIPTION_PAID':
 			return {
 				title: `${notification.store_name} pagó su plan`,
-				body: `${formatMoney(notification.amount)} · plan ${notification.plan_code}`
+				body: `${formatMoney(notification.amount, PLATFORM_MONEY)} · plan ${notification.plan_code}`
 			};
 		case 'SUBSCRIPTION_FAILED':
 			return {
 				title: `No se pudo cobrar el plan de ${notification.store_name}`,
-				body: `${formatMoney(notification.amount)} · plan ${notification.plan_code}`
+				body: `${formatMoney(notification.amount, PLATFORM_MONEY)} · plan ${notification.plan_code}`
 			};
 		case 'SUPPORT_TICKET_OPENED':
 			return {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Tipos
 	import type { Plan } from '$lib/domain/account';
+	import type { SellingCountry } from '$lib/domain/countries';
 	import type { FieldErrors } from '$lib/utils/form';
 
 	// Svelte
@@ -14,6 +15,7 @@
 
 	// Componentes
 	import { Button } from '$lib/components/atoms/button';
+	import CountryField from '$lib/components/molecules/CountryField.svelte';
 	import PasswordField from '$lib/components/molecules/PasswordField.svelte';
 	import PhoneField from '$lib/components/molecules/PhoneField.svelte';
 	import PlanOption from '$lib/components/molecules/PlanOption.svelte';
@@ -23,6 +25,7 @@
 	// Dominio
 	import { MOCKUP_STORE } from '$lib/config/mockup';
 	import { TRIAL_DAYS } from '$lib/domain/account';
+	import { PLATFORM_MONEY } from '$lib/domain/money';
 	import { joinPhone, splitPhone } from '$lib/domain/phone';
 	import {
 		googleRegisterSchema,
@@ -64,6 +67,10 @@
 		addressSuffix: string | null;
 		plans: Plan[];
 		selectedPlan: string | undefined;
+		/** Donde se abren tiendas. Vacío si la API no respondió: se abre en Colombia. */
+		countries: SellingCountry[];
+		/** El de la IP si está en el catálogo, si no Colombia. La dueña lo confirma. */
+		suggestedCountry: string;
 		/** Con qué tokenizar la tarjeta. Sin pasarela no se pide ninguna. */
 		/** Lo que devolvió la action: mensaje general, errores por campo y lo tecleado. */
 		result: {
@@ -73,7 +80,16 @@
 		} | null;
 	}
 
-	let { signedIn, google = null, addressSuffix, plans, selectedPlan, result }: Props = $props();
+	let {
+		signedIn,
+		google = null,
+		addressSuffix,
+		plans,
+		selectedPlan,
+		countries,
+		suggestedCountry,
+		result
+	}: Props = $props();
 
 	/** Lo tecleado vuelve del servidor para no perderlo cuando algo falla. */
 	const sent = untrack(() => result?.values ?? {});
@@ -83,7 +99,9 @@
 	const phone = untrack(() => splitPhone(sent.whatsappPhone ?? ''));
 
 	let storeName = $state(sent.storeName ?? '');
-	let whatsappCountry = $state(phone.code);
+	let country = $state(untrack(() => sent.country ?? suggestedCountry));
+	// Sin número escrito, el indicativo es el del país de la tienda.
+	let whatsappCountry = $state(untrack(() => (sent.whatsappPhone ? phone.code : country)));
 	let whatsappPhone = $state(phone.number);
 	let fullName = $state(sent.fullName ?? '');
 	let email = $state(sent.email ?? '');
@@ -126,6 +144,7 @@
 	const values = $derived({
 		storeName,
 		storeSlug,
+		country,
 		// El esquema valida el número completo, que es lo que viaja a la API.
 		whatsappPhone: joinPhone(whatsappCountry, whatsappPhone),
 		fullName,
@@ -321,6 +340,27 @@
 		<p class="text-muted-foreground text-xs">Todos los campos son obligatorios.</p>
 	{/if}
 
+	{#if countries.length > 0}
+		<!-- Va primero y se confirma antes que todo lo demás: el país decide la
+		     moneda de la tienda, y después no se cambia. -->
+		<div class="sm:max-w-xs" hidden={hydrated && currentStep !== 0}>
+			<CountryField
+				name="country"
+				label="País de tu tienda"
+				{countries}
+				bind:value={country}
+				error={errors.country}
+				onchange={(code) => {
+					// El país pone el indicativo; la dueña lo cambia si su WhatsApp es de otro.
+					whatsappCountry = code;
+					clear('country');
+				}}
+			/>
+		</div>
+	{:else}
+		<input type="hidden" name="country" value={country} />
+	{/if}
+
 	{#if plans.length > 0}
 		<fieldset class="space-y-4" hidden={hidden('plan')}>
 			<legend class="mb-3 text-sm font-medium">Elige tu plan</legend>
@@ -504,7 +544,8 @@
 			{@const chosen = plans.find((plan) => plan.code === planCode)}
 			{#if chosen}
 				<p class="text-muted-foreground text-xs">
-					Plan {chosen.name} · {formatMoney(chosen.price_cop)} / mes, gratis los primeros {TRIAL_DAYS}
+					Plan {chosen.name} · {formatMoney(chosen.price_cop, PLATFORM_MONEY)} / mes, gratis los primeros
+					{TRIAL_DAYS}
 					días.
 				</p>
 			{/if}

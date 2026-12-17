@@ -1,4 +1,5 @@
 // Tipos
+import type { MoneyFormat } from '$lib/domain/money';
 import type { PublicOrderView } from '$lib/domain/orders';
 
 // Utilidades
@@ -10,6 +11,8 @@ const MAX_MESSAGE_LENGTH = 1800;
 export interface OrderMessageOptions {
 	storeName: string;
 	orderUrl: string;
+	/** La moneda de la tienda: el mensaje lleva los precios como los ve la clienta. */
+	money: MoneyFormat;
 }
 
 /** Deja solo dígitos: wa.me no acepta "+", espacios ni guiones. */
@@ -17,11 +20,12 @@ export function normalizePhone(phone: string): string {
 	return phone.replace(/\D/g, '');
 }
 
-function line(item: PublicOrderView['items'][number]): string {
-	return `• ${item.qty}x ${item.product_name} — ${item.variant_label} — ${formatMoney(item.line_total)}`;
+function line(item: PublicOrderView['items'][number], money: MoneyFormat): string {
+	return `• ${item.qty}x ${item.product_name} — ${item.variant_label} — ${formatMoney(item.line_total, money)}`;
 }
 
 export function buildOrderMessage(order: PublicOrderView, options: OrderMessageOptions): string {
+	const price = (value: number) => formatMoney(value, options.money);
 	const header = [
 		`Hola ${options.storeName}, quiero confirmar este pedido.`,
 		'',
@@ -31,16 +35,16 @@ export function buildOrderMessage(order: PublicOrderView, options: OrderMessageO
 
 	const totals = [
 		'',
-		`Subtotal: ${formatMoney(order.subtotal)}`,
+		`Subtotal: ${price(order.subtotal)}`,
 		...(order.discount > 0
 			? [
-					`Descuento${order.coupon_code ? ` (${order.coupon_code})` : ''}: -${formatMoney(order.discount)}`
+					`Descuento${order.coupon_code ? ` (${order.coupon_code})` : ''}: -${price(order.discount)}`
 				]
 			: []),
 		`Envío${order.shipping_zone_name ? ` (${order.shipping_zone_name})` : ''}: ${
-			order.shipping_cost > 0 ? formatMoney(order.shipping_cost) : 'Gratis'
+			order.shipping_cost > 0 ? price(order.shipping_cost) : 'Gratis'
 		}`,
-		`Total: ${formatMoney(order.total)}`,
+		`Total: ${price(order.total)}`,
 		'',
 		`Nombre: ${order.customer_name}`,
 		`Teléfono: ${order.customer_phone}`,
@@ -51,7 +55,9 @@ export function buildOrderMessage(order: PublicOrderView, options: OrderMessageO
 		`Detalle: ${options.orderUrl}`
 	];
 
-	const full = [...header, ...order.items.map(line), ...totals].join('\n');
+	const full = [...header, ...order.items.map((item) => line(item, options.money)), ...totals].join(
+		'\n'
+	);
 	if (full.length <= MAX_MESSAGE_LENGTH) return full;
 
 	// Pedido largo: se resume y el detalle completo queda en el enlace.

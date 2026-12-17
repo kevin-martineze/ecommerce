@@ -25,14 +25,19 @@
 	import { DeleteConfirm } from '$lib/utils/delete-confirm.svelte';
 	import { CouponDraft } from './coupon-draft.svelte';
 
+	// Dominio
+	import { CURRENCY_NAME } from '$lib/domain/money';
+
 	// Utilidades
-	import { formatMoney } from '$lib/utils/money';
+	import { useMoney } from '$lib/utils/money-context';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	const money = useMoney();
 
 	const newCoupon = new CouponDraft(() => data);
 
@@ -87,7 +92,9 @@
 
 			<FormField
 				name="value"
-				label={newCoupon.type === 'percent' ? 'Porcentaje (1-100)' : 'Monto en pesos'}
+				label={newCoupon.type === 'percent'
+					? 'Porcentaje (1-100)'
+					: `Monto en ${CURRENCY_NAME[money.unit.currency]}`}
 			>
 				{#snippet children(field)}
 					{#if newCoupon.type === 'percent'}
@@ -171,11 +178,11 @@
 							</Table.Cell>
 
 							<Table.Cell data-label="Descuento">
-								{coupon.type === 'percent' ? `${coupon.value}%` : formatMoney(coupon.value)}
+								{coupon.type === 'percent' ? `${coupon.value}%` : money.format(coupon.value)}
 							</Table.Cell>
 
 							<Table.Cell data-label="Mínimo" class="tabular-nums">
-								{coupon.min_subtotal > 0 ? formatMoney(coupon.min_subtotal) : '—'}
+								{coupon.min_subtotal > 0 ? money.format(coupon.min_subtotal) : '—'}
 							</Table.Cell>
 
 							<Table.Cell data-label="Usos" class="tabular-nums">
