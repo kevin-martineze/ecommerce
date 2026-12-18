@@ -51,9 +51,9 @@ export function suggestCountry(
 	return countries[0]?.code ?? DEFAULT_COUNTRY;
 }
 
-/** "Vas a vender en pesos mexicanos (MXN)." */
-export function sellingLine(country: SellingCountry): string {
+/** La moneda en que vende un país: "En pesos mexicanos (MXN)". */
+export function currencyLine(country: SellingCountry): string {
 	const { currency } = country.money;
 
-	return `Vas a vender en ${CURRENCY_NAME[currency]} (${currency}).`;
+	return `En ${CURRENCY_NAME[currency]} (${currency})`;
 }

@@ -5,7 +5,7 @@ import type { SellingCountry } from '$lib/domain/countries';
 import { describe, expect, it } from 'vitest';
 
 // Dominio
-import { sellingLine, suggestCountry } from '$lib/domain/countries';
+import { currencyLine, suggestCountry } from '$lib/domain/countries';
 
 const colombia: SellingCountry = {
 	code: 'CO',
@@ -45,9 +45,9 @@ describe('suggestCountry', () => {
 	});
 });
 
-describe('sellingLine', () => {
+describe('currencyLine', () => {
 	it('dice en qué moneda va a vender', () => {
-		expect(sellingLine(mexico)).toBe('Vas a vender en pesos mexicanos (MXN).');
-		expect(sellingLine(colombia)).toBe('Vas a vender en pesos colombianos (COP).');
+		expect(currencyLine(mexico)).toBe('En pesos mexicanos (MXN)');
+		expect(currencyLine(colombia)).toBe('En pesos colombianos (COP)');
 	});
 });
