@@ -13,7 +13,7 @@ export const MARKETING_FAQ = {
 	notClothes: {
 		question: '¿Sirve si no vendo ropa?',
 		reply:
-			'Sí. Cada producto declara cómo se divide: talla y color, molienda y peso, presentación, o nada si no se divide. Globerce empezó con tiendas de ropa y hoy sirve igual para café, libros, cosmética o artesanías.'
+			'Sí. Cada producto declara cómo se divide: talla y color, molienda y peso, presentación, o nada si no se divide. Globerce empezó con tiendas de ropa y hoy sirve igual para maquillaje, zapatos, café o artesanías.'
 	},
 	payments: {
 		question: '¿Cómo me pagan mis clientes?',

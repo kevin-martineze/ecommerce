@@ -408,6 +408,11 @@
 	--sale-foreground: #0f3a35;
 	--success: #a3d9c9;
 	--success-foreground: #0f3a35;
+
+	/* El brillo del widget de ventas (`SalesWidget`): Teal Claro y Teal
+	   Globin. Es la única luz de color de la página, y solo vive ahí. */
+	--glow: #48a79c;
+	--glow-deep: #1e6f6b;
 }
 
 /*
