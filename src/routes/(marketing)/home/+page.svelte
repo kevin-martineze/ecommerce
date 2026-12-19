@@ -6,22 +6,18 @@
 	// Componentes
 	import * as Accordion from '$lib/components/atoms/accordion';
 	import { Button } from '$lib/components/atoms/button';
-	import HangTag from '$lib/components/molecules/HangTag.svelte';
-	import OrderCard from '$lib/components/molecules/OrderCard.svelte';
 	import PlanCard from '$lib/components/molecules/PlanCard.svelte';
+	import SalesWidget from '$lib/components/molecules/SalesWidget.svelte';
+	import StoreClip from '$lib/components/molecules/StoreClip.svelte';
 	import StoreShowcase from '$lib/components/molecules/StoreShowcase.svelte';
 	import HeroCommercial from '$lib/components/organisms/HeroCommercial.svelte';
 	import MarketingTemplate from '$lib/components/templates/MarketingTemplate.svelte';
 
 	// Dominio
+	import { CLIP_SHOP } from '$lib/config/clips';
 	import { MARKETING_FAQ_LIST } from '$lib/config/faq';
 	import { MOCKUP_HOST, MOCKUP_STORE } from '$lib/config/mockup';
-	import {
-		PHOTO_CUSTOMER_NIGHT,
-		PHOTO_FOUNDER,
-		PHOTO_INDUSTRY,
-		PHOTO_SHOP
-	} from '$lib/config/photos';
+	import { PHOTO_CUSTOMER_NIGHT, PHOTO_FOUNDER, PHOTO_INDUSTRY } from '$lib/config/photos';
 	import {
 		SHOT_CATALOG_MOBILE,
 		SHOT_COVER,
@@ -31,6 +27,7 @@
 	import { TRIAL_DAYS } from '$lib/domain/account';
 
 	// Utilidades
+	import { velocityBend } from '$lib/actions/velocity-bend';
 	import { cn } from '$lib/utils';
 
 	interface Props {
@@ -39,41 +36,15 @@
 
 	let { data }: Props = $props();
 
-	const DOMAIN = MOCKUP_HOST.slice(MOCKUP_STORE.slug.length + 1);
-
 	/**
-	 * La vitrina de la portada: tres tiendas de rubros que se venden distinto,
-	 * cada una con su etiqueta. Son las mismas tiendas y los mismos productos
-	 * del comercial, para que la página cuente una sola historia.
-	 *
-	 * Cada etiqueta cuelga donde no tapa a nadie: `tagAt` es su esquina.
+	 * La vitrina de la portada: tres tiendas de lo que más se vende por redes
+	 * —ropa, belleza y calzado—, cada una en un clip corto, sin nombre ni
+	 * dirección: el clip ya dice qué venden.
 	 */
 	const windows = [
-		{
-			id: 'ropa',
-			photo: PHOTO_SHOP.clothing,
-			host: MOCKUP_HOST,
-			product: 'Blusa Vera',
-			price: 89900,
-			tagAt: 'bottom-4 left-4 origin-bottom-left'
-		},
-		{
-			id: 'cafe',
-			photo: PHOTO_SHOP.coffee,
-			host: `ladera.${DOMAIN}`,
-			product: 'Café de origen 500 g',
-			price: 42000,
-			tagAt: 'bottom-4 left-4 origin-bottom-left'
-		},
-		{
-			id: 'libros',
-			photo: PHOTO_SHOP.books,
-			host: `paramo.${DOMAIN}`,
-			product: 'Cuaderno de viaje',
-			price: 58000,
-			// La lectora está abajo, en el centro de la foto.
-			tagAt: 'top-4 right-4 origin-top-right'
-		}
+		{ id: 'ropa', clip: CLIP_SHOP.clothing },
+		{ id: 'belleza', clip: CLIP_SHOP.beauty },
+		{ id: 'calzado', clip: CLIP_SHOP.shoes }
 	];
 
 	/**
@@ -178,16 +149,16 @@
 	<meta property="og:title" content="Una tienda a la altura de lo que haces" />
 	<meta
 		property="og:description"
-		content="Crea tu tienda online en minutos, vendas ropa, café o libros. {TRIAL_DAYS} días gratis, sin comisión por venta."
+		content="Crea tu tienda online en minutos, vendas ropa, maquillaje o zapatos. {TRIAL_DAYS} días gratis, sin comisión por venta."
 	/>
 	<meta property="og:image" content="{data.siteUrl}/og.png" />
 	<meta property="og:url" content={data.siteUrl} />
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<!-- La portada como vitrina: un titular enorme, fotos grandes de tiendas
-     reales con su etiqueta de precio, y una sola cosa que se mueve, el
-     comercial, en su banda Botella. Todo lo demás está quieto. -->
+<!-- La portada como vitrina: un titular enorme y clips cortos de gente
+     vendiendo lo suyo. Más abajo se mueven el comercial, en su
+     banda Botella, y el widget de ventas. Todo lo demás está quieto. -->
 <MarketingTemplate signedIn={data.signedIn}>
 	<!-- Portada: el titular a todo el ancho y debajo la vitrina. -->
 	<section class="pt-28 pb-20 md:pt-36 md:pb-28">
@@ -200,8 +171,8 @@
 				class="mt-8 flex flex-col gap-8 md:mt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-16"
 			>
 				<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty md:text-xl">
-					Tus fotos, tus precios y tu nombre en una tienda que se ve como una marca grande, aunque
-					la manejes desde el celular.
+					Para negocios que ya venden por Instagram y WhatsApp y se cansaron de mandar fotos y
+					precios uno por uno.
 				</p>
 
 				<div class="flex flex-col gap-3 lg:items-end">
@@ -226,37 +197,25 @@
 			</div>
 		</div>
 
-		<!-- La vitrina. En celular se desliza de lado, una tienda por vez y la
-		     siguiente asomando. Sin `tabindex`: Chrome y Firefox ya dejan enfocar
+		<!-- La vitrina. Los clips se doblan si bajas rápido (`velocityBend`) y
+		     se asientan al parar. En celular se desliza de lado, una tienda por
+		     vez y la siguiente asomando. Sin `tabindex`: Chrome y Firefox ya dejan enfocar
 		     con el teclado un carril sin nada enfocable adentro, y moverlo con
 		     las flechas. -->
-		<div
-			role="region"
-			aria-label="Tiendas en Globerce"
-			class="windows focus-visible:ring-ring mx-auto mt-12 max-w-[88rem] overflow-x-auto outline-none focus-visible:ring-2 md:mt-16 md:overflow-visible md:px-6 lg:px-10"
-		>
-			<ul class="flex w-max gap-3 px-4 md:grid md:w-auto md:grid-cols-3 md:gap-4 md:px-0">
-				{#each windows as shop (shop.id)}
-					<li class="relative w-[78vw] flex-none snap-start sm:w-[45vw] md:w-auto">
-						<img
-							src={shop.photo.src}
-							srcset={shop.photo.srcset}
-							sizes="(min-width: 768px) 30vw, 78vw"
-							width={shop.photo.width}
-							height={shop.photo.height}
-							alt={shop.photo.alt}
-							decoding="async"
-							class="aspect-[4/5] w-full rounded-lg object-cover"
-						/>
-						<HangTag
-							host={shop.host}
-							product={shop.product}
-							price={shop.price}
-							class={cn('absolute md:max-lg:scale-[0.85]', shop.tagAt)}
-						/>
-					</li>
-				{/each}
-			</ul>
+		<div class="relative mt-12 md:mt-16" use:velocityBend>
+			<div
+				role="region"
+				aria-label="Tiendas en Globerce"
+				class="windows focus-visible:ring-ring mx-auto max-w-[88rem] overflow-x-auto outline-none focus-visible:ring-2 md:overflow-visible md:px-6 lg:px-10"
+			>
+				<ul class="flex w-max gap-3 px-4 md:grid md:w-auto md:grid-cols-3 md:gap-4 md:px-0">
+					{#each windows as shop (shop.id)}
+						<li class="w-[78vw] flex-none snap-start sm:w-[45vw] md:w-auto">
+							<StoreClip clip={shop.clip} class="aspect-[4/5] w-full rounded-lg" />
+						</li>
+					{/each}
+				</ul>
+			</div>
 		</div>
 	</section>
 
@@ -355,13 +314,13 @@
 		</dl>
 	</section>
 
-	<!-- Lo que va en el panel, junto a la foto de quien lo usa y el pedido que
-	     le acaba de llegar. Sin tarjetas: cada módulo es un renglón. -->
+	<!-- Lo que va en el panel, junto a la foto de quien lo usa y su semana de
+	     ventas (`SalesWidget`). Sin tarjetas: cada módulo es un renglón. -->
 	<section id="incluye" class="py-20 md:py-28">
 		<div
 			class="mx-auto grid max-w-[88rem] gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-10"
 		>
-			<div class="relative pb-10 sm:max-w-md lg:col-span-5 lg:max-w-none">
+			<div class="relative sm:max-w-md sm:pb-24 lg:col-span-5 lg:max-w-none">
 				<img
 					src={PHOTO_FOUNDER.src}
 					srcset={PHOTO_FOUNDER.srcset}
@@ -373,7 +332,9 @@
 					decoding="async"
 					class="aspect-[4/5] w-full rounded-lg object-cover"
 				/>
-				<OrderCard class="absolute inset-x-4 bottom-0 sm:right-auto sm:w-72 lg:-left-6" />
+				<SalesWidget
+					class="mx-4 -mt-24 sm:absolute sm:bottom-0 sm:mx-0 sm:mt-0 sm:w-80 lg:-left-8"
+				/>
 			</div>
 
 			<div class="lg:col-span-6 lg:col-start-7">
