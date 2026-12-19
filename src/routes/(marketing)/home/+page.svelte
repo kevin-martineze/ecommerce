@@ -1,6 +1,5 @@
 <script lang="ts">
 	// Tipos
-	import type { SaleMoment } from '$lib/components/organisms/HeroCommercial.svelte';
 	import type { PageData } from './$types';
 
 	// Componentes
@@ -10,7 +9,7 @@
 	import SalesWidget from '$lib/components/molecules/SalesWidget.svelte';
 	import StoreClip from '$lib/components/molecules/StoreClip.svelte';
 	import StoreShowcase from '$lib/components/molecules/StoreShowcase.svelte';
-	import HeroCommercial from '$lib/components/organisms/HeroCommercial.svelte';
+	import ProductRail from '$lib/components/organisms/ProductRail.svelte';
 	import MarketingTemplate from '$lib/components/templates/MarketingTemplate.svelte';
 
 	// Dominio
@@ -18,6 +17,7 @@
 	import { MARKETING_FAQ_LIST } from '$lib/config/faq';
 	import { MOCKUP_HOST, MOCKUP_STORE } from '$lib/config/mockup';
 	import { PHOTO_CUSTOMER_NIGHT, PHOTO_FOUNDER, PHOTO_INDUSTRY } from '$lib/config/photos';
+	import { RAIL_PIECES } from '$lib/config/rail';
 	import {
 		SHOT_CATALOG_MOBILE,
 		SHOT_COVER,
@@ -28,7 +28,6 @@
 
 	// Utilidades
 	import { velocityBend } from '$lib/actions/velocity-bend';
-	import { cn } from '$lib/utils';
 
 	interface Props {
 		data: PageData;
@@ -46,42 +45,6 @@
 		{ id: 'belleza', clip: CLIP_SHOP.beauty },
 		{ id: 'calzado', clip: CLIP_SHOP.shoes }
 	];
-
-	/**
-	 * La venta del comercial, quieta y con su hora. Es secuencia de verdad
-	 * —de noche a la mañana—, por eso va en una lista ordenada. Mientras el
-	 * comercial corre, el paso que está contando se marca (`moment`).
-	 */
-	const sale: { id: SaleMoment; time: string; title: string; detail: string }[] = [
-		{
-			id: 'enlace',
-			time: '23:39',
-			title: 'Le comparten tu tienda por chat',
-			detail:
-				'Valentina abre el enlace y ve fotos, precios y tallas. No tiene que escribirte para preguntar.'
-		},
-		{
-			id: 'pago',
-			time: '23:41',
-			title: 'Elige talla y color, y paga',
-			detail:
-				'Con tarjeta, transferencia o billetera, por tu propia cuenta de Wompi. La plata llega directo a ti.'
-		},
-		{
-			id: 'inventario',
-			time: '23:41',
-			title: 'El inventario se descuenta solo',
-			detail: 'La blusa verde en talla M baja a 3. Si se agota, la tienda lo dice por ti.'
-		},
-		{
-			id: 'pedido',
-			time: '07:30',
-			title: 'Te despiertas con el pedido pagado',
-			detail: 'Lo confirmas y lo despachas desde el celular.'
-		}
-	];
-
-	let moment = $state<SaleMoment | null>(null);
 
 	/**
 	 * Lo que se ve en la tienda de ejemplo, en el orden en que está pintado:
@@ -219,50 +182,34 @@
 		</div>
 	</section>
 
-	<!-- La banda Botella: la venta contada dos veces. A la derecha el
-	     comercial, alto como una historia de celular; a la izquierda la misma
-	     venta en pasos, con su hora, que se marcan a medida que el comercial
-	     los cuenta. Quieto, se lee igual.
-	     El comercial no va en una caja: la banda es su pizarra, más oscura en
-	     los bordes, y detrás de él se aclara (`.escena`). -->
+	<!-- La banda Botella: le habla a quien vende cualquier cosa, y se lo
+	     muestra colgado en un perchero. Cada producto lleva su precio en la etiqueta
+	     y se puede girar, correr y levantar para verlo por detrás, como en
+	     una tienda de Globerce (`ProductRail`). Cuelga de todo, no solo
+	     ropa. La banda es su pizarra, más oscura en los bordes. -->
 	<section
 		id="como-funciona"
 		class="pizarra vitrina-dark text-foreground isolate overflow-x-clip py-20 md:py-28"
 	>
-		<div
-			class="mx-auto grid max-w-[88rem] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-20 lg:px-10"
-		>
-			<div>
-				<h2 class="section-title max-w-[14ch]">Una venta mientras duermes</h2>
-				<p class="text-muted-foreground mt-5 max-w-[34rem] text-lg text-pretty">
-					Así le llega un pedido a una tienda de ropa en Globerce, de la primera visita al despacho.
-				</p>
-			</div>
-
-			<!-- Angosto, así el comercial compone en vertical. En escritorio
-			     toma el alto de la ventana para verse entero. -->
-			<div
-				class="escena relative mx-auto aspect-[27/44] w-full max-w-[25rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:h-[min(46rem,calc(100svh-8rem))] lg:self-center"
-			>
-				<HeroCommercial onMoment={(next) => (moment = next)} />
-			</div>
-
-			<ol class="lg:col-start-1 lg:row-start-2 lg:self-end">
-				{#each sale as step (step.id)}
-					<li
-						class={cn(
-							'border-l-2 py-4 pl-5 motion-safe:transition-[opacity,border-color] motion-safe:duration-500',
-							moment === step.id ? 'border-primary' : 'border-border',
-							moment !== null && moment !== step.id && 'opacity-45'
-						)}
-					>
-						<p class="text-muted-foreground text-sm tabular-nums">{step.time}</p>
-						<h3 class="mt-1 text-xl text-balance">{step.title}</h3>
-						<p class="text-muted-foreground mt-1.5 max-w-[46ch] text-pretty">{step.detail}</p>
-					</li>
-				{/each}
-			</ol>
+		<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+			<h2 class="section-title max-w-[16ch] text-balance">¿Vendes algo? Esto es para ti</h2>
+			<p class="text-muted-foreground mt-5 max-w-[34rem] text-lg text-pretty">
+				Da igual si es ropa, tenis o maquillaje: en Globerce cada producto se muestra con su precio
+				y se compra sin escribirte por interno.
+			</p>
 		</div>
+
+		<ProductRail
+			pieces={RAIL_PIECES}
+			label="Perchero de productos de ejemplo"
+			caption="Pasa por el perchero, corre una pieza o levántala para verla por detrás."
+			autoplay
+			class="mx-auto mt-10 max-w-[88rem] md:mt-14"
+		>
+			{#snippet action()}
+				<Button href="/signup" size="lg" class="h-12 px-7 text-base">Crea tu tienda gratis</Button>
+			{/snippet}
+		</ProductRail>
 	</section>
 
 	<!-- La tienda terminada, en capturas de una tienda de verdad
@@ -500,15 +447,5 @@
 	 */
 	.pizarra {
 		background: color-mix(in oklab, var(--background) 58%, black);
-	}
-
-	/* Detrás del comercial la pizarra se aclara a Botella y se funde sola. */
-	.escena::before {
-		content: '';
-		position: absolute;
-		inset: -20% -70%;
-		z-index: -1;
-		background: radial-gradient(closest-side, var(--background) 30%, transparent 100%);
-		pointer-events: none;
 	}
 </style>
