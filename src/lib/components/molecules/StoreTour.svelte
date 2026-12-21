@@ -51,7 +51,10 @@
 	onValueChange={(value) => (active = value)}
 	class={cn('grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10', className)}
 >
-	<div class="lg:col-span-4">
+	<!-- `min-w-0` en las dos columnas: sin él, la fila de pestañas del celular
+	     (más ancha que la pantalla, para deslizarla) estira la columna de la
+	     grilla, desborda la página y el celular la aleja para que quepa. -->
+	<div class="min-w-0 lg:col-span-4">
 		<Tabs.List
 			aria-label="Pantallas de la tienda"
 			class="-mx-4 flex h-auto w-auto justify-start gap-2 overflow-x-auto bg-transparent p-0 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:px-0"
@@ -81,7 +84,7 @@
 	{#each steps as step (step.id)}
 		<Tabs.Content
 			value={step.id}
-			class="motion-safe:animate-in motion-safe:fade-in lg:col-span-8 motion-safe:duration-300"
+			class="motion-safe:animate-in motion-safe:fade-in min-w-0 lg:col-span-8 motion-safe:duration-300"
 		>
 			<div class="device-browser hidden md:block">
 				<div class="device-browser-bar">

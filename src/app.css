@@ -1167,7 +1167,11 @@
 	 * porcentaje se mide contra el ancho del padre, no del celular; el marco lo
 	 * da el margen de la captura, que sí se mide contra el celular.
 	 */
+	/* `relative` es parte del marco: la isla se mide contra él. Sin esto se
+	   medía contra la página y salía como una píldora negra enorme encima del
+	   titular. */
 	.device-phone {
+		position: relative;
 		border-radius: 15% / 7%;
 		background: #111111;
 		box-shadow:
@@ -1175,25 +1179,27 @@
 			0 40px 80px -20px rgb(0 0 0 / 45%);
 	}
 
-	/* La isla, sobre la barra de estado de la captura. */
+	/* La isla, en la franja de arriba del marco. */
 	.device-phone::before {
 		content: '';
 		position: absolute;
-		top: 3.2%;
+		top: 1.6%;
 		left: 50%;
 		z-index: 1;
 		width: 31%;
-		height: 3.6%;
+		height: 2.5%;
 		translate: -50% 0;
 		border-radius: 999px;
 		background: #111111;
 	}
 
+	/* Las capturas no traen barra de estado: arriba queda una franja del marco
+	   para la isla, y así no tapa la cabecera de la tienda. */
 	.device-phone > img {
 		display: block;
 		width: 93.2%;
 		height: auto;
-		margin: 3.4%;
+		margin: 9% 3.4% 3.4%;
 		border-radius: 12.5% / 5.8%;
 	}
 
