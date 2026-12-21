@@ -8,21 +8,20 @@
 	import PlanCard from '$lib/components/molecules/PlanCard.svelte';
 	import SalesWidget from '$lib/components/molecules/SalesWidget.svelte';
 	import StoreClip from '$lib/components/molecules/StoreClip.svelte';
-	import StoreShowcase from '$lib/components/molecules/StoreShowcase.svelte';
+	import StoreTour from '$lib/components/molecules/StoreTour.svelte';
 	import ProductRail from '$lib/components/organisms/ProductRail.svelte';
 	import MarketingTemplate from '$lib/components/templates/MarketingTemplate.svelte';
 
 	// Dominio
 	import { CLIP_SHOP } from '$lib/config/clips';
 	import { MARKETING_FAQ_LIST } from '$lib/config/faq';
-	import { MOCKUP_HOST, MOCKUP_STORE } from '$lib/config/mockup';
-	import { PHOTO_CUSTOMER_NIGHT, PHOTO_FOUNDER, PHOTO_INDUSTRY } from '$lib/config/photos';
+	import { PHOTO_FOUNDER, PHOTO_FOUNDER_PACKING } from '$lib/config/photos';
 	import { RAIL_PIECES } from '$lib/config/rail';
 	import {
-		SHOT_CATALOG_MOBILE,
-		SHOT_COVER,
-		SHOT_HIGHLIGHTS,
-		SHOT_PRODUCT_MOBILE
+		SCREEN_CART,
+		SCREEN_CATALOG,
+		SCREEN_COVER,
+		SCREEN_PRODUCT
 	} from '$lib/config/screenshots';
 	import { TRIAL_DAYS } from '$lib/domain/account';
 
@@ -47,21 +46,36 @@
 	];
 
 	/**
-	 * Lo que se ve en la tienda de ejemplo, en el orden en que está pintado:
-	 * el celular de la izquierda, el navegador y el celular de la derecha.
+	 * El recorrido de una compra en una tienda real, en el orden en que lo vive
+	 * quien compra: entra, busca, escoge y paga.
 	 */
-	const storeNotes = [
+	const tour = [
 		{
-			title: 'El catálogo, con filtros',
-			detail: 'Para que encuentren rápido lo que buscan, desde el celular.'
+			id: 'portada',
+			title: 'Portada',
+			detail:
+				'Lo primero que ve quien entra. Hay ocho estilos de tienda y lo cambias cuando quieras, sin rehacer nada.',
+			screen: SCREEN_COVER
 		},
 		{
-			title: 'Una dirección con tu nombre',
-			detail: `${MOCKUP_HOST}: la pones en tu bio y la mandas por chat.`
+			id: 'catalogo',
+			title: 'Catálogo',
+			detail: 'Todos los productos con foto y precio, por categorías y con filtros.',
+			screen: SCREEN_CATALOG
 		},
 		{
-			title: 'Cada producto, completo',
-			detail: 'Fotos, tallas y colores, el precio con su descuento y el botón para agregar.'
+			id: 'producto',
+			title: 'Producto',
+			detail:
+				'Fotos, precio y descripción. Si vendes por talla, color o presentación, se escoge ahí mismo.',
+			screen: SCREEN_PRODUCT
+		},
+		{
+			id: 'pedido',
+			title: 'Pedido',
+			detail:
+				'Quien compra paga en línea o te manda el pedido por WhatsApp. A ti te llega al panel con sus datos y el total.',
+			screen: SCREEN_CART
 		}
 	];
 
@@ -212,53 +226,21 @@
 		</ProductRail>
 	</section>
 
-	<!-- La tienda terminada, en capturas de una tienda de verdad
-	     (`StoreShowcase`), sobre la foto de un perchero: la tienda de
-	     siempre, detrás, y la de Globerce, delante. La foto va desenfocada y
-	     oscurecida para que mande lo de adelante. -->
-	<section id="tu-tienda" class="pt-20 md:pt-28">
-		<div
-			class="mx-auto grid max-w-[88rem] gap-5 px-4 sm:px-6 lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-10"
-		>
-			<h2 class="section-title text-balance lg:col-span-7">Tu tienda, con tu nombre y tus fotos</h2>
-			<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty lg:col-span-5">
-				Así se ve {MOCKUP_STORE.name}, una tienda de ropa hecha con Globerce. La tuya lleva tu
-				nombre, tus fotos y tus colores.
-			</p>
+	<!-- Lo que recibe quien abre su tienda, enseñado desde el lado de quien
+	     compra: cuatro pantallas de una tienda real (`StoreTour`), sin su
+	     nombre. Sección sobria: el efecto fuerte ya lo tiene el perchero. -->
+	<section id="tu-tienda" class="py-20 md:py-28">
+		<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+			<div class="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
+				<h2 class="section-title text-balance lg:col-span-7">Lo que ve quien te compra</h2>
+				<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty lg:col-span-5">
+					Una tienda de perfumes hecha con Globerce, de la portada al pago. Toca cada pantalla para
+					verla.
+				</p>
+			</div>
+
+			<StoreTour steps={tour} class="mt-12 md:mt-16" />
 		</div>
-
-		<div class="relative isolate mt-12 overflow-hidden py-14 md:mt-16 md:py-24">
-			<img
-				src={PHOTO_INDUSTRY.clothing.src}
-				srcset={PHOTO_INDUSTRY.clothing.srcset}
-				sizes="100vw"
-				width={PHOTO_INDUSTRY.clothing.width}
-				height={PHOTO_INDUSTRY.clothing.height}
-				alt={PHOTO_INDUSTRY.clothing.alt}
-				loading="lazy"
-				decoding="async"
-				class="absolute inset-0 -z-10 size-full scale-110 object-cover object-[center_35%] blur-[3px] brightness-60"
-			/>
-
-			<StoreShowcase
-				desktop={SHOT_COVER}
-				highlights={SHOT_HIGHLIGHTS}
-				catalog={SHOT_CATALOG_MOBILE}
-				product={SHOT_PRODUCT_MOBILE}
-				class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-10"
-			/>
-		</div>
-
-		<dl
-			class="mx-auto grid max-w-[88rem] gap-8 px-4 py-12 sm:grid-cols-3 sm:gap-6 sm:px-6 md:py-16 lg:gap-10 lg:px-10"
-		>
-			{#each storeNotes as note (note.title)}
-				<div>
-					<dt class="font-semibold">{note.title}</dt>
-					<dd class="text-muted-foreground mt-1.5 max-w-[36ch] text-pretty">{note.detail}</dd>
-				</div>
-			{/each}
-		</dl>
 	</section>
 
 	<!-- Lo que va en el panel, junto a la foto de quien lo usa y su semana de
@@ -376,23 +358,23 @@
 		</div>
 	</section>
 
-	<!-- Cierre: la clienta que compra de noche, a sangre. En escritorio la
-	     foto llena la banda y se apaga en Botella solo a la izquierda, donde va
-	     el texto; en celular va encima del texto, entera. -->
+	<!-- Cierre: una emprendedora despachando un pedido. En escritorio la foto
+	     ocupa los tres quintos de la derecha y se funde en Botella hacia el
+	     texto; en celular va encima del texto, entera. -->
 	<section class="vitrina-dark bg-background text-foreground relative isolate overflow-hidden">
 		<img
-			src={PHOTO_CUSTOMER_NIGHT.src}
-			srcset={PHOTO_CUSTOMER_NIGHT.srcset}
-			sizes="100vw"
-			width={PHOTO_CUSTOMER_NIGHT.width}
-			height={PHOTO_CUSTOMER_NIGHT.height}
-			alt={PHOTO_CUSTOMER_NIGHT.alt}
+			src={PHOTO_FOUNDER_PACKING.src}
+			srcset={PHOTO_FOUNDER_PACKING.srcset}
+			sizes="(min-width: 768px) 60vw, 100vw"
+			width={PHOTO_FOUNDER_PACKING.width}
+			height={PHOTO_FOUNDER_PACKING.height}
+			alt={PHOTO_FOUNDER_PACKING.alt}
 			loading="lazy"
 			decoding="async"
-			class="aspect-video w-full object-cover md:absolute md:inset-0 md:-z-10 md:aspect-auto md:h-full md:object-[center_40%]"
+			class="aspect-[3/2] w-full object-cover md:absolute md:inset-y-0 md:right-0 md:-z-10 md:aspect-auto md:h-full md:w-3/5"
 		/>
 		<div
-			class="md:from-background md:via-background/80 absolute inset-0 -z-10 hidden md:block md:bg-linear-to-r md:via-35% md:to-transparent md:to-55%"
+			class="from-background absolute inset-y-0 right-0 -z-10 hidden w-3/5 bg-linear-to-r to-transparent to-40% md:block"
 			aria-hidden="true"
 		></div>
 

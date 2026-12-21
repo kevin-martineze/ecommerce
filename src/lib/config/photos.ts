@@ -2,8 +2,8 @@
 import { shot } from '$lib/config/screenshots';
 
 // Recursos
-import customerNight1376 from '$lib/assets/marketing/customer-night-1376.webp';
-import customerNight688 from '$lib/assets/marketing/customer-night-688.webp';
+import founderPacking1920 from '$lib/assets/marketing/founder-packing-1920.webp';
+import founderPacking960 from '$lib/assets/marketing/founder-packing-960.webp';
 import founder464 from '$lib/assets/marketing/founder-workshop-464.webp';
 import founder928 from '$lib/assets/marketing/founder-workshop-928.webp';
 import industryBooks1024 from '$lib/assets/marketing/industry-books-1024.webp';
@@ -51,4 +51,11 @@ export const PHOTO_FOUNDER = shot(
 	'Una emprendedora en su taller de ropa empaca un pedido mientras lo revisa en el celular.'
 );
 
-export const PHOTO_CUSTOMER_NIGHT = shot(customerNight688, customerNight1376, 688, 387, '');
+/** Cierre de la portada. Foto de Pexels (7289742), licencia libre de Pexels. */
+export const PHOTO_FOUNDER_PACKING = shot(
+	founderPacking960,
+	founderPacking1920,
+	960,
+	640,
+	'Una emprendedora envuelve en papel una camisa para despachar un pedido, en su taller con perchero y cajas.'
+);

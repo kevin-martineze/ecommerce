@@ -1,10 +1,18 @@
 // Recursos
+import cart1920 from '$lib/assets/marketing/store-cart-1920.webp';
+import cart960 from '$lib/assets/marketing/store-cart-960.webp';
+import cartMobile300 from '$lib/assets/marketing/store-cart-mobile-300.webp';
+import cartMobile600 from '$lib/assets/marketing/store-cart-mobile-600.webp';
+import catalog1920 from '$lib/assets/marketing/store-catalog-1920.webp';
+import catalog960 from '$lib/assets/marketing/store-catalog-960.webp';
 import catalogMobile300 from '$lib/assets/marketing/store-catalog-mobile-300.webp';
 import catalogMobile600 from '$lib/assets/marketing/store-catalog-mobile-600.webp';
 import cover1920 from '$lib/assets/marketing/store-cover-1920.webp';
 import cover960 from '$lib/assets/marketing/store-cover-960.webp';
-import highlights1920 from '$lib/assets/marketing/store-highlights-1920.webp';
-import highlights960 from '$lib/assets/marketing/store-highlights-960.webp';
+import coverMobile300 from '$lib/assets/marketing/store-cover-mobile-300.webp';
+import coverMobile600 from '$lib/assets/marketing/store-cover-mobile-600.webp';
+import product1920 from '$lib/assets/marketing/store-product-1920.webp';
+import product960 from '$lib/assets/marketing/store-product-960.webp';
 import productMobile300 from '$lib/assets/marketing/store-product-mobile-300.webp';
 import productMobile600 from '$lib/assets/marketing/store-product-mobile-600.webp';
 
@@ -13,7 +21,8 @@ import productMobile600 from '$lib/assets/marketing/store-product-mobile-600.web
  *
  * Salen de `scripts/marketing-screenshots.mjs`: si se regeneran con otros
  * tamaños, se ajustan aquí `width` y `height`, que son los del archivo
- * pequeño (el grande es el doble).
+ * pequeño (el grande es el doble). Se toman de una tienda real de
+ * producción, sin su nombre ni su dirección.
  */
 export interface Shot {
 	src: string;
@@ -33,34 +42,39 @@ export function shot(
 	return { src: small, srcset: `${small} ${width}w, ${large} ${width * 2}w`, width, height, alt };
 }
 
-export const SHOT_COVER = shot(
-	cover960,
-	cover1920,
-	960,
-	600,
-	'Portada de una tienda Globerce de ropa: la colección de temporada con una foto grande.'
+/** Una pantalla de la tienda, en escritorio y en celular. */
+export interface ScreenPair {
+	desktop: Shot;
+	mobile: Shot;
+}
+
+function pair(desktop: [string, string], mobile: [string, string], alt: string): ScreenPair {
+	return {
+		desktop: shot(desktop[0], desktop[1], 960, 600, alt),
+		mobile: shot(mobile[0], mobile[1], 300, 649, alt)
+	};
+}
+
+export const SCREEN_COVER = pair(
+	[cover960, cover1920],
+	[coverMobile300, coverMobile600],
+	'Portada de una tienda Globerce de perfumes, con una foto grande y sus botones.'
 );
 
-export const SHOT_HIGHLIGHTS = shot(
-	highlights960,
-	highlights1920,
-	960,
-	438,
-	'Los productos destacados de una tienda Globerce, con fotos, precios y descuentos.'
+export const SCREEN_CATALOG = pair(
+	[catalog960, catalog1920],
+	[catalogMobile300, catalogMobile600],
+	'El catálogo de la tienda: perfumes con foto y precio, y filtros por categoría y precio.'
 );
 
-export const SHOT_CATALOG_MOBILE = shot(
-	catalogMobile300,
-	catalogMobile600,
-	300,
-	649,
-	'El catálogo de la tienda en un celular, con filtros y precios.'
+export const SCREEN_PRODUCT = pair(
+	[product960, product1920],
+	[productMobile300, productMobile600],
+	'La ficha de un perfume: foto grande, precio, botón para agregar y su descripción.'
 );
 
-export const SHOT_PRODUCT_MOBILE = shot(
-	productMobile300,
-	productMobile600,
-	300,
-	649,
-	'La ficha de un producto en un celular, con su precio de oferta y el botón para agregar.'
+export const SCREEN_CART = pair(
+	[cart960, cart1920],
+	[cartMobile300, cartMobile600],
+	'El carrito con dos perfumes, el resumen con el total y los datos de entrega.'
 );
