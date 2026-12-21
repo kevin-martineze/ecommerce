@@ -42,7 +42,9 @@
 	const features = $derived(planFeatures(plan));
 </script>
 
-<label class={cn('block h-full rounded-lg', withAssistant && 'ai-aurora ai-aurora-sutil')}>
+<!-- Igual que PlanCard: los planes con asistente llevan el resplandor de la
+     aurora detrás, sin borde de colores; la tarjeta conserva el suyo. -->
+<label class={cn('block h-full rounded-lg', withAssistant && 'ai-aurora ai-aurora-halo')}>
 	<input
 		type="radio"
 		name="planCode"
@@ -56,9 +58,7 @@
 		class={cn(
 			'border-border bg-background flex h-full cursor-pointer flex-col rounded-lg border p-5 transition-colors',
 			'peer-focus-visible:ring-ring peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
-			isSelected ? 'border-foreground bg-muted/40' : 'hover:border-foreground/40',
-			// Con aurora el borde lo dibuja el envoltorio: el propio estorba.
-			withAssistant && 'border-transparent'
+			isSelected ? 'border-foreground bg-muted/40' : 'hover:border-foreground/40'
 		)}
 	>
 		<span class="flex items-start justify-between gap-2">
