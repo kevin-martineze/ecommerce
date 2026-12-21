@@ -110,7 +110,7 @@
 		<section
 			class={cn(
 				'border-border bg-card space-y-4 rounded-lg border p-6 lg:col-span-1',
-				plan.ai_replies_per_month > 0 && 'ai-aurora border-transparent'
+				plan.ai_replies_per_month > 0 && 'ai-aurora ai-aurora-halo'
 			)}
 		>
 			<div class="flex items-center justify-between gap-2">
@@ -236,7 +236,7 @@
 					<div
 						class={cn(
 							'border-border bg-card flex flex-col rounded-lg border p-6',
-							other.ai_replies_per_month > 0 && 'ai-aurora border-transparent'
+							other.ai_replies_per_month > 0 && 'ai-aurora ai-aurora-halo'
 						)}
 					>
 						<div class="flex items-baseline justify-between gap-3">

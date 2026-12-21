@@ -1066,8 +1066,8 @@
 		filter: blur(16px);
 	}
 
-	/* Versión discreta: solo el borde, sin resplandor. Para listas y formularios. */
-	.ai-aurora-sutil::after {
+	/* Solo el resplandor, sin borde: la tarjeta conserva el suyo. Para las tarjetas de planes. */
+	.ai-aurora-halo::before {
 		content: none;
 	}
 
@@ -1231,12 +1231,6 @@
 
 	.device-browser-bar > i:nth-child(3) {
 		background: #61c554;
-	}
-
-	.device-browser-url {
-		border: 1px solid #e6e2da;
-		border-radius: 0.375rem;
-		background: #ffffff;
 	}
 
 	/*
