@@ -142,8 +142,9 @@
 			target="_blank"
 			rel="noopener noreferrer"
 			variant="outline"
+			size="sm"
 		>
-			<ExternalLink class="mr-2 size-4" />
+			<ExternalLink />
 			Ver en la tienda
 		</Button>
 	{/snippet}

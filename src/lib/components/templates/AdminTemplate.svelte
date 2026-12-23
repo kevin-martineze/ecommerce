@@ -1,7 +1,7 @@
 <!--
 @component
-El panel de una tienda: `AppShellLayout` con la barra lateral, la navegación
-del celular y el aviso de la suscripción fijos. Lo usa el layout de
+El panel de una tienda: `AppShellLayout` con la barra lateral, «Ver tienda» y
+el aviso de la suscripción fijos. Lo usa el layout de
 `(panel)`; cada página pone su contenido con `PageTemplate`.
 -->
 <script lang="ts">
@@ -12,10 +12,10 @@ del celular y el aviso de la suscripción fijos. Lo usa el layout de
 	import type { NotificationInbox } from '$lib/domain/notifications';
 
 	// Componentes
+	import { Button } from '$lib/components/atoms/button';
 	import AppShellLayout from '$lib/components/layouts/AppShellLayout.svelte';
 	import ActionToasts from '$lib/components/molecules/ActionToasts.svelte';
 	import SubscriptionBanner from '$lib/components/molecules/SubscriptionBanner.svelte';
-	import TabNav from '$lib/components/molecules/TabNav.svelte';
 	import AdminSidebar from '$lib/components/organisms/AdminSidebar.svelte';
 	import NotificationBell from '$lib/components/organisms/NotificationBell.svelte';
 
@@ -31,10 +31,12 @@ del celular y el aviso de la suscripción fijos. Lo usa el layout de
 		notice: SubscriptionNotice | null;
 		/** Los últimos avisos y el total sin leer, de la carga del layout. */
 		notifications: NotificationInbox;
+		/** Cómo arranca la barra lateral: lo que quedó en la cookie. */
+		sidebarOpen?: boolean;
 		children: Snippet;
 	}
 
-	let { shell, notice, notifications, children }: Props = $props();
+	let { shell, notice, notifications, sidebarOpen, children }: Props = $props();
 
 	const BASE_PATH = '/admin/notifications';
 
@@ -42,30 +44,35 @@ del celular y el aviso de la suscripción fijos. Lo usa el layout de
 	const center = liveNotifications({ inbox: () => notifications, basePath: BASE_PATH });
 
 	const groups = $derived(navFor(ADMIN_NAV, shell.role));
-	const links = $derived(groups.flatMap((group) => group.links));
 </script>
 
-<AppShellLayout variant="inset" class="admin-shell">
+<AppShellLayout class="admin-shell" {sidebarOpen}>
 	{#snippet sidebar()}
 		<AdminSidebar {shell} {groups}>
 			{#snippet actions()}
-				<NotificationBell {center} basePath={BASE_PATH} align="start" />
+				<NotificationBell {center} basePath={BASE_PATH} align="start" variant="outline" />
 			{/snippet}
 		</AdminSidebar>
 	{/snippet}
 
-	{#snippet header()}
-		<div class="flex items-center gap-1 pr-2">
-			<div class="min-w-0 flex-1">
-				<TabNav {links} root="/admin" label="Panel" />
-			</div>
-			<NotificationBell {center} basePath={BASE_PATH} />
-		</div>
+	{#snippet barEnd()}
+		<Button
+			href={shell.storeUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			variant="ghost"
+			size="sm"
+			class="hidden sm:flex"
+		>
+			Ver tienda
+		</Button>
+		<!-- En celular la barra lateral está cerrada: la campana va a la vista. -->
+		<NotificationBell {center} basePath={BASE_PATH} class="md:hidden" />
 	{/snippet}
 
 	{#snippet banner()}
 		{#if notice}
-			<div class="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
+			<div class="px-4 pt-4 lg:px-6">
 				<SubscriptionBanner {notice} />
 			</div>
 		{/if}
