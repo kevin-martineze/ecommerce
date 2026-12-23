@@ -77,8 +77,14 @@
 			</Badge>
 		{/if}
 
-		<Button href={data.customerChatUrl} target="_blank" rel="noopener noreferrer" variant="outline">
-			<MessageCircle class="mr-2 size-4" />
+		<Button
+			href={data.customerChatUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			variant="outline"
+			size="sm"
+		>
+			<MessageCircle />
 			Escribirle
 		</Button>
 	{/snippet}
