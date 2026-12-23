@@ -113,6 +113,7 @@ export const HERO_OPTIONS: HeroOption[] = [
 /** El nombre de una portada, incluidas las que solo trae una plantilla. */
 export function heroName(code: TemplateHero): string {
 	if (code === 'stack') return 'Fotos apiladas';
+	if (code === 'tabs') return 'Pestañas por colección';
 
 	return HERO_OPTIONS.find((option) => option.code === code)?.name ?? code;
 }

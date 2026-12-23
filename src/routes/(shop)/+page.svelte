@@ -9,6 +9,8 @@
 	import CollectionBand from '$lib/components/organisms/CollectionBand.svelte';
 	import CollectionMosaic from '$lib/components/organisms/CollectionMosaic.svelte';
 	import ProductGrid from '$lib/components/organisms/ProductGrid.svelte';
+	import ProductMarquee from '$lib/components/organisms/ProductMarquee.svelte';
+	import ProductRunway from '$lib/components/organisms/ProductRunway.svelte';
 	import ProductShelf from '$lib/components/organisms/ProductShelf.svelte';
 	import StoreHero from '$lib/components/organisms/StoreHero.svelte';
 
@@ -60,6 +62,28 @@
 		return photos;
 	});
 
+	/**
+	 * Las pestañas de la portada de Editorial: las colecciones con foto, la de
+	 * la portada primero. Las demás plantillas no las usan.
+	 */
+	const heroSlides = $derived(
+		[...data.collections]
+			.sort((a, b) => Number(b.id === hero?.id) - Number(a.id === hero?.id))
+			.flatMap((collection) =>
+				collection.hero_image_url
+					? [
+							{
+								id: collection.id,
+								name: collection.name,
+								description: collection.description,
+								image: collection.hero_image_url,
+								slug: collection.slug
+							}
+						]
+					: []
+			)
+	);
+
 	// Manda la colección elegida; si no hay, los textos de ajustes.
 	const heroTitle = $derived.by(() => {
 		const draft = storefrontDraft.home;
@@ -103,6 +127,14 @@
 	 * `grid`, todo sigue como siempre: mismo contenido, otro armado.
 	 */
 	const carousel = $derived(templateOf(look.template).shelves === 'carousel');
+	/** Galería: los destacados en pasarela, una pieza a la vez. */
+	const runway = $derived(templateOf(look.template).shelves === 'runway');
+	/** Vibrante: la franja de productos que pasa bajo la portada. */
+	const marquee = $derived(templateOf(look.template).band === 'marquee');
+	const marqueeProducts = $derived.by(() => {
+		const shown = new Set(data.featured.map((product) => product.id));
+		return [...data.featured, ...data.newest.filter((product) => !shown.has(product.id))];
+	});
 
 	// El lookbook no repite la colección que ya encabeza la portada.
 	const lookbook = $derived(
@@ -152,8 +184,13 @@
 		image={heroImage}
 		collectionSlug={hero?.slug ?? null}
 		gallery={heroGallery}
+		slides={heroSlides}
 	/>
 </div>
+
+{#if marquee}
+	<ProductMarquee products={marqueeProducts} />
+{/if}
 
 <TrustStrip
 	storeName={data.settings.store_name}
@@ -178,7 +215,9 @@
 		data-preview-zone={data.draftPreview ? 'featured' : undefined}
 	>
 		<SectionHeading eyebrow="Selección" title="Lo que más nos piden" href="/shop" />
-		{#if carousel}
+		{#if runway && data.featured.length > 1}
+			<ProductRunway products={data.featured} label="Lo que más nos piden" />
+		{:else if carousel}
 			<ProductShelf products={data.featured} label="Lo que más nos piden" />
 		{:else}
 			<ProductGrid products={data.featured} />

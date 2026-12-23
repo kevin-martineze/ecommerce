@@ -29,6 +29,9 @@
 	 * - `stack`: las fotos de la tienda apiladas que se abren en abanico al
 	 *   bajar. Moda. Con menos de tres fotos no hay pila que abrir y sale la
 	 *   portada a sangre.
+	 * - `tabs`: la portada a sangre con una pestaña por colección; cada una
+	 *   cambia la foto, el título y el enlace. Editorial. Con menos de dos
+	 *   colecciones con foto sale la portada a sangre de siempre.
 	 */
 	interface Props {
 		layout: TemplateHero;
@@ -40,9 +43,35 @@
 		collectionSlug: string | null;
 		/** Fotos para la pila de `stack`: la de la portada y las de productos. */
 		gallery?: { src: string; alt: string }[];
+		/** Colecciones con foto para las pestañas de `tabs`, la de la portada primero. */
+		slides?: HeroSlide[];
 	}
 
-	let { layout, eyebrow, title, subtitle, image, collectionSlug, gallery = [] }: Props = $props();
+	interface HeroSlide {
+		id: string;
+		name: string;
+		description: string | null;
+		image: string;
+		slug: string;
+	}
+
+	let {
+		layout,
+		eyebrow,
+		title,
+		subtitle,
+		image,
+		collectionSlug,
+		gallery = [],
+		slides = []
+	}: Props = $props();
+
+	/** Cuatro pestañas caben en una línea de celular sin apretarse. */
+	const TABS_MAX = 4;
+	const tabs = $derived(slides.slice(0, TABS_MAX));
+	const tabbed = $derived(layout === 'tabs' && tabs.length >= 2);
+	let activeTab = $state(0);
+	const slide = $derived(tabs.at(activeTab) ?? tabs.at(0));
 
 	/** Cinco fotos llenan el abanico sin que se vuelva una fila de miniaturas. */
 	const STACK_MAX = 5;
@@ -98,6 +127,80 @@
 						loading={index < 3 ? 'eager' : 'lazy'}
 					/>
 				{/each}
+			</div>
+		</div>
+	</section>
+{:else if tabbed && slide}
+	<section class="hero-cover hero-tabs relative">
+		<div class="relative min-h-[70vh] overflow-hidden md:min-h-[82vh]">
+			<!-- Todas las fotos montadas: al cambiar de pestaña solo cambia cuál se
+			     ve, sin esperar a que cargue. -->
+			{#each tabs as tab, index (tab.id)}
+				<img
+					src={tab.image}
+					alt=""
+					class={cn(
+						'hero-image absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none',
+						index === activeTab ? 'opacity-100' : 'opacity-0'
+					)}
+					fetchpriority={index === 0 ? 'high' : undefined}
+					loading={index === 0 ? 'eager' : 'lazy'}
+				/>
+			{/each}
+			<div class="hero-veil absolute inset-0"></div>
+
+			<div
+				class="relative mx-auto flex min-h-[70vh] max-w-7xl flex-col justify-end gap-10 px-4 pb-8 text-white sm:px-6 md:min-h-[82vh] md:pb-10"
+			>
+				<div class="max-w-2xl space-y-5" aria-live="polite">
+					<p class="eyebrow text-white/80">{eyebrow}</p>
+					<h1 class="text-5xl leading-[0.95] text-balance md:text-8xl">{slide.name}</h1>
+
+					{#if slide.description}
+						<p class="max-w-md text-sm text-white/85 md:text-base">{slide.description}</p>
+					{/if}
+
+					<div class="flex flex-wrap gap-3 pt-2">
+						<Button
+							href="/collections/{slide.slug}"
+							size="lg"
+							class="bg-white text-black hover:bg-white/90"
+						>
+							Ver la colección
+						</Button>
+						<Button
+							href="/shop"
+							variant="outline"
+							size="lg"
+							class="border-white/60 bg-transparent text-white hover:bg-white/10 hover:text-white"
+						>
+							Ver la tienda
+						</Button>
+					</div>
+				</div>
+
+				<!-- Una pestaña por colección; la activa lleva la línea encima. -->
+				<div
+					class="-mx-4 flex gap-6 overflow-x-auto border-t border-white/25 px-4 sm:mx-0 sm:px-0 md:gap-10"
+					role="group"
+					aria-label="Colecciones"
+				>
+					{#each tabs as tab, index (tab.id)}
+						<button
+							type="button"
+							onclick={() => (activeTab = index)}
+							aria-pressed={index === activeTab}
+							class={cn(
+								'-mt-px shrink-0 border-t-2 pt-3 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
+								index === activeTab
+									? 'border-white text-white'
+									: 'border-transparent text-white/65 hover:text-white'
+							)}
+						>
+							{tab.name}
+						</button>
+					{/each}
+				</div>
 			</div>
 		</div>
 	</section>
