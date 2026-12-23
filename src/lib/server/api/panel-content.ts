@@ -2,7 +2,12 @@
 import type { ApiResult } from '$lib/server/api/client';
 import type { PanelContext } from '$lib/server/context';
 import type { MoneyFormat } from '$lib/domain/money';
-import type { Collection, HomeHighlight, StoreSettings } from '$lib/domain/settings';
+import type {
+	Collection,
+	CollectionLink,
+	HomeHighlight,
+	StoreSettings
+} from '$lib/domain/settings';
 import type { StorefrontTemplate } from '$lib/domain/templates';
 import type { StoreTheme } from '$lib/domain/theme';
 
@@ -175,16 +180,6 @@ export function removeHighlight(ctx: PanelContext, id: string) {
 // ---------------------------------------------------------------------------
 // Colecciones
 // ---------------------------------------------------------------------------
-
-/** Producto etiquetada en una colección, con la forma que ya pinta la pantalla de colecciones. */
-export interface CollectionLink {
-	collection_id: string;
-	product_id: string;
-	sort_order: number;
-	hotspot_x: number | null;
-	hotspot_y: number | null;
-	products: { name: string } | null;
-}
 
 const collectionsSchema = z
 	.array(
