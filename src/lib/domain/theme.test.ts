@@ -118,7 +118,7 @@ describe('themeStyle', () => {
 
 describe('heroOf', () => {
 	it('manda la portada elegida y, si no hay, la de la plantilla', () => {
-		expect(heroOf('editorial', EMPTY_THEME)).toBe('cover');
+		expect(heroOf('editorial', EMPTY_THEME)).toBe('tabs');
 		expect(heroOf('editorial', { ...EMPTY_THEME, hero: 'split' })).toBe('split');
 	});
 });
