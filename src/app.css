@@ -571,6 +571,44 @@
 }
 
 /*
+ * La portada apilada (Moda). Todas las fotos comparten celda; cada una se
+ * corre según `--k` (su distancia al centro: -2, -1, 0, 1, 2) multiplicado
+ * por cuánto se abrió la pila. Arranca un poco abierta para que se lea como
+ * un montón de fotos y no como una sola; al bajar se despliega en fila.
+ * `--progress` lo escribe `scrollProgress` y queda en 1 con movimiento
+ * reducido: la fila abierta, quieta.
+ */
+.hero-stack {
+	--progress: 0;
+	--open: calc(0.18 + var(--progress) * 0.82);
+	/* Cuánto se corre cada foto, en anchos de foto. En celular se solapan. */
+	--step: 62%;
+}
+
+@media (min-width: 768px) {
+	.hero-stack {
+		--step: 104%;
+	}
+}
+
+.hero-stack-card {
+	grid-area: 1 / 1;
+	width: min(46vw, 15rem);
+	z-index: var(--z);
+	box-shadow: 0 24px 48px -24px rgb(0 0 0 / 35%);
+	translate: calc(var(--k) * var(--step) * var(--open))
+		calc(max(var(--k), calc(var(--k) * -1)) * 0.75rem * (1 - var(--progress)));
+	rotate: calc(var(--k) * 6deg * (1 - var(--progress)));
+	will-change: translate, rotate;
+}
+
+@media (min-width: 768px) {
+	.hero-stack-card {
+		width: min(17vw, 14rem);
+	}
+}
+
+/*
  * Galería: blanco total, esquinas rectas y letras pequeñas. La misma grotesca
  * cerrada del sitio comercial, pero fina; los nombres de producto en
  * mayúsculas pequeñas, como el cartelito de una vitrina.
