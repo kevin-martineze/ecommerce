@@ -44,6 +44,14 @@ export const HERO_LAYOUTS = ['cover', 'split', 'typographic', 'centered', 'block
 export type HeroLayout = (typeof HERO_LAYOUTS)[number];
 
 /**
+ * Portadas que solo trae una plantilla y que la dueña no elige en sus ajustes
+ * (la API no las guarda: `THEME_HEROES` allá son las cinco de arriba).
+ * - `stack`: las fotos de la tienda apiladas, que se abren en abanico al
+ *   bajar. Moda.
+ */
+export type TemplateHero = HeroLayout | 'stack';
+
+/**
  * La cabecera: la barra de siempre, el nombre centrado en versalitas, o `mega`:
  * categorías a la vista con un panel de subcategorías al pasar sobre ellas.
  */
@@ -69,7 +77,7 @@ export interface TemplateInfo {
 	tagline: string;
 	/** Qué la distingue, en la lengua de quien vende, no en la de quien diseña. */
 	features: string[];
-	hero: HeroLayout;
+	hero: TemplateHero;
 	header: HeaderLayout;
 	card: CardStyle;
 	/** Cómo se arman las filas de la portada. */
@@ -182,9 +190,10 @@ export const TEMPLATES: TemplateInfo[] = [
 		features: [
 			'Cabecera con el menú de categorías a la vista',
 			'Tarjetas rectas, con el descuento sobre la foto',
-			'Portada con carruseles de colecciones y productos'
+			'Portada con tus fotos apiladas, que se abren al bajar',
+			'Carruseles de colecciones y productos'
 		],
-		hero: 'cover',
+		hero: 'stack',
 		header: 'mega',
 		card: 'retail',
 		shelves: 'carousel',

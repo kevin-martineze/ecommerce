@@ -1,12 +1,13 @@
 <script lang="ts">
 	// Tipos
-	import type { HeroLayout } from '$lib/domain/templates';
+	import type { TemplateHero } from '$lib/domain/templates';
 
 	// Componentes
 	import { Button } from '$lib/components/atoms/button';
 
 	// Utilidades
 	import { parallax } from '$lib/actions/parallax';
+	import { scrollProgress } from '$lib/actions/scroll-progress';
 	import { cn } from '$lib/utils';
 
 	/**
@@ -25,18 +26,28 @@
 	 * - `centered`: todo centrado y la foto enmarcada. Atelier.
 	 * - `block`: un bloque del color de la marca con la foto recortada al lado.
 	 *   Vibrante.
+	 * - `stack`: las fotos de la tienda apiladas que se abren en abanico al
+	 *   bajar. Moda. Con menos de tres fotos no hay pila que abrir y sale la
+	 *   portada a sangre.
 	 */
 	interface Props {
-		layout: HeroLayout;
+		layout: TemplateHero;
 		eyebrow: string;
 		title: string;
 		subtitle: string;
 		image: string | null;
 		/** Slug de la colección de la portada, si hay. */
 		collectionSlug: string | null;
+		/** Fotos para la pila de `stack`: la de la portada y las de productos. */
+		gallery?: { src: string; alt: string }[];
 	}
 
-	let { layout, eyebrow, title, subtitle, image, collectionSlug }: Props = $props();
+	let { layout, eyebrow, title, subtitle, image, collectionSlug, gallery = [] }: Props = $props();
+
+	/** Cinco fotos llenan el abanico sin que se vuelva una fila de miniaturas. */
+	const STACK_MAX = 5;
+	const stack = $derived(gallery.slice(0, STACK_MAX));
+	const stacked = $derived(layout === 'stack' && stack.length >= 3);
 
 	/**
 	 * En la portada a sangre el texto va en blanco sobre la foto oscurecida.
@@ -46,7 +57,51 @@
 	const onPhoto = $derived(image !== null);
 </script>
 
-{#if layout === 'split'}
+{#if stacked}
+	<section class="hero-stack overflow-hidden" use:scrollProgress={{ span: 0.4 }}>
+		<div class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 md:pt-16">
+			<div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
+				<div class="max-w-3xl space-y-4">
+					<p class="eyebrow">{eyebrow}</p>
+					<h1 class="text-5xl leading-[0.95] text-balance md:text-7xl">{title}</h1>
+				</div>
+
+				<div class="max-w-sm space-y-5 md:pb-2">
+					{#if subtitle}
+						<p class="text-muted-foreground text-sm leading-relaxed md:text-base">{subtitle}</p>
+					{/if}
+
+					<div class="flex flex-wrap gap-3">
+						<Button href="/shop" size="lg">Ver la tienda</Button>
+
+						{#if collectionSlug}
+							<Button href="/collections/{collectionSlug}" variant="outline" size="lg">
+								Ver la colección
+							</Button>
+						{/if}
+					</div>
+				</div>
+			</div>
+
+			<!-- La pila: todas las fotos en la misma celda de la grilla, corridas
+			     según su distancia al centro (`--k`) y lo que se ha bajado
+			     (`--progress`, que escribe `scrollProgress`). -->
+			<div class="hero-stack-stage grid place-items-center py-12 md:py-16" aria-hidden="true">
+				{#each stack as photo, index (photo.src)}
+					<img
+						src={photo.src}
+						alt=""
+						class="hero-stack-card aspect-[3/4] rounded-[var(--radius)] object-cover"
+						style="--k: {index - (stack.length - 1) / 2}; --z: {stack.length -
+							Math.abs(index - (stack.length - 1) / 2)}"
+						fetchpriority={index === 0 ? 'high' : undefined}
+						loading={index < 3 ? 'eager' : 'lazy'}
+					/>
+				{/each}
+			</div>
+		</div>
+	</section>
+{:else if layout === 'split'}
 	<section class="bg-secondary/50">
 		<div
 			class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 md:gap-14 md:py-20"

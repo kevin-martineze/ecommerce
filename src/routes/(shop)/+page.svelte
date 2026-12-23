@@ -5,6 +5,7 @@
 	// Componentes
 	import SectionHeading from '$lib/components/molecules/SectionHeading.svelte';
 	import ShareMeta from '$lib/components/molecules/ShareMeta.svelte';
+	import TrustStrip from '$lib/components/molecules/TrustStrip.svelte';
 	import CollectionBand from '$lib/components/organisms/CollectionBand.svelte';
 	import CollectionMosaic from '$lib/components/organisms/CollectionMosaic.svelte';
 	import ProductGrid from '$lib/components/organisms/ProductGrid.svelte';
@@ -40,6 +41,24 @@
 	const heroImage = $derived(
 		hero?.hero_image_url ?? data.newest.at(0)?.images.at(0)?.url_card ?? null
 	);
+
+	/**
+	 * Las fotos de la portada apilada (Moda): la de la portada y la primera de
+	 * cada producto destacado o nuevo, sin repetir. Las demás plantillas no
+	 * la usan.
+	 */
+	const heroGallery = $derived.by(() => {
+		const photos: { src: string; alt: string }[] = heroImage ? [{ src: heroImage, alt: '' }] : [];
+
+		for (const product of [...data.featured, ...data.newest]) {
+			const src = product.images.at(0)?.url_card;
+			if (!src || photos.some((photo) => photo.src === src)) continue;
+
+			photos.push({ src, alt: product.name });
+		}
+
+		return photos;
+	});
 
 	// Manda la colección elegida; si no hay, los textos de ajustes.
 	const heroTitle = $derived.by(() => {
@@ -132,8 +151,16 @@
 		subtitle={heroSubtitle}
 		image={heroImage}
 		collectionSlug={hero?.slug ?? null}
+		gallery={heroGallery}
 	/>
 </div>
+
+<TrustStrip
+	storeName={data.settings.store_name}
+	whatsappPhone={data.settings.whatsapp_phone}
+	freeShippingThreshold={data.settings.free_shipping_threshold}
+	onlinePayments={data.settings.online_payments}
+/>
 
 {#if carousel && mosaic.length > 0}
 	<section

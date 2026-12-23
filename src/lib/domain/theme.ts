@@ -1,5 +1,5 @@
 // Tipos
-import type { HeroLayout, StorefrontTemplate } from '$lib/domain/templates';
+import type { HeroLayout, StorefrontTemplate, TemplateHero } from '$lib/domain/templates';
 
 // Dominio
 import { hsvToHex } from '$lib/domain/color';
@@ -110,6 +110,13 @@ export const HERO_OPTIONS: HeroOption[] = [
 	{ code: 'block', name: 'Bloque de color', hint: 'Un bloque con tu color y la foto al lado' }
 ];
 
+/** El nombre de una portada, incluidas las que solo trae una plantilla. */
+export function heroName(code: TemplateHero): string {
+	if (code === 'stack') return 'Fotos apiladas';
+
+	return HERO_OPTIONS.find((option) => option.code === code)?.name ?? code;
+}
+
 /**
  * Colores para empezar. Hay claros y oscuros para que cada plantilla tenga de
  * dónde escoger: sobre fondo blanco solo se leen los oscuros, y sobre Noche
@@ -219,7 +226,7 @@ export function accentProblem(template: StorefrontTemplate, accent: string): str
 }
 
 /** La portada que se ve: la que eligió la dueña o, si no, la de la plantilla. */
-export function heroOf(template: StorefrontTemplate, theme: StoreTheme): HeroLayout {
+export function heroOf(template: StorefrontTemplate, theme: StoreTheme): TemplateHero {
 	return theme.hero ?? templateOf(template).hero;
 }
 
