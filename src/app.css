@@ -2,12 +2,13 @@
 @import 'tw-animate-css';
 /*
  * Cada familia con su sitio:
- * - Hanken Grotesk: el panel y las tiendas de los clientes (cuerpo).
+ * - Hanken Grotesk: las tiendas de los clientes (cuerpo).
  * - Fraunces: titulares de la plantilla de tienda por defecto.
  * - Inter Tight: el sitio comercial de Globerce entero, títulos y cuerpo.
  *   Grotesca cerrada y pesada en titular: es lo que hace que una portada
  *   de producto se lea como producto y no como revista.
  * - Bodoni Moda y Jost: titulares y cuerpo de la plantilla Maison.
+ * - Geist: el panel de tiendas y la plataforma, como los bloques de shadcn.
  * El navegador solo descarga la que alguna regla use en la página, así que
  * una tienda no carga un byte de Inter Tight ni el sitio comercial de Fraunces.
  * Nada de mono para números: los datos van en la misma fuente del cuerpo,
@@ -19,8 +20,69 @@
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource-variable/bodoni-moda/opsz.css';
 @import '@fontsource-variable/jost';
+@import '@fontsource-variable/geist';
 
 @custom-variant dark (&:is(.dark *));
+
+/*
+ * Los estados de las primitivas, como los publica shadcn-svelte. Sin esto,
+ * `data-active:` acierta con `data-active="false"` y `data-open:`,
+ * `data-checked:` o `data-horizontal:` no aciertan nunca, porque bits-ui
+ * escribe `data-state` y `data-orientation`.
+ */
+@custom-variant data-open {
+	&:where([data-state='open']),
+	&:where([data-open]:not([data-open='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-closed {
+	&:where([data-state='closed']),
+	&:where([data-closed]:not([data-closed='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-checked {
+	&:where([data-state='checked']),
+	&:where([data-checked]:not([data-checked='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-unchecked {
+	&:where([data-state='unchecked']),
+	&:where([data-unchecked]:not([data-unchecked='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-active {
+	&:where([data-state='active']),
+	&:where([data-active]:not([data-active='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-disabled {
+	&:where([data-disabled='true']),
+	&:where([data-disabled]:not([data-disabled='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-horizontal {
+	&:where([data-orientation='horizontal']) {
+		@slot;
+	}
+}
+
+@custom-variant data-vertical {
+	&:where([data-orientation='vertical']) {
+		@slot;
+	}
+}
 
 /*
  * Paleta editorial: neutros cálidos (stone) sobre papel crudo.
@@ -190,10 +252,11 @@
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
 
-	--radius-sm: calc(var(--radius) + 2px);
-	--radius-md: calc(var(--radius) + 4px);
+	/* El panel pone sus propios pasos (`--step-*`, ver `.admin-shell`). */
+	--radius-sm: var(--step-sm, calc(var(--radius) + 2px));
+	--radius-md: var(--step-md, calc(var(--radius) + 4px));
 	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) + 8px);
+	--radius-xl: var(--step-xl, calc(var(--radius) + 8px));
 
 	/* Ritmo editorial: proporciones fijas para que la foto mande */
 	--aspect-portrait: 3 / 4;
@@ -416,61 +479,64 @@
 }
 
 /*
- * El panel: neutro y claro, a la manera de un tablero de shadcn.
- *
- * Cascarón gris —ahí viven la barra lateral y el borde de la ventana— y el
- * contenido en un panel blanco con esquinas suaves (`.admin-inset`). Sobre
- * ese blanco, las cajas y tablas van en blanco con borde: la jerarquía la
- * dan los bordes y el aire, no los fondos. Se probó lino y se probó oscuro;
- * lo que cansa menos durante horas es esto.
- *
- * Lo único de marca que se conserva es lo que se pulsa: Teal Globin para la
- * acción y Teal Claro para el foco. Todo lo demás es gris neutro, para que
- * las fotos y los colores de cada tienda no compitan con la interfaz.
+ * El panel y la consola de la plataforma: el bloque `dashboard-01` de shadcn
+ * tal cual. Neutros puros, la acción en negro, barra lateral gris muy claro y
+ * el contenido en un panel blanco con esquinas suaves (`SidebarInset`). El
+ * color lo ponen las fotos y las señales (`--sale`, `--caution`, `--success`).
  *
  * Aislado en `.admin-shell` por la misma razón que `.marketing`: los átomos
  * son los mismos que usan las tiendas de los clientes, y una tienda no puede
  * cambiar de color porque el panel lo haga.
  */
 .admin-shell {
-	--background: #ffffff;
-	--foreground: #0e1a1c; /* Pizarra */
-	--card: #ffffff;
-	--card-foreground: #0e1a1c;
-	--popover: #ffffff;
-	--popover-foreground: #0e1a1c;
-	--primary: #1e6f6b; /* Teal Globin: la acción */
-	--primary-foreground: #ffffff;
-	--secondary: #f4f4f5;
-	--secondary-foreground: #0e1a1c;
-	--muted: #f4f4f5;
-	--muted-foreground: #64696b;
-	--accent: #f4f4f5;
-	--accent-foreground: #0e1a1c;
-	--border: #e4e4e7;
-	--input: #e4e4e7;
-	--ring: #48a79c; /* Teal Claro */
+	--background: oklch(1 0 0);
+	--foreground: oklch(0.145 0 0);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.145 0 0);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.145 0 0);
+	--primary: oklch(0.205 0 0);
+	--primary-foreground: oklch(0.985 0 0);
+	--secondary: oklch(0.97 0 0);
+	--secondary-foreground: oklch(0.205 0 0);
+	--muted: oklch(0.97 0 0);
+	--muted-foreground: oklch(0.54 0 0);
+	--accent: oklch(0.97 0 0);
+	--accent-foreground: oklch(0.205 0 0);
+	--border: oklch(0.922 0 0);
+	--input: oklch(0.922 0 0);
+	--ring: oklch(0.708 0 0);
 	--caution: #c0662f; /* Terracota: queda poco, alguien espera */
 
-	/* El cascarón: la barra lateral es del mismo gris que el fondo de la
-	   ventana, sin borde; lo que se destaca es el panel blanco de contenido. */
-	--sidebar: #f4f4f5;
-	--sidebar-foreground: #0e1a1c;
-	--sidebar-primary: #1e6f6b;
-	--sidebar-primary-foreground: #ffffff;
-	--sidebar-accent: #e7e7e9;
-	--sidebar-accent-foreground: #0e1a1c;
-	--sidebar-border: #e4e4e7;
-	--sidebar-ring: #48a79c;
+	--sidebar: oklch(0.985 0 0);
+	--sidebar-foreground: oklch(0.145 0 0);
+	--sidebar-primary: oklch(0.205 0 0);
+	--sidebar-primary-foreground: oklch(0.985 0 0);
+	--sidebar-accent: oklch(0.95 0 0);
+	--sidebar-accent-foreground: oklch(0.205 0 0);
+	--sidebar-border: oklch(0.922 0 0);
+	--sidebar-ring: oklch(0.708 0 0);
 
-	/* El radio de fábrica de shadcn: cajas en `rounded-lg`, tarjetas en
-	   `rounded-xl`. Interfaz tranquila: sin serif, hereda la Hanken de
-	   `:root` y el título de página ya la fuerza a sans en `@layer base`. */
 	--radius: 0.625rem;
 
 	background-color: var(--sidebar);
 	color: var(--foreground);
 	color-scheme: light;
+	font-family: var(--font-body);
+}
+
+/*
+ * La letra y los pasos de radio del panel van en `body` y no en `.admin-shell`:
+ * los menús, las hojas y los diálogos se pintan fuera del cascarón, pegados a
+ * `body`, y tienen que verse iguales.
+ */
+body:has(.admin-shell) {
+	--font-title: var(--font-body);
+	--font-body: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+	--step-sm: calc(var(--radius) * 0.6);
+	--step-md: calc(var(--radius) * 0.8);
+	--step-xl: calc(var(--radius) * 1.4);
+
 	font-family: var(--font-body);
 }
 
@@ -481,11 +547,6 @@
  */
 .admin-shell[data-layout='stacked'] {
 	--layout-surface: var(--sidebar);
-}
-
-/* El panel blanco donde va el contenido, como el `SidebarInset` de shadcn. */
-.admin-inset {
-	background-color: var(--background);
 }
 
 /*
@@ -505,6 +566,9 @@
  * y pisa lo suyo.
  */
 [data-storefront-template] {
+	--step-sm: initial;
+	--step-md: initial;
+	--step-xl: initial;
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.2 0 0);
 	--card: oklch(1 0 0);
