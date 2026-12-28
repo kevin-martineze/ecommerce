@@ -7,6 +7,7 @@
 
 	// Utilidades
 	import { reveal } from '$lib/actions/reveal';
+	import { cn } from '$lib/utils';
 	import { useMoney } from '$lib/utils/money-context';
 
 	/**
@@ -45,7 +46,8 @@
 </script>
 
 <section class="relative" data-preview-zone={previewZone ? 'collection-header' : undefined}>
-	<div class="relative min-h-[75vh] overflow-hidden">
+	<!-- Sin foto no hay nada que mostrar en grande: el nombre sube a la vista. -->
+	<div class={cn('relative overflow-hidden', imageUrl ? 'min-h-[75vh]' : 'min-h-[40vh]')}>
 		{#if imageUrl}
 			<img
 				src={imageUrl}

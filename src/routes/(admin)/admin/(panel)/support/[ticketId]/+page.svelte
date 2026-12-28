@@ -63,42 +63,46 @@
 		</div>
 	{/snippet}
 
-	<section class="mb-8 space-y-3">
-		{#each data.thread.messages as message (message.id)}
-			<article
-				class={message.author === 'OWNER'
-					? 'border-border bg-muted ml-auto max-w-xs rounded-lg border p-4 sm:max-w-lg'
-					: 'border-border bg-card mr-auto max-w-xs rounded-lg border p-4 sm:max-w-lg'}
-			>
-				<p class="mb-2 flex items-center justify-between gap-4 text-xs">
-					<span class="font-medium">{AUTHOR_LABEL[message.author]}</span>
-					<time class="text-muted-foreground" datetime={message.created_at}>
-						{dateFormatter.format(new Date(message.created_at))}
-					</time>
+	<div class="grid items-start gap-8 xl:grid-cols-[1.4fr_1fr] xl:gap-6">
+		<section class="space-y-3">
+			{#each data.thread.messages as message (message.id)}
+				<article
+					class={message.author === 'OWNER'
+						? 'border-border bg-muted ml-auto max-w-xs rounded-lg border p-4 sm:max-w-lg'
+						: 'border-border bg-card mr-auto max-w-xs rounded-lg border p-4 sm:max-w-lg'}
+				>
+					<p class="mb-2 flex items-center justify-between gap-4 text-xs">
+						<span class="font-medium">{AUTHOR_LABEL[message.author]}</span>
+						<time class="text-muted-foreground" datetime={message.created_at}>
+							{dateFormatter.format(new Date(message.created_at))}
+						</time>
+					</p>
+					<p class="text-sm whitespace-pre-line">{message.body}</p>
+				</article>
+			{/each}
+		</section>
+
+		<div>
+			{#if data.thread.ticket.status === 'CLOSED'}
+				<p class="text-muted-foreground mb-4 text-sm">
+					Este caso está cerrado. Si escribes, lo reabrimos.
 				</p>
-				<p class="text-sm whitespace-pre-line">{message.body}</p>
-			</article>
-		{/each}
-	</section>
+			{/if}
 
-	{#if data.thread.ticket.status === 'CLOSED'}
-		<p class="text-muted-foreground mb-4 text-sm">
-			Este caso está cerrado. Si escribes, lo reabrimos.
-		</p>
-	{/if}
+			<section class="border-border bg-card rounded-lg border p-6">
+				<h2 class="mb-4 text-lg">Responder</h2>
 
-	<section class="border-border bg-card rounded-lg border p-6">
-		<h2 class="mb-4 text-lg">Responder</h2>
+				<form method="POST" action="?/reply" class="space-y-4" use:enhance={submit}>
+					<div class="space-y-2">
+						<Label for="body">Tu mensaje</Label>
+						<Textarea id="body" name="body" required rows={4} maxlength={5000} />
+					</div>
 
-		<form method="POST" action="?/reply" class="space-y-4" use:enhance={submit}>
-			<div class="space-y-2">
-				<Label for="body">Tu mensaje</Label>
-				<Textarea id="body" name="body" required rows={4} maxlength={5000} />
-			</div>
-
-			<Button type="submit" disabled={submitting}>
-				{submitting ? 'Enviando…' : 'Enviar respuesta'}
-			</Button>
-		</form>
-	</section>
+					<Button type="submit" disabled={submitting}>
+						{submitting ? 'Enviando…' : 'Enviar respuesta'}
+					</Button>
+				</form>
+			</section>
+		</div>
+	</div>
 </PageTemplate>

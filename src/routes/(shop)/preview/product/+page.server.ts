@@ -1,4 +1,5 @@
 // Tipos
+import type { ProductDetail } from '$lib/domain/catalog';
 import type { PageServerLoad } from './$types';
 
 // Svelte
@@ -8,6 +9,22 @@ import { error } from '@sveltejs/kit';
 import { getProductPreview } from '$lib/server/api/panel-catalog';
 import { getHome, getProduct } from '$lib/server/api/storefront';
 import { orFail, panelContext, publicContext } from '$lib/server/context';
+
+/** Lo que se pinta mientras la tienda no tiene productos: solo se ve el borrador. */
+const EMPTY_PRODUCT: ProductDetail = {
+	id: 'borrador',
+	slug: '',
+	name: '',
+	description: null,
+	basePrice: 0,
+	compareAtPrice: null,
+	categoryName: null,
+	categorySlug: null,
+	images: [],
+	options: [],
+	attributes: [],
+	variants: []
+};
 
 export const load: PageServerLoad = async (event) => {
 	const { draftPreview, categories } = await event.parent();
@@ -44,7 +61,8 @@ export const load: PageServerLoad = async (event) => {
 	const home = orFail(await getHome(ctx));
 	const newest = home.newest.at(0) ?? home.featured.at(0);
 
-	if (!newest) error(404, 'Todavía no hay productos para mostrar.');
+	// La primera ficha de una tienda nueva se ve vacía, no como un error.
+	if (!newest) return { product: EMPTY_PRODUCT };
 
 	return { product: orFail(await getProduct(ctx, newest.slug)) };
 };

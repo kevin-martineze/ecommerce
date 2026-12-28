@@ -11,6 +11,9 @@
 	// Dominio
 	import { PREVIEW_ZONE_LABEL } from '$lib/domain/preview';
 
+	// Utilidades
+	import { isLabelCovered, zoneScrollTop } from '$lib/utils/preview-scroll';
+
 	/**
 	 * Resalta la zona de la tienda que el módulo está editando.
 	 *
@@ -21,6 +24,8 @@
 	 * fuera del editor no se monta.
 	 */
 	const FOCUS_CLASS = 'preview-focus';
+	/** La etiqueta va dentro: sobre el borde la taparía la cabecera de la tienda. */
+	const INSIDE_CLASS = 'preview-focus-inside';
 	const LABEL_ATTRIBUTE = 'data-preview-label';
 
 	// Una referencia al DOM, no estado: nada la pinta. Si fuera `$state`, el efecto
@@ -31,7 +36,7 @@
 	function clear() {
 		if (!marked) return;
 
-		marked.classList.remove(FOCUS_CLASS);
+		marked.classList.remove(FOCUS_CLASS, INSIDE_CLASS);
 		marked.removeAttribute(LABEL_ATTRIBUTE);
 		marked = null;
 	}
@@ -51,9 +56,22 @@
 
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		element.scrollIntoView({
-			behavior: reduce ? 'auto' : 'smooth',
-			block: 'center'
+		const { top, height } = element.getBoundingClientRect();
+		const zonePosition = {
+			top,
+			height,
+			scrollY: window.scrollY,
+			viewportHeight: window.innerHeight,
+			headerHeight: parseFloat(getComputedStyle(element).getPropertyValue('--layout-header-h')) || 0
+		};
+
+		element.classList.toggle(INSIDE_CLASS, isLabelCovered(zonePosition));
+
+		// Solo se mueve la ventana de la tienda. `scrollIntoView` también movería
+		// el panel que contiene el iframe, y al entrar escondería el listado.
+		window.scrollTo({
+			top: zoneScrollTop(zonePosition),
+			behavior: reduce ? 'auto' : 'smooth'
 		});
 	}
 

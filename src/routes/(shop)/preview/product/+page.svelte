@@ -41,7 +41,7 @@
 	/** La foto recién elegida llega como `Blob`; la tienda la sirve con un `blob:`. */
 	const draftPhoto = draftImageUrl(() => draft?.image ?? null);
 
-	const name = $derived(draft ? draft.name : product.name);
+	const name = $derived((draft ? draft.name : product.name).trim() || 'Tu producto');
 	const description = $derived(draft ? draft.description : product.description);
 	const price = $derived(draft ? draft.basePrice : product.basePrice);
 	const compareAtPrice = $derived(draft ? draft.compareAtPrice : product.compareAtPrice);

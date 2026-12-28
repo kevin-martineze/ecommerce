@@ -82,7 +82,7 @@
 	{:else}
 		<section class="border-border bg-card rounded-lg space-y-8 border p-6">
 			{#if summary}
-				<div class="space-y-5">
+				<div class="max-w-3xl space-y-5">
 					<div class="flex items-center gap-2">
 						<CreditCard class="size-5" />
 						<h2 class="text-lg">Estás cobrando en línea</h2>
@@ -138,7 +138,7 @@
 					{/if}
 				</div>
 			{:else}
-				<ol class="space-y-8">
+				<ol class="max-w-3xl space-y-8">
 					<!-- Paso 1: tener la cuenta en Wompi. -->
 					<li class="flex gap-4">
 						<span
