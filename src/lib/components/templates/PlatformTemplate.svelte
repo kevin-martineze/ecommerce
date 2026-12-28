@@ -19,6 +19,7 @@ sesión) fija arriba. Cada página pone su contenido con `PageTemplate`.
 	import { Button } from '$lib/components/atoms/button';
 	import StackedLayout from '$lib/components/layouts/StackedLayout.svelte';
 	import ActionToasts from '$lib/components/molecules/ActionToasts.svelte';
+	import ThemeToggle from '$lib/components/molecules/ThemeToggle.svelte';
 	import NotificationBell from '$lib/components/organisms/NotificationBell.svelte';
 
 	// Estado
@@ -80,6 +81,7 @@ sesión) fija arriba. Cada página pone su contenido con `PageTemplate`.
 				</nav>
 
 				<div class="ml-auto flex items-center gap-3">
+					<ThemeToggle />
 					<NotificationBell {center} basePath={BASE_PATH} />
 					{#if hasStores}
 						<a href="/admin" class="text-muted-foreground hover:text-foreground text-sm">Mi panel</a

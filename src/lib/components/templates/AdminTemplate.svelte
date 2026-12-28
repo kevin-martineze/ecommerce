@@ -16,6 +16,7 @@ del celular y el aviso de la suscripción fijos. Lo usa el layout de
 	import ActionToasts from '$lib/components/molecules/ActionToasts.svelte';
 	import SubscriptionBanner from '$lib/components/molecules/SubscriptionBanner.svelte';
 	import TabNav from '$lib/components/molecules/TabNav.svelte';
+	import ThemeToggle from '$lib/components/molecules/ThemeToggle.svelte';
 	import AdminSidebar from '$lib/components/organisms/AdminSidebar.svelte';
 	import NotificationBell from '$lib/components/organisms/NotificationBell.svelte';
 
@@ -49,6 +50,7 @@ del celular y el aviso de la suscripción fijos. Lo usa el layout de
 	{#snippet sidebar()}
 		<AdminSidebar {shell} {groups}>
 			{#snippet actions()}
+				<ThemeToggle />
 				<NotificationBell {center} basePath={BASE_PATH} align="start" />
 			{/snippet}
 		</AdminSidebar>
@@ -59,6 +61,7 @@ del celular y el aviso de la suscripción fijos. Lo usa el layout de
 			<div class="min-w-0 flex-1">
 				<TabNav {links} root="/admin" label="Panel" />
 			</div>
+			<ThemeToggle />
 			<NotificationBell {center} basePath={BASE_PATH} />
 		</div>
 	{/snippet}
