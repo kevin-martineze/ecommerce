@@ -16,6 +16,7 @@ el aviso de la suscripción fijos. Lo usa el layout de
 	import AppShellLayout from '$lib/components/layouts/AppShellLayout.svelte';
 	import ActionToasts from '$lib/components/molecules/ActionToasts.svelte';
 	import SubscriptionBanner from '$lib/components/molecules/SubscriptionBanner.svelte';
+	import ThemeToggle from '$lib/components/molecules/ThemeToggle.svelte';
 	import AdminSidebar from '$lib/components/organisms/AdminSidebar.svelte';
 	import NotificationBell from '$lib/components/organisms/NotificationBell.svelte';
 
@@ -50,6 +51,7 @@ el aviso de la suscripción fijos. Lo usa el layout de
 	{#snippet sidebar()}
 		<AdminSidebar {shell} {groups}>
 			{#snippet actions()}
+				<ThemeToggle />
 				<NotificationBell {center} basePath={BASE_PATH} align="start" variant="outline" />
 			{/snippet}
 		</AdminSidebar>
@@ -66,7 +68,10 @@ el aviso de la suscripción fijos. Lo usa el layout de
 		>
 			Ver tienda
 		</Button>
-		<!-- En celular la barra lateral está cerrada: la campana va a la vista. -->
+		<!-- En celular la barra lateral está cerrada: el tema y la campana van a la vista. -->
+		<div class="md:hidden">
+			<ThemeToggle />
+		</div>
 		<NotificationBell {center} basePath={BASE_PATH} class="md:hidden" />
 	{/snippet}
 

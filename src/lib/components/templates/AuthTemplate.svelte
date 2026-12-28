@@ -10,6 +10,7 @@ solo pone el título y el formulario.
 	// Componentes
 	import AuthLayout from '$lib/components/layouts/AuthLayout.svelte';
 	import GloberceMark from '$lib/components/molecules/GloberceMark.svelte';
+	import ThemeToggle from '$lib/components/molecules/ThemeToggle.svelte';
 
 	interface Props {
 		title: string;
@@ -41,3 +42,8 @@ solo pone el título y el formulario.
 
 	{@render children()}
 </AuthLayout>
+
+<!-- Fuera del `.marketing` de la página: el interruptor usa los tokens de la raíz. -->
+<div class="fixed end-4 top-4">
+	<ThemeToggle />
+</div>

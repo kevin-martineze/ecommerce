@@ -2,6 +2,9 @@
 	// Tipos
 	import type { Snippet } from 'svelte';
 
+	// Librerías
+	import { ModeWatcher } from 'mode-watcher';
+
 	// App
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -43,6 +46,10 @@
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
 	{/if}
 </svelte:head>
+
+<!-- Modo oscuro: pone la clase `dark` en el `<html>` antes de pintar. Sigue al
+     sistema hasta que la persona elige (ver `ThemeToggle`). -->
+<ModeWatcher />
 
 <Toaster position="bottom-right" />
 

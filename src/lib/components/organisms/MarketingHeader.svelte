@@ -5,6 +5,7 @@
 	// Componentes
 	import { Button } from '$lib/components/atoms/button';
 	import GloberceMark from '$lib/components/molecules/GloberceMark.svelte';
+	import ThemeToggle from '$lib/components/molecules/ThemeToggle.svelte';
 
 	// Utilidades
 	import { cn } from '$lib/utils';
@@ -154,6 +155,7 @@
 		</nav>
 
 		<div class="flex flex-none items-center gap-2">
+			<ThemeToggle />
 			{#if signedIn}
 				<Button href="/admin" class="hidden h-10 px-5 md:inline-flex">Ir a mi panel</Button>
 			{:else}
