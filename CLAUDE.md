@@ -103,7 +103,8 @@ esquema y los datos viven en la API.
 21. **Atomic design:** `atoms → molecules → organisms → templates → pages`. Un
     componente solo importa de niveles inferiores. Los **layouts**
     (`$lib/components/layouts/*`) son propios y deciden estructura, slots y
-    scroll: `AppShellLayout` (panel: barra lateral y solo `main` hace scroll),
+    scroll: `AppShellLayout` (panel: el `Sidebar` de shadcn y solo `main` hace
+    scroll; la barra de título la pinta `PageLayout` con lo que da `useAppShell`),
     `StackedLayout` (barra, contenido y pie con scroll de ventana; la barra es
     `sticky`, `overlay` o `static`), `PageLayout` (encabezado, contenido y
     columna lateral), `SplitLayout` (filtros, ficha o resumen), `AuthLayout`,
@@ -191,6 +192,8 @@ Lee un archivo equivalente que ya exista y replica el patrón:
 
 - Página de listado con filtros → `src/routes/(shop)/shop/+page.svelte`
 - Página con form action → `src/routes/(shop)/cart/+page.server.ts`
+- Listado del panel (tabla con pestañas, búsqueda y páginas en la URL) →
+  `DataTable`, como en `src/routes/(admin)/admin/(panel)/products/+page.svelte`
 - Pantalla de administración → `src/routes/(admin)/admin/(panel)/coupons/`
 - Llamada a la API (tienda pública) → `src/lib/server/api/storefront.ts`
 - Llamada a la API (panel) → `src/lib/server/api/panel-catalog.ts`

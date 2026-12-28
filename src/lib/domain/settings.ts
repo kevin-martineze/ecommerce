@@ -97,3 +97,13 @@ export interface Collection {
 	active: boolean;
 	sort_order: number;
 }
+
+/** Producto etiquetado en una colección, con la forma que ya pinta la pantalla de colecciones. */
+export interface CollectionLink {
+	collection_id: string;
+	product_id: string;
+	sort_order: number;
+	hotspot_x: number | null;
+	hotspot_y: number | null;
+	products: { name: string } | null;
+}

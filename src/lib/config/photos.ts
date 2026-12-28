@@ -2,8 +2,8 @@
 import { shot } from '$lib/config/screenshots';
 
 // Recursos
-import customerNight1376 from '$lib/assets/marketing/customer-night-1376.webp';
-import customerNight688 from '$lib/assets/marketing/customer-night-688.webp';
+import founderPacking1920 from '$lib/assets/marketing/founder-packing-1920.webp';
+import founderPacking960 from '$lib/assets/marketing/founder-packing-960.webp';
 import founder464 from '$lib/assets/marketing/founder-workshop-464.webp';
 import founder928 from '$lib/assets/marketing/founder-workshop-928.webp';
 import industryBooks1024 from '$lib/assets/marketing/industry-books-1024.webp';
@@ -18,12 +18,6 @@ import productBook400 from '$lib/assets/marketing/product-book-400.webp';
 import productBook800 from '$lib/assets/marketing/product-book-800.webp';
 import productCoffee400 from '$lib/assets/marketing/product-coffee-400.webp';
 import productCoffee800 from '$lib/assets/marketing/product-coffee-800.webp';
-import vitrinaCoffee480 from '$lib/assets/marketing/vitrina/cafe-480.webp';
-import vitrinaCoffee960 from '$lib/assets/marketing/vitrina/cafe-960.webp';
-import vitrinaBooks480 from '$lib/assets/marketing/vitrina/libros-480.webp';
-import vitrinaBooks960 from '$lib/assets/marketing/vitrina/libros-960.webp';
-import vitrinaClothing480 from '$lib/assets/marketing/vitrina/ropa-480.webp';
-import vitrinaClothing960 from '$lib/assets/marketing/vitrina/ropa-960.webp';
 
 /**
  * Las fotos de ambiente del sitio comercial: productos, rubros y personas.
@@ -57,39 +51,11 @@ export const PHOTO_FOUNDER = shot(
 	'Una emprendedora en su taller de ropa empaca un pedido mientras lo revisa en el celular.'
 );
 
-export const PHOTO_CUSTOMER_NIGHT = shot(customerNight688, customerNight1376, 688, 387, '');
-
-/**
- * Las fotos de la vitrina de la portada: tiendas de verdad, de Unsplash
- * (licencia Unsplash: uso comercial, sin pedir permiso ni citar). Por si hay
- * que volver a bajarlas, su identificador en Unsplash:
- *
- * - Ropa: photo-1532453288672-3a27e9be9efd
- * - Café: photo-1736592506186-6bc73c7d1424
- * - Libros: photo-1592188657297-c6473609e988
- *
- * Llevan `alt` porque son la prueba de que sirve para cualquier rubro.
- */
-export const PHOTO_SHOP = {
-	clothing: shot(
-		vitrinaClothing480,
-		vitrinaClothing960,
-		480,
-		600,
-		'Blusas de colores colgadas en un perchero, contra una pared verde.'
-	),
-	coffee: shot(
-		vitrinaCoffee480,
-		vitrinaCoffee960,
-		480,
-		720,
-		'Un tostador con delantal saca granos de café de un balde, entre costales.'
-	),
-	books: shot(
-		vitrinaBooks480,
-		vitrinaBooks960,
-		480,
-		720,
-		'Una lectora con gafas abre un libro entre pilas de libros viejos.'
-	)
-};
+/** Cierre de la portada. Foto de Pexels (7289742), licencia libre de Pexels. */
+export const PHOTO_FOUNDER_PACKING = shot(
+	founderPacking960,
+	founderPacking1920,
+	960,
+	640,
+	'Una emprendedora envuelve en papel una camisa para despachar un pedido, en su taller con perchero y cajas.'
+);

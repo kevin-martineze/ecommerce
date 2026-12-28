@@ -24,6 +24,7 @@
 		storeLogo: data.settings.logo_url,
 		storeUrl: data.storeUrl,
 		role: data.role,
+		userName: data.adminName,
 		email: data.adminEmail,
 		otherStores: data.otherStores,
 		isPlatformAdmin: data.isPlatformAdmin,
@@ -37,6 +38,11 @@
 	<link rel="manifest" href="/manifest.webmanifest" />
 </svelte:head>
 
-<AdminTemplate {shell} notice={data.notice} notifications={data.notifications}>
+<AdminTemplate
+	{shell}
+	notice={data.notice}
+	notifications={data.notifications}
+	sidebarOpen={data.sidebarOpen}
+>
 	{@render children()}
 </AdminTemplate>

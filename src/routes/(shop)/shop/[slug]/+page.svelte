@@ -29,10 +29,12 @@
 	// Estado
 	import { cart } from '$lib/stores/cart.svelte';
 	import { favorites } from '$lib/stores/favorites.svelte';
+	import { storefrontDraft } from '$lib/stores/storefront-draft.svelte';
 	import { FormState } from '$lib/utils/form-state.svelte';
 
 	// Dominio
 	import { absoluteUrl, productSharePreview } from '$lib/domain/share-preview';
+	import { templateOf } from '$lib/domain/templates';
 
 	// Utilidades
 	import { cn } from '$lib/utils';
@@ -47,6 +49,11 @@
 	let { data, form }: Props = $props();
 
 	const money = useMoney();
+
+	/** Atelier y Maison: la ficha como página de revista (ver `detail` en las plantillas). */
+	const editorial = $derived(
+		templateOf(storefrontDraft.apply(data.settings).template).detail === 'editorial'
+	);
 
 	const product = $derived(data.product);
 
@@ -196,6 +203,9 @@
 			<div class="space-y-8">
 				<header class="space-y-3">
 					<h1 class="text-4xl md:text-5xl">{product.name}</h1>
+					{#if editorial && product.description}
+						<p class="text-lg leading-relaxed text-pretty md:text-xl">{product.description}</p>
+					{/if}
 					<PriceTag {price} compareAtPrice={product.compareAtPrice} size="lg" />
 				</header>
 
@@ -274,7 +284,7 @@
 					</div>
 				</div>
 
-				{#if product.description}
+				{#if product.description && !editorial}
 					<p class="text-muted-foreground text-sm leading-relaxed">{product.description}</p>
 				{/if}
 
@@ -310,6 +320,7 @@
 			productName={product.name}
 			productSlug={product.slug}
 			activeValueId={selectedVariant?.valueIds.at(0) ?? null}
+			stacked={editorial}
 		/>
 	</SplitLayout>
 

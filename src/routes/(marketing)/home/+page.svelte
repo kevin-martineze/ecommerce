@@ -1,36 +1,32 @@
 <script lang="ts">
 	// Tipos
-	import type { SaleMoment } from '$lib/components/organisms/HeroCommercial.svelte';
 	import type { PageData } from './$types';
 
 	// Componentes
 	import * as Accordion from '$lib/components/atoms/accordion';
 	import { Button } from '$lib/components/atoms/button';
-	import HangTag from '$lib/components/molecules/HangTag.svelte';
-	import OrderCard from '$lib/components/molecules/OrderCard.svelte';
 	import PlanCard from '$lib/components/molecules/PlanCard.svelte';
-	import StoreShowcase from '$lib/components/molecules/StoreShowcase.svelte';
-	import HeroCommercial from '$lib/components/organisms/HeroCommercial.svelte';
+	import SalesWidget from '$lib/components/molecules/SalesWidget.svelte';
+	import StoreClip from '$lib/components/molecules/StoreClip.svelte';
+	import StoreTour from '$lib/components/molecules/StoreTour.svelte';
+	import ProductRail from '$lib/components/organisms/ProductRail.svelte';
 	import MarketingTemplate from '$lib/components/templates/MarketingTemplate.svelte';
 
 	// Dominio
-	import { MOCKUP_HOST, MOCKUP_STORE } from '$lib/config/mockup';
+	import { CLIP_SHOP } from '$lib/config/clips';
+	import { MARKETING_FAQ_LIST } from '$lib/config/faq';
+	import { PHOTO_FOUNDER, PHOTO_FOUNDER_PACKING } from '$lib/config/photos';
+	import { RAIL_PIECES } from '$lib/config/rail';
 	import {
-		PHOTO_CUSTOMER_NIGHT,
-		PHOTO_FOUNDER,
-		PHOTO_INDUSTRY,
-		PHOTO_SHOP
-	} from '$lib/config/photos';
-	import {
-		SHOT_CATALOG_MOBILE,
-		SHOT_COVER,
-		SHOT_HIGHLIGHTS,
-		SHOT_PRODUCT_MOBILE
+		SCREEN_CART,
+		SCREEN_CATALOG,
+		SCREEN_COVER,
+		SCREEN_PRODUCT
 	} from '$lib/config/screenshots';
 	import { TRIAL_DAYS } from '$lib/domain/account';
 
 	// Utilidades
-	import { cn } from '$lib/utils';
+	import { velocityBend } from '$lib/actions/velocity-bend';
 
 	interface Props {
 		data: PageData;
@@ -38,95 +34,48 @@
 
 	let { data }: Props = $props();
 
-	const DOMAIN = MOCKUP_HOST.slice(MOCKUP_STORE.slug.length + 1);
-
 	/**
-	 * La vitrina de la portada: tres tiendas de rubros que se venden distinto,
-	 * cada una con su etiqueta. Son las mismas tiendas y los mismos productos
-	 * del comercial, para que la página cuente una sola historia.
-	 *
-	 * Cada etiqueta cuelga donde no tapa a nadie: `tagAt` es su esquina.
+	 * La vitrina de la portada: tres tiendas de lo que más se vende por redes
+	 * —ropa, belleza y calzado—, cada una en un clip corto, sin nombre ni
+	 * dirección: el clip ya dice qué venden.
 	 */
 	const windows = [
-		{
-			id: 'ropa',
-			photo: PHOTO_SHOP.clothing,
-			host: MOCKUP_HOST,
-			product: 'Blusa Vera',
-			price: 89900,
-			tagAt: 'bottom-4 left-4 origin-bottom-left'
-		},
-		{
-			id: 'cafe',
-			photo: PHOTO_SHOP.coffee,
-			host: `ladera.${DOMAIN}`,
-			product: 'Café de origen 500 g',
-			price: 42000,
-			tagAt: 'bottom-4 left-4 origin-bottom-left'
-		},
-		{
-			id: 'libros',
-			photo: PHOTO_SHOP.books,
-			host: `paramo.${DOMAIN}`,
-			product: 'Cuaderno de viaje',
-			price: 58000,
-			// La lectora está abajo, en el centro de la foto.
-			tagAt: 'top-4 right-4 origin-top-right'
-		}
+		{ id: 'ropa', clip: CLIP_SHOP.clothing },
+		{ id: 'belleza', clip: CLIP_SHOP.beauty },
+		{ id: 'calzado', clip: CLIP_SHOP.shoes }
 	];
 
 	/**
-	 * La venta del comercial, quieta y con su hora. Es secuencia de verdad
-	 * —de noche a la mañana—, por eso va en una lista ordenada. Mientras el
-	 * comercial corre, el paso que está contando se marca (`moment`).
+	 * El recorrido de una compra en una tienda real, en el orden en que lo vive
+	 * quien compra: entra, busca, escoge y paga.
 	 */
-	const sale: { id: SaleMoment; time: string; title: string; detail: string }[] = [
+	const tour = [
 		{
-			id: 'enlace',
-			time: '23:39',
-			title: 'Le comparten tu tienda por chat',
+			id: 'portada',
+			title: 'Portada',
 			detail:
-				'Valentina abre el enlace y ve fotos, precios y tallas. No tiene que escribirte para preguntar.'
+				'Lo primero que ve quien entra. Hay ocho estilos de tienda y lo cambias cuando quieras, sin rehacer nada.',
+			screen: SCREEN_COVER
 		},
 		{
-			id: 'pago',
-			time: '23:41',
-			title: 'Elige talla y color, y paga',
-			detail:
-				'Con tarjeta, transferencia o billetera, por tu propia cuenta de Wompi. La plata llega directo a ti.'
+			id: 'catalogo',
+			title: 'Catálogo',
+			detail: 'Todos los productos con foto y precio, por categorías y con filtros.',
+			screen: SCREEN_CATALOG
 		},
 		{
-			id: 'inventario',
-			time: '23:41',
-			title: 'El inventario se descuenta solo',
-			detail: 'La blusa verde en talla M baja a 3. Si se agota, la tienda lo dice por ti.'
+			id: 'producto',
+			title: 'Producto',
+			detail:
+				'Fotos, precio y descripción. Si vendes por talla, color o presentación, se escoge ahí mismo.',
+			screen: SCREEN_PRODUCT
 		},
 		{
 			id: 'pedido',
-			time: '07:30',
-			title: 'Te despiertas con el pedido pagado',
-			detail: 'Lo confirmas y lo despachas desde el celular.'
-		}
-	];
-
-	let moment = $state<SaleMoment | null>(null);
-
-	/**
-	 * Lo que se ve en la tienda de ejemplo, en el orden en que está pintado:
-	 * el celular de la izquierda, el navegador y el celular de la derecha.
-	 */
-	const storeNotes = [
-		{
-			title: 'El catálogo, con filtros',
-			detail: 'Para que encuentren rápido lo que buscan, desde el celular.'
-		},
-		{
-			title: 'Una dirección con tu nombre',
-			detail: `${MOCKUP_HOST}: la pones en tu bio y la mandas por chat.`
-		},
-		{
-			title: 'Cada producto, completo',
-			detail: 'Fotos, tallas y colores, el precio con su descuento y el botón para agregar.'
+			title: 'Pedido',
+			detail:
+				'Quien compra paga en línea o te manda el pedido por WhatsApp. A ti te llega al panel con sus datos y el total.',
+			screen: SCREEN_CART
 		}
 	];
 
@@ -160,38 +109,7 @@
 		}
 	];
 
-	const questions = [
-		{
-			question: '¿Sirve si no vendo ropa?',
-			reply:
-				'Sí. Cada producto declara cómo se divide: talla y color, molienda y peso, presentación, o nada si no se divide. Globerce empezó con tiendas de ropa y hoy sirve igual para café, libros, cosmética o artesanías.'
-		},
-		{
-			question: '¿Cómo me pagan mis clientes?',
-			reply:
-				'En línea, con tarjeta, transferencia o billetera: conectas tu cuenta de Wompi desde el panel y la plata llega directo a ti, sin pasar por nosotros. Quien prefiera escribirte por WhatsApp también puede, y el pedido le llega escrito con el total.'
-		},
-		{
-			question: '¿Necesito saber de tecnología?',
-			reply:
-				'No. Si sabes publicar en Instagram, sabes usar Globerce. Todo se maneja desde el celular.'
-		},
-		{
-			question: '¿Puedo usar mi propio dominio?',
-			reply:
-				'Tu tienda queda en una dirección propia desde el primer día. Conectar un dominio que ya tengas viene en el plan Pro.'
-		},
-		{
-			question: '¿Qué pasa si dejo de pagar?',
-			reply:
-				'Te avisamos antes. Tu tienda sigue en línea unos días y, si no se renueva, se pausa: nada se borra y vuelve tal cual al reactivarla.'
-		},
-		{
-			question: '¿La información es mía?',
-			reply:
-				'Sí: tus productos, tus pedidos y tus clientes. Puedes pedir una copia cuando quieras, y los datos de tu tienda no se mezclan con los de ninguna otra.'
-		}
-	];
+	const questions = MARKETING_FAQ_LIST;
 </script>
 
 <svelte:head>
@@ -208,16 +126,16 @@
 	<meta property="og:title" content="Una tienda a la altura de lo que haces" />
 	<meta
 		property="og:description"
-		content="Crea tu tienda online en minutos, vendas ropa, café o libros. {TRIAL_DAYS} días gratis, sin comisión por venta."
+		content="Crea tu tienda online en minutos, vendas ropa, maquillaje o zapatos. {TRIAL_DAYS} días gratis, sin comisión por venta."
 	/>
 	<meta property="og:image" content="{data.siteUrl}/og.png" />
 	<meta property="og:url" content={data.siteUrl} />
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<!-- La portada como vitrina: un titular enorme, fotos grandes de tiendas
-     reales con su etiqueta de precio, y una sola cosa que se mueve, el
-     comercial, en su banda Botella. Todo lo demás está quieto. -->
+<!-- La portada como vitrina: un titular enorme y clips cortos de gente
+     vendiendo lo suyo. Más abajo se mueven el comercial, en su
+     banda Botella, y el widget de ventas. Todo lo demás está quieto. -->
 <MarketingTemplate signedIn={data.signedIn}>
 	<!-- Portada: el titular a todo el ancho y debajo la vitrina. -->
 	<section class="pt-28 pb-20 md:pt-36 md:pb-28">
@@ -230,8 +148,8 @@
 				class="mt-8 flex flex-col gap-8 md:mt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-16"
 			>
 				<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty md:text-xl">
-					Tus fotos, tus precios y tu nombre en una tienda que se ve como una marca grande, aunque
-					la manejes desde el celular.
+					Para negocios que ya venden por Instagram y WhatsApp y se cansaron de mandar fotos y
+					precios uno por uno.
 				</p>
 
 				<div class="flex flex-col gap-3 lg:items-end">
@@ -256,142 +174,82 @@
 			</div>
 		</div>
 
-		<!-- La vitrina. En celular se desliza de lado, una tienda por vez y la
-		     siguiente asomando. Sin `tabindex`: Chrome y Firefox ya dejan enfocar
+		<!-- La vitrina. Los clips se doblan si bajas rápido (`velocityBend`) y
+		     se asientan al parar. En celular se desliza de lado, una tienda por
+		     vez y la siguiente asomando. Sin `tabindex`: Chrome y Firefox ya dejan enfocar
 		     con el teclado un carril sin nada enfocable adentro, y moverlo con
 		     las flechas. -->
-		<div
-			role="region"
-			aria-label="Tiendas en Globerce"
-			class="windows focus-visible:ring-ring mx-auto mt-12 max-w-[88rem] overflow-x-auto outline-none focus-visible:ring-2 md:mt-16 md:overflow-visible md:px-6 lg:px-10"
-		>
-			<ul class="flex w-max gap-3 px-4 md:grid md:w-auto md:grid-cols-3 md:gap-4 md:px-0">
-				{#each windows as shop (shop.id)}
-					<li class="relative w-[78vw] flex-none snap-start sm:w-[45vw] md:w-auto">
-						<img
-							src={shop.photo.src}
-							srcset={shop.photo.srcset}
-							sizes="(min-width: 768px) 30vw, 78vw"
-							width={shop.photo.width}
-							height={shop.photo.height}
-							alt={shop.photo.alt}
-							decoding="async"
-							class="aspect-[4/5] w-full rounded-lg object-cover"
-						/>
-						<HangTag
-							host={shop.host}
-							product={shop.product}
-							price={shop.price}
-							class={cn('absolute md:max-lg:scale-[0.85]', shop.tagAt)}
-						/>
-					</li>
-				{/each}
-			</ul>
+		<div class="relative mt-12 md:mt-16" use:velocityBend>
+			<div
+				role="region"
+				aria-label="Tiendas en Globerce"
+				class="windows focus-visible:ring-ring mx-auto max-w-[88rem] overflow-x-auto outline-none focus-visible:ring-2 md:overflow-visible md:px-6 lg:px-10"
+			>
+				<ul class="flex w-max gap-3 px-4 md:grid md:w-auto md:grid-cols-3 md:gap-4 md:px-0">
+					{#each windows as shop (shop.id)}
+						<li class="w-[78vw] flex-none snap-start sm:w-[45vw] md:w-auto">
+							<StoreClip clip={shop.clip} class="aspect-[4/5] w-full rounded-lg" />
+						</li>
+					{/each}
+				</ul>
+			</div>
 		</div>
 	</section>
 
-	<!-- La banda Botella: la venta contada dos veces. A la derecha el
-	     comercial, alto como una historia de celular; a la izquierda la misma
-	     venta en pasos, con su hora, que se marcan a medida que el comercial
-	     los cuenta. Quieto, se lee igual.
-	     El comercial no va en una caja: la banda es su pizarra, más oscura en
-	     los bordes, y detrás de él se aclara (`.escena`). -->
+	<!-- La banda Botella: le habla a quien vende cualquier cosa, y se lo
+	     muestra colgado en un perchero. Cada producto lleva su precio en la etiqueta
+	     y se puede girar, correr y levantar para verlo por detrás, como en
+	     una tienda de Globerce (`ProductRail`). Cuelga de todo, no solo
+	     ropa. La banda es su pizarra, más oscura en los bordes. -->
 	<section
 		id="como-funciona"
 		class="pizarra vitrina-dark text-foreground isolate overflow-x-clip py-20 md:py-28"
 	>
-		<div
-			class="mx-auto grid max-w-[88rem] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-20 lg:px-10"
-		>
-			<div>
-				<h2 class="section-title max-w-[14ch]">Una venta mientras duermes</h2>
-				<p class="text-muted-foreground mt-5 max-w-[34rem] text-lg text-pretty">
-					Así le llega un pedido a una tienda de ropa en Globerce, de la primera visita al despacho.
-				</p>
-			</div>
-
-			<!-- Angosto, así el comercial compone en vertical. En escritorio
-			     toma el alto de la ventana para verse entero. -->
-			<div
-				class="escena relative mx-auto aspect-[27/44] w-full max-w-[25rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:h-[min(46rem,calc(100svh-8rem))] lg:self-center"
-			>
-				<HeroCommercial onMoment={(next) => (moment = next)} />
-			</div>
-
-			<ol class="lg:col-start-1 lg:row-start-2 lg:self-end">
-				{#each sale as step (step.id)}
-					<li
-						class={cn(
-							'border-l-2 py-4 pl-5 motion-safe:transition-[opacity,border-color] motion-safe:duration-500',
-							moment === step.id ? 'border-primary' : 'border-border',
-							moment !== null && moment !== step.id && 'opacity-45'
-						)}
-					>
-						<p class="text-muted-foreground text-sm tabular-nums">{step.time}</p>
-						<h3 class="mt-1 text-xl text-balance">{step.title}</h3>
-						<p class="text-muted-foreground mt-1.5 max-w-[46ch] text-pretty">{step.detail}</p>
-					</li>
-				{/each}
-			</ol>
-		</div>
-	</section>
-
-	<!-- La tienda terminada, en capturas de una tienda de verdad
-	     (`StoreShowcase`), sobre la foto de un perchero: la tienda de
-	     siempre, detrás, y la de Globerce, delante. La foto va desenfocada y
-	     oscurecida para que mande lo de adelante. -->
-	<section id="tu-tienda" class="pt-20 md:pt-28">
-		<div
-			class="mx-auto grid max-w-[88rem] gap-5 px-4 sm:px-6 lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-10"
-		>
-			<h2 class="section-title text-balance lg:col-span-7">Tu tienda, con tu nombre y tus fotos</h2>
-			<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty lg:col-span-5">
-				Así se ve {MOCKUP_STORE.name}, una tienda de ropa hecha con Globerce. La tuya lleva tu
-				nombre, tus fotos y tus colores.
+		<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+			<h2 class="section-title max-w-[16ch] text-balance">¿Vendes algo? Esto es para ti</h2>
+			<p class="text-muted-foreground mt-5 max-w-[34rem] text-lg text-pretty">
+				Da igual si es ropa, tenis o maquillaje: en Globerce cada producto se muestra con su precio
+				y se compra sin escribirte por interno.
 			</p>
 		</div>
 
-		<div class="relative isolate mt-12 overflow-hidden py-14 md:mt-16 md:py-24">
-			<img
-				src={PHOTO_INDUSTRY.clothing.src}
-				srcset={PHOTO_INDUSTRY.clothing.srcset}
-				sizes="100vw"
-				width={PHOTO_INDUSTRY.clothing.width}
-				height={PHOTO_INDUSTRY.clothing.height}
-				alt={PHOTO_INDUSTRY.clothing.alt}
-				loading="lazy"
-				decoding="async"
-				class="absolute inset-0 -z-10 size-full scale-110 object-cover object-[center_35%] blur-[3px] brightness-60"
-			/>
-
-			<StoreShowcase
-				desktop={SHOT_COVER}
-				highlights={SHOT_HIGHLIGHTS}
-				catalog={SHOT_CATALOG_MOBILE}
-				product={SHOT_PRODUCT_MOBILE}
-				class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-10"
-			/>
-		</div>
-
-		<dl
-			class="mx-auto grid max-w-[88rem] gap-8 px-4 py-12 sm:grid-cols-3 sm:gap-6 sm:px-6 md:py-16 lg:gap-10 lg:px-10"
+		<ProductRail
+			pieces={RAIL_PIECES}
+			label="Perchero de productos de ejemplo"
+			caption="Pasa por el perchero, corre una pieza o levántala para verla por detrás."
+			autoplay
+			class="mx-auto mt-10 max-w-[88rem] md:mt-14"
 		>
-			{#each storeNotes as note (note.title)}
-				<div>
-					<dt class="font-semibold">{note.title}</dt>
-					<dd class="text-muted-foreground mt-1.5 max-w-[36ch] text-pretty">{note.detail}</dd>
-				</div>
-			{/each}
-		</dl>
+			{#snippet action()}
+				<Button href="/signup" size="lg" class="h-12 px-7 text-base">Crea tu tienda gratis</Button>
+			{/snippet}
+		</ProductRail>
 	</section>
 
-	<!-- Lo que va en el panel, junto a la foto de quien lo usa y el pedido que
-	     le acaba de llegar. Sin tarjetas: cada módulo es un renglón. -->
+	<!-- Lo que recibe quien abre su tienda, enseñado desde el lado de quien
+	     compra: cuatro pantallas de una tienda real (`StoreTour`), sin su
+	     nombre. Sección sobria: el efecto fuerte ya lo tiene el perchero. -->
+	<section id="tu-tienda" class="py-20 md:py-28">
+		<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+			<div class="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
+				<h2 class="section-title text-balance lg:col-span-7">Lo que ve quien te compra</h2>
+				<p class="text-muted-foreground max-w-[34rem] text-lg text-pretty lg:col-span-5">
+					Una tienda de perfumes hecha con Globerce, de la portada al pago. Toca cada pantalla para
+					verla.
+				</p>
+			</div>
+
+			<StoreTour steps={tour} class="mt-12 md:mt-16" />
+		</div>
+	</section>
+
+	<!-- Lo que va en el panel, junto a la foto de quien lo usa y su semana de
+	     ventas (`SalesWidget`). Sin tarjetas: cada módulo es un renglón. -->
 	<section id="incluye" class="py-20 md:py-28">
 		<div
 			class="mx-auto grid max-w-[88rem] gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-10"
 		>
-			<div class="relative pb-10 sm:max-w-md lg:col-span-5 lg:max-w-none">
+			<div class="relative sm:max-w-md sm:pb-24 lg:col-span-5 lg:max-w-none">
 				<img
 					src={PHOTO_FOUNDER.src}
 					srcset={PHOTO_FOUNDER.srcset}
@@ -403,7 +261,9 @@
 					decoding="async"
 					class="aspect-[4/5] w-full rounded-lg object-cover"
 				/>
-				<OrderCard class="absolute inset-x-4 bottom-0 sm:right-auto sm:w-72 lg:-left-6" />
+				<SalesWidget
+					class="mx-4 -mt-24 sm:absolute sm:bottom-0 sm:mx-0 sm:mt-0 sm:w-80 lg:-left-8"
+				/>
 			</div>
 
 			<div class="lg:col-span-6 lg:col-start-7">
@@ -498,23 +358,23 @@
 		</div>
 	</section>
 
-	<!-- Cierre: la clienta que compra de noche, a sangre. En escritorio la
-	     foto llena la banda y se apaga en Botella solo a la izquierda, donde va
-	     el texto; en celular va encima del texto, entera. -->
+	<!-- Cierre: una emprendedora despachando un pedido. En escritorio la foto
+	     ocupa los tres quintos de la derecha y se funde en Botella hacia el
+	     texto; en celular va encima del texto, entera. -->
 	<section class="vitrina-dark bg-background text-foreground relative isolate overflow-hidden">
 		<img
-			src={PHOTO_CUSTOMER_NIGHT.src}
-			srcset={PHOTO_CUSTOMER_NIGHT.srcset}
-			sizes="100vw"
-			width={PHOTO_CUSTOMER_NIGHT.width}
-			height={PHOTO_CUSTOMER_NIGHT.height}
-			alt={PHOTO_CUSTOMER_NIGHT.alt}
+			src={PHOTO_FOUNDER_PACKING.src}
+			srcset={PHOTO_FOUNDER_PACKING.srcset}
+			sizes="(min-width: 768px) 60vw, 100vw"
+			width={PHOTO_FOUNDER_PACKING.width}
+			height={PHOTO_FOUNDER_PACKING.height}
+			alt={PHOTO_FOUNDER_PACKING.alt}
 			loading="lazy"
 			decoding="async"
-			class="aspect-video w-full object-cover md:absolute md:inset-0 md:-z-10 md:aspect-auto md:h-full md:object-[center_40%]"
+			class="aspect-[3/2] w-full object-cover md:absolute md:inset-y-0 md:right-0 md:-z-10 md:aspect-auto md:h-full md:w-3/5"
 		/>
 		<div
-			class="md:from-background md:via-background/80 absolute inset-0 -z-10 hidden md:block md:bg-linear-to-r md:via-35% md:to-transparent md:to-55%"
+			class="from-background absolute inset-y-0 right-0 -z-10 hidden w-3/5 bg-linear-to-r to-transparent to-40% md:block"
 			aria-hidden="true"
 		></div>
 
@@ -569,15 +429,5 @@
 	 */
 	.pizarra {
 		background: color-mix(in oklab, var(--background) 58%, black);
-	}
-
-	/* Detrás del comercial la pizarra se aclara a Botella y se funde sola. */
-	.escena::before {
-		content: '';
-		position: absolute;
-		inset: -20% -70%;
-		z-index: -1;
-		background: radial-gradient(closest-side, var(--background) 30%, transparent 100%);
-		pointer-events: none;
 	}
 </style>

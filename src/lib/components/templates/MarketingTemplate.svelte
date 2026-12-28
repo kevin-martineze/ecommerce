@@ -2,6 +2,7 @@
 @component
 La portada comercial de Globerce: `StackedLayout` con la barra flotando sobre
 la portada, el pie fijo y el scroll suave. La página pone las secciones.
+Eve queda fija abajo a la derecha, fuera del scroll suave.
 Con los colores de la vitrina (`.vitrina`), que son solo de la portada.
 -->
 <script lang="ts">
@@ -10,6 +11,7 @@ Con los colores de la vitrina (`.vitrina`), que son solo de la portada.
 
 	// Componentes
 	import StackedLayout from '$lib/components/layouts/StackedLayout.svelte';
+	import EveDock from '$lib/components/organisms/EveDock.svelte';
 	import MarketingFooter from '$lib/components/organisms/MarketingFooter.svelte';
 	import MarketingHeader from '$lib/components/organisms/MarketingHeader.svelte';
 	import SmoothScroll from '$lib/components/organisms/SmoothScroll.svelte';
@@ -39,3 +41,6 @@ Con los colores de la vitrina (`.vitrina`), que son solo de la portada.
 		<MarketingFooter />
 	{/snippet}
 </StackedLayout>
+
+<!-- Fuera del layout: lo fijo dentro de SmoothScroll se movería con la página. -->
+<EveDock />

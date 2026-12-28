@@ -23,17 +23,20 @@ una hoja a pantalla casi completa.
 	let open = $state(false);
 </script>
 
-<Button
-	type="button"
-	class="fixed inset-x-4 bottom-4 z-30 shadow-lg lg:hidden"
-	size="lg"
-	onclick={() => (open = true)}
->
-	Ver cómo queda
-</Button>
+<!-- Pegado al pie de lo que se desplaza, no a la ventana: así no tapa la barra lateral. -->
+<div class="pointer-events-none sticky bottom-0 z-30 p-4 lg:hidden">
+	<Button
+		type="button"
+		class="pointer-events-auto w-full shadow-lg"
+		size="lg"
+		onclick={() => (open = true)}
+	>
+		Ver cómo queda
+	</Button>
+</div>
 
 <Sheet.Root bind:open>
-	<Sheet.Content side="bottom" class="h-[90dvh]">
+	<Sheet.Content side="bottom" class="data-[side=bottom]:h-[90dvh]">
 		<Sheet.Header>
 			<Sheet.Title>{title}</Sheet.Title>
 		</Sheet.Header>

@@ -5,9 +5,12 @@
 	// Componentes
 	import SectionHeading from '$lib/components/molecules/SectionHeading.svelte';
 	import ShareMeta from '$lib/components/molecules/ShareMeta.svelte';
+	import TrustStrip from '$lib/components/molecules/TrustStrip.svelte';
 	import CollectionBand from '$lib/components/organisms/CollectionBand.svelte';
 	import CollectionMosaic from '$lib/components/organisms/CollectionMosaic.svelte';
 	import ProductGrid from '$lib/components/organisms/ProductGrid.svelte';
+	import ProductMarquee from '$lib/components/organisms/ProductMarquee.svelte';
+	import ProductRunway from '$lib/components/organisms/ProductRunway.svelte';
 	import ProductShelf from '$lib/components/organisms/ProductShelf.svelte';
 	import StoreHero from '$lib/components/organisms/StoreHero.svelte';
 
@@ -39,6 +42,46 @@
 	const look = $derived(storefrontDraft.apply(data.settings));
 	const heroImage = $derived(
 		hero?.hero_image_url ?? data.newest.at(0)?.images.at(0)?.url_card ?? null
+	);
+
+	/**
+	 * Las fotos de la portada apilada (Moda): la de la portada y la primera de
+	 * cada producto destacado o nuevo, sin repetir. Las demás plantillas no
+	 * la usan.
+	 */
+	const heroGallery = $derived.by(() => {
+		const photos: { src: string; alt: string }[] = heroImage ? [{ src: heroImage, alt: '' }] : [];
+
+		for (const product of [...data.featured, ...data.newest]) {
+			const src = product.images.at(0)?.url_card;
+			if (!src || photos.some((photo) => photo.src === src)) continue;
+
+			photos.push({ src, alt: product.name });
+		}
+
+		return photos;
+	});
+
+	/**
+	 * Las pestañas de la portada de Editorial: las colecciones con foto, la de
+	 * la portada primero. Las demás plantillas no las usan.
+	 */
+	const heroSlides = $derived(
+		[...data.collections]
+			.sort((a, b) => Number(b.id === hero?.id) - Number(a.id === hero?.id))
+			.flatMap((collection) =>
+				collection.hero_image_url
+					? [
+							{
+								id: collection.id,
+								name: collection.name,
+								description: collection.description,
+								image: collection.hero_image_url,
+								slug: collection.slug
+							}
+						]
+					: []
+			)
 	);
 
 	// Manda la colección elegida; si no hay, los textos de ajustes.
@@ -84,6 +127,14 @@
 	 * `grid`, todo sigue como siempre: mismo contenido, otro armado.
 	 */
 	const carousel = $derived(templateOf(look.template).shelves === 'carousel');
+	/** Galería: los destacados en pasarela, una pieza a la vez. */
+	const runway = $derived(templateOf(look.template).shelves === 'runway');
+	/** Vibrante: la franja de productos que pasa bajo la portada. */
+	const marquee = $derived(templateOf(look.template).band === 'marquee');
+	const marqueeProducts = $derived.by(() => {
+		const shown = new Set(data.featured.map((product) => product.id));
+		return [...data.featured, ...data.newest.filter((product) => !shown.has(product.id))];
+	});
 
 	// El lookbook no repite la colección que ya encabeza la portada.
 	const lookbook = $derived(
@@ -132,8 +183,21 @@
 		subtitle={heroSubtitle}
 		image={heroImage}
 		collectionSlug={hero?.slug ?? null}
+		gallery={heroGallery}
+		slides={heroSlides}
 	/>
 </div>
+
+{#if marquee}
+	<ProductMarquee products={marqueeProducts} />
+{/if}
+
+<TrustStrip
+	storeName={data.settings.store_name}
+	whatsappPhone={data.settings.whatsapp_phone}
+	freeShippingThreshold={data.settings.free_shipping_threshold}
+	onlinePayments={data.settings.online_payments}
+/>
 
 {#if carousel && mosaic.length > 0}
 	<section
@@ -151,7 +215,9 @@
 		data-preview-zone={data.draftPreview ? 'featured' : undefined}
 	>
 		<SectionHeading eyebrow="Selección" title="Lo que más nos piden" href="/shop" />
-		{#if carousel}
+		{#if runway && data.featured.length > 1}
+			<ProductRunway products={data.featured} label="Lo que más nos piden" />
+		{:else if carousel}
 			<ProductShelf products={data.featured} label="Lo que más nos piden" />
 		{:else}
 			<ProductGrid products={data.featured} />

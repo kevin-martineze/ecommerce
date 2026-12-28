@@ -32,6 +32,9 @@ export const load: LayoutServerLoad = async (event) => {
 	return {
 		settings: orFail(settings),
 		adminEmail: account.user.email,
+		adminName: account.user.fullName ?? '',
+		// La barra lateral arranca como quedó: sin esto se vería abrir y cerrar.
+		sidebarOpen: event.cookies.get('sidebar_state') !== 'false',
 		role: store.role,
 		storeSlug: store.slug,
 		// "Ver tienda": la dirección pública (dominio propio si lo tiene), no el subdominio.

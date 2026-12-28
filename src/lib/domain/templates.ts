@@ -44,6 +44,16 @@ export const HERO_LAYOUTS = ['cover', 'split', 'typographic', 'centered', 'block
 export type HeroLayout = (typeof HERO_LAYOUTS)[number];
 
 /**
+ * Portadas que solo trae una plantilla y que la dueña no elige en sus ajustes
+ * (la API no las guarda: `THEME_HEROES` allá son las cinco de arriba).
+ * - `stack`: las fotos de la tienda apiladas, que se abren en abanico al
+ *   bajar. Moda.
+ * - `tabs`: la foto a sangre con pestañas por colección; cada pestaña cambia
+ *   la foto y el título. Editorial.
+ */
+export type TemplateHero = HeroLayout | 'stack' | 'tabs';
+
+/**
  * La cabecera: la barra de siempre, el nombre centrado en versalitas, o `mega`:
  * categorías a la vista con un panel de subcategorías al pasar sobre ellas.
  */
@@ -59,8 +69,10 @@ export type CardStyle = 'plain' | 'framed' | 'sticker' | 'retail';
  * Cómo se muestran las filas de productos y colecciones de la portada:
  * - `grid`: la grilla de siempre.
  * - `carousel`: una fila horizontal que se desliza.
+ * - `runway`: una pieza grande al centro y las vecinas asomando, con
+ *   contador. Solo la fila de destacados; las novedades van en grilla.
  */
-export type ShelfLayout = 'grid' | 'carousel';
+export type ShelfLayout = 'grid' | 'carousel' | 'runway';
 
 export interface TemplateInfo {
 	code: StorefrontTemplate;
@@ -69,11 +81,22 @@ export interface TemplateInfo {
 	tagline: string;
 	/** Qué la distingue, en la lengua de quien vende, no en la de quien diseña. */
 	features: string[];
-	hero: HeroLayout;
+	hero: TemplateHero;
 	header: HeaderLayout;
 	card: CardStyle;
 	/** Cómo se arman las filas de la portada. */
 	shelves: ShelfLayout;
+	/**
+	 * `marquee`: bajo la portada, una franja de fotos de productos que pasa
+	 * de lado a lado. Vibrante. Las demás no la llevan.
+	 */
+	band?: 'marquee';
+	/**
+	 * `editorial`: la ficha como página de revista. En computador las fotos
+	 * van una debajo de otra con la información fija al lado, y la
+	 * descripción sale grande bajo el nombre. Atelier y Maison.
+	 */
+	detail?: 'editorial';
 	/**
 	 * El `--background` de `app.css` en hex. Contra él se mide si el color de
 	 * marca que elija la dueña se lee (`accentFits`); si cambia allá, cambia acá.
@@ -87,11 +110,11 @@ export const TEMPLATES: TemplateInfo[] = [
 		name: 'Editorial',
 		tagline: 'Foto grande, mucho blanco y títulos en serif. Para que mande la foto.',
 		features: [
-			'Portada con la foto a pantalla completa',
+			'Portada a pantalla completa, con una pestaña por colección',
 			'Titulares en serif, letras finas',
 			'Blancos y grises: manda el producto'
 		],
-		hero: 'cover',
+		hero: 'tabs',
 		header: 'bar',
 		card: 'plain',
 		shelves: 'grid',
@@ -121,12 +144,13 @@ export const TEMPLATES: TemplateInfo[] = [
 		features: [
 			'Portada tipográfica, sin foto grande',
 			'Esquinas rectas y líneas finas',
-			'Nombres en mayúsculas pequeñas'
+			'Nombres en mayúsculas pequeñas',
+			'Destacados en pasarela: una pieza a la vez'
 		],
 		hero: 'typographic',
 		header: 'bar',
 		card: 'plain',
-		shelves: 'grid',
+		shelves: 'runway',
 		background: '#FFFFFF'
 	},
 	{
@@ -151,12 +175,14 @@ export const TEMPLATES: TemplateInfo[] = [
 		features: [
 			'Portada en un bloque de color',
 			'Botones en píldora, grandes',
-			'Precios como stickers'
+			'Precios como stickers',
+			'Una franja de tus productos que pasa bajo la portada'
 		],
 		hero: 'block',
 		header: 'bar',
 		card: 'sticker',
 		shelves: 'grid',
+		band: 'marquee',
 		background: '#FFFDF7'
 	},
 	{
@@ -172,6 +198,7 @@ export const TEMPLATES: TemplateInfo[] = [
 		header: 'centered',
 		card: 'framed',
 		shelves: 'grid',
+		detail: 'editorial',
 		background: '#F7F3EA'
 	},
 	{
@@ -182,9 +209,10 @@ export const TEMPLATES: TemplateInfo[] = [
 		features: [
 			'Cabecera con el menú de categorías a la vista',
 			'Tarjetas rectas, con el descuento sobre la foto',
-			'Portada con carruseles de colecciones y productos'
+			'Portada con tus fotos apiladas, que se abren al bajar',
+			'Carruseles de colecciones y productos'
 		],
-		hero: 'cover',
+		hero: 'stack',
 		header: 'mega',
 		card: 'retail',
 		shelves: 'carousel',
@@ -204,6 +232,7 @@ export const TEMPLATES: TemplateInfo[] = [
 		header: 'centered',
 		card: 'plain',
 		shelves: 'carousel',
+		detail: 'editorial',
 		background: '#FFFFFF'
 	}
 ];

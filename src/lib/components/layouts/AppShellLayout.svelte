@@ -1,49 +1,67 @@
 <!--
 @component
-Layout de las aplicaciones: barra lateral fija y contenido con su propio scroll.
+Layout de las aplicaciones, el del bloque `dashboard-01` de shadcn: barra
+lateral que se oculta y el contenido en un panel blanco con su propio scroll.
 
 Modo app: la ventana nunca hace scroll; solo `main`. La barra lateral se ve
-desde `lg`; en celular la reemplaza `header`, fijo arriba. Al navegar, el
-contenido vuelve arriba (la ventana no lo hace sola porque ya no es ella la
-que hace scroll).
+desde `md` y se oculta con el botón de la barra de título (o Ctrl/Cmd + B); en
+celular es una hoja que abre el mismo botón. Al navegar, el contenido vuelve
+arriba (la ventana no lo hace sola porque ya no es ella la que hace scroll).
 
-Slots: `sidebar` (fijo, scroll propio si es largo), `header` (fijo, solo
-celular), `banner` (fijo, sobre el contenido) y `children` (main, scroll).
+La barra de título la pinta cada página (`PageLayout`) con lo que este layout
+le deja en `useAppShell`: el botón de la barra lateral y `barEnd`.
+
+Slots: `sidebar` (fijo, scroll propio en su contenido), `banner` (fijo, sobre
+el contenido) y `children` (main, scroll).
 -->
 <script lang="ts">
 	// Tipos
 	import type { Snippet } from 'svelte';
 
+	// Svelte
+	import { untrack } from 'svelte';
+
 	// App
 	import { afterNavigate } from '$app/navigation';
 
 	// Componentes
+	import { Separator } from '$lib/components/atoms/separator';
+	import * as Sidebar from '$lib/components/atoms/sidebar';
 	import SkipLink from './SkipLink.svelte';
 
 	// Utilidades
 	import { cn } from '$lib/utils';
+	import { provideAppShell } from './app-shell';
 	import { provideLayoutScroll } from './layout-scroll';
 
 	interface Props {
+		/** El contenido de la barra: `Sidebar.Header`, `Content` y `Footer`. */
 		sidebar: Snippet;
-		/** La navegación del celular, en lugar de la barra lateral. */
-		header?: Snippet;
+		/** Al final de la barra de título de toda página. */
+		barEnd?: Snippet;
 		/** Avisos que van sobre el contenido y no se van con el scroll. */
 		banner?: Snippet;
 		children: Snippet;
-		/**
-		 * `inset`: el contenido va en un panel con borde y esquinas sobre el
-		 * fondo de la barra lateral (el `SidebarInset` de shadcn).
-		 */
-		variant?: 'plain' | 'inset';
+		/** Cómo arranca la barra lateral: lo que quedó en la cookie. */
+		sidebarOpen?: boolean;
 		class?: string;
 	}
 
-	let { sidebar, header, banner, children, variant = 'plain', class: className }: Props = $props();
+	let { sidebar, barEnd, banner, children, sidebarOpen = true, class: className }: Props = $props();
 
+	let open = $state(untrack(() => sidebarOpen));
 	let main = $state<HTMLElement | null>(null);
 
 	provideLayoutScroll(() => main);
+
+	provideAppShell({
+		get start() {
+			return barStart;
+		},
+		get end() {
+			return barEnd;
+		}
+	});
 
 	afterNavigate(({ type, to }) => {
 		// Atrás y adelante los maneja el navegador; un ancla la maneja el enlace.
@@ -53,29 +71,24 @@ celular), `banner` (fijo, sobre el contenido) y `children` (main, scroll).
 	});
 </script>
 
-<div data-layout="app-shell" class={cn('flex h-dvh overflow-hidden', className)}>
+{#snippet barStart()}
+	<Sidebar.Trigger class="-ml-1" />
+	<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
+{/snippet}
+
+<Sidebar.Provider
+	bind:open
+	data-layout="app-shell"
+	class={cn('h-dvh min-h-0 overflow-hidden', className)}
+	style="--sidebar-width: calc(var(--spacing) * 72)"
+>
 	<SkipLink target="main-content" />
 
-	<aside
-		data-slot="sidebar"
-		data-scroll="fixed"
-		class="bg-sidebar text-sidebar-foreground hidden w-64 flex-none flex-col overflow-y-auto overscroll-contain lg:flex"
-	>
+	<Sidebar.Root variant="inset" collapsible="offcanvas" data-scroll="fixed">
 		{@render sidebar()}
-	</aside>
+	</Sidebar.Root>
 
-	<div
-		class={cn(
-			'bg-background flex min-w-0 flex-1 flex-col',
-			variant === 'inset' && 'border-border lg:my-2 lg:mr-2 lg:rounded-xl lg:border'
-		)}
-	>
-		{#if header}
-			<header data-slot="header" data-scroll="fixed" class="border-border border-b lg:hidden">
-				{@render header()}
-			</header>
-		{/if}
-
+	<Sidebar.Inset>
 		{#if banner}
 			<div data-slot="banner" data-scroll="fixed">
 				{@render banner()}
@@ -88,9 +101,9 @@ celular), `banner` (fijo, sobre el contenido) y `children` (main, scroll).
 			tabindex="-1"
 			data-slot="main"
 			data-scroll="scroll"
-			class="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none [scrollbar-gutter:stable]"
+			class="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
 		>
 			{@render children()}
 		</main>
-	</div>
-</div>
+	</Sidebar.Inset>
+</Sidebar.Provider>

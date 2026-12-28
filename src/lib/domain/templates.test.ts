@@ -44,12 +44,18 @@ describe('plantilla moda', () => {
 		expect(fashion.shelves).toBe('carousel');
 	});
 
-	it('las demás plantillas siguen con la portada en grilla', () => {
-		const carousels = ['moda', 'maison'];
+	it('las demás plantillas siguen con la portada en grilla, salvo Galería', () => {
+		const ownShelves = ['moda', 'maison', 'galeria'];
 
-		for (const template of TEMPLATES.filter((item) => !carousels.includes(item.code))) {
+		for (const template of TEMPLATES.filter((item) => !ownShelves.includes(item.code))) {
 			expect(template.shelves).toBe('grid');
 		}
+		expect(templateOf('galeria').shelves).toBe('runway');
+	});
+
+	it('Moda y Editorial traen una portada que la dueña no elige en sus ajustes', () => {
+		expect(templateOf('moda').hero).toBe('stack');
+		expect(templateOf('editorial').hero).toBe('tabs');
 	});
 
 	it('su fondo es el mismo blanco que su bloque en app.css', () => {

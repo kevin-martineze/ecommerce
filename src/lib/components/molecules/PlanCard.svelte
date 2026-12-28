@@ -27,19 +27,21 @@
 	let { plan, featured = false }: Props = $props();
 
 	const features = $derived(planFeatures(plan));
-	/** Los planes con asistente se enmarcan con la aurora: es lo que los distingue. */
+	/**
+	 * Los planes con asistente llevan detrás el resplandor de la aurora: es lo
+	 * que los distingue. Sin el borde de colores, que competía con el plan
+	 * recomendado.
+	 */
 	const withAssistant = $derived(plan.ai_replies_per_month > 0);
 </script>
 
-<div class={cn('h-full rounded-lg', withAssistant && 'ai-aurora')}>
+<div class={cn('h-full rounded-lg', withAssistant && 'ai-aurora ai-aurora-halo')}>
 	<div
 		class={cn(
 			'border-border bg-background flex h-full flex-col rounded-lg border p-8',
 			// El plan recomendado se lee primero: fondo oscuro, no un borde más
 			// grueso, que a dos metros de la pantalla no se distingue.
-			featured && 'bg-foreground text-background border-foreground shadow-xl',
-			// Con aurora el borde lo dibuja el envoltorio: el propio estorba.
-			withAssistant && 'border-transparent'
+			featured && 'bg-foreground text-background border-foreground shadow-xl'
 		)}
 	>
 		<div class="flex items-center justify-between gap-3">

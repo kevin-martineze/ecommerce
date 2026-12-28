@@ -3,6 +3,7 @@ import type { Component } from 'svelte';
 import type { MemberRole } from '$lib/domain/account';
 
 // Iconos
+import Bell from '@lucide/svelte/icons/bell';
 import BellRing from '@lucide/svelte/icons/bell-ring';
 import Boxes from '@lucide/svelte/icons/boxes';
 import CreditCard from '@lucide/svelte/icons/credit-card';
@@ -33,19 +34,26 @@ export interface NavLink {
 	ownerOnly?: boolean;
 }
 
+/**
+ * Dónde va un grupo: `main` arriba, `store` con su título debajo, `help` al
+ * fondo de la barra y `account` en el menú de la persona, en el pie.
+ */
+export type NavArea = 'main' | 'store' | 'help' | 'account';
+
 export interface NavGroup {
-	/** Sin título: el grupo del día a día, arriba. */
+	area: NavArea;
 	title: string | null;
 	links: NavLink[];
 }
 
 /**
- * La barra lateral del panel, en tres grupos: lo del día a día arriba y sin
- * título, lo que se configura una vez en «Tienda», y lo administrativo en
- * «Cuenta».
+ * La barra lateral del panel: lo del día a día arriba y sin título, lo que se
+ * configura una vez en «Tienda», el equipo y la ayuda al fondo, y lo de la
+ * cuenta en el menú de la persona.
  */
 export const ADMIN_NAV: NavGroup[] = [
 	{
+		area: 'main',
 		title: null,
 		links: [
 			{ href: '/admin', label: 'Resumen', icon: LayoutDashboard },
@@ -56,6 +64,7 @@ export const ADMIN_NAV: NavGroup[] = [
 		]
 	},
 	{
+		area: 'store',
 		title: 'Tienda',
 		links: [
 			{ href: '/admin/design', label: 'Diseño', icon: Paintbrush },
@@ -67,14 +76,22 @@ export const ADMIN_NAV: NavGroup[] = [
 		]
 	},
 	{
-		title: 'Cuenta',
+		area: 'help',
+		title: null,
 		links: [
-			{ href: '/admin/support', label: 'Soporte', icon: LifeBuoy, counter: 'supportUnread' },
 			{ href: '/admin/settings', label: 'Ajustes', icon: Settings },
 			{ href: '/admin/team', label: 'Equipo', icon: Users },
-			{ href: '/admin/payments', label: 'Pagos', icon: Wallet },
+			{ href: '/admin/support', label: 'Soporte', icon: LifeBuoy, counter: 'supportUnread' }
+		]
+	},
+	{
+		area: 'account',
+		title: 'Cuenta',
+		links: [
+			{ href: '/admin/account', label: 'Mi cuenta', icon: UserRound },
 			{ href: '/admin/plan', label: 'Plan', icon: CreditCard },
-			{ href: '/admin/account', label: 'Mi cuenta', icon: UserRound }
+			{ href: '/admin/payments', label: 'Pagos', icon: Wallet },
+			{ href: '/admin/notifications', label: 'Notificaciones', icon: Bell }
 		]
 	}
 ];
@@ -87,6 +104,11 @@ export function navFor(groups: NavGroup[], role: MemberRole): NavGroup[] {
 			links: group.links.filter((link) => !link.ownerOnly || role === 'owner')
 		}))
 		.filter((group) => group.links.length > 0);
+}
+
+/** Los enlaces de una zona de la barra, o ninguno si el rol no ve ese grupo. */
+export function navLinks(groups: NavGroup[], area: NavArea): NavLink[] {
+	return groups.filter((group) => group.area === area).flatMap((group) => group.links);
 }
 
 /**
@@ -107,6 +129,8 @@ export interface AdminShell {
 	/** La dirección pública de la tienda: el nombre en la barra lleva ahí. */
 	storeUrl: string;
 	role: MemberRole;
+	/** El nombre de quien entró. Vacío si la cuenta no lo tiene. */
+	userName: string;
 	email: string;
 	otherStores: { id: string; name: string }[];
 	isPlatformAdmin: boolean;

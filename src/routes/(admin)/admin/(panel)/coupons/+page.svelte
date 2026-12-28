@@ -1,23 +1,30 @@
 <script lang="ts">
 	// Tipos
+	import type { DataColumn } from '$lib/components/organisms/DataTable.svelte';
+	import type { Coupon } from '$lib/domain/settings';
 	import type { PageData } from './$types';
 
 	// Iconos
+	import Plus from '@lucide/svelte/icons/plus';
+	import Power from '@lucide/svelte/icons/power';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
 	// App
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 
 	// Componentes
 	import { Badge } from '$lib/components/atoms/badge';
 	import { Button } from '$lib/components/atoms/button';
+	import * as DropdownMenu from '$lib/components/atoms/dropdown-menu';
 	import { Input } from '$lib/components/atoms/input';
-	import * as Table from '$lib/components/atoms/table';
 	import CheckboxField from '$lib/components/molecules/CheckboxField.svelte';
 	import FormField from '$lib/components/molecules/FormField.svelte';
 	import MoneyField from '$lib/components/molecules/MoneyField.svelte';
+	import RowActions from '$lib/components/molecules/RowActions.svelte';
 	import SelectField from '$lib/components/molecules/SelectField.svelte';
 	import ConfirmDeleteDialog from '$lib/components/organisms/ConfirmDeleteDialog.svelte';
+	import DataTable from '$lib/components/organisms/DataTable.svelte';
 	import FormSection from '$lib/components/organisms/FormSection.svelte';
 	import PreviewTemplate from '$lib/components/templates/PreviewTemplate.svelte';
 
@@ -30,6 +37,7 @@
 
 	// Utilidades
 	import { useMoney } from '$lib/utils/money-context';
+	import { submitForm } from '$lib/utils/submit-form';
 
 	interface Props {
 		data: PageData;
@@ -44,11 +52,95 @@
 	const dateFormatter = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium' });
 	const deletion = new DeleteConfirm();
 	const onDelete = deletion.enhance();
+
+	const term = $derived((page.url.searchParams.get('q') ?? '').toUpperCase());
+	const status = $derived(page.url.searchParams.get('status'));
+	const rows = $derived(
+		data.coupons.filter(
+			(coupon) =>
+				coupon.code.toUpperCase().includes(term) &&
+				(status === 'active' ? coupon.active : status === 'inactive' ? !coupon.active : true)
+		)
+	);
+
+	const tabs = {
+		param: 'status',
+		label: 'Estado del cupón',
+		options: [
+			{ value: '', label: 'Todos' },
+			{ value: 'active', label: 'Activos' },
+			{ value: 'inactive', label: 'Inactivos' }
+		]
+	};
+
+	const columns: DataColumn<Coupon>[] = [
+		{ id: 'code', header: 'Código', cell: codeCell },
+		{ id: 'discount', header: 'Descuento', cell: discountCell },
+		{ id: 'status', header: 'Estado', cell: statusCell, hideable: true },
+		{ id: 'minimum', header: 'Mínimo', cell: minimumCell, hideable: true },
+		{ id: 'uses', header: 'Usos', cell: usesCell, hideable: true },
+		{ id: 'ends', header: 'Vence', cell: endsCell, hideable: true },
+		{ id: 'actions', header: '', cell: actionsCell, class: 'w-12' }
+	];
 </script>
 
 <svelte:head>
 	<title>Cupones — Globerce</title>
 </svelte:head>
+
+{#snippet codeCell(coupon: Coupon)}
+	<span class="font-medium">{coupon.code}</span>
+{/snippet}
+
+{#snippet discountCell(coupon: Coupon)}
+	<span class="tabular-nums">
+		{coupon.type === 'percent' ? `${coupon.value}%` : money.format(coupon.value)}
+	</span>
+{/snippet}
+
+{#snippet statusCell(coupon: Coupon)}
+	<Badge variant="outline" class={coupon.active ? 'px-1.5' : 'text-muted-foreground px-1.5'}>
+		{coupon.active ? 'Activo' : 'Inactivo'}
+	</Badge>
+{/snippet}
+
+{#snippet minimumCell(coupon: Coupon)}
+	<span class="tabular-nums">
+		{coupon.min_subtotal > 0 ? money.format(coupon.min_subtotal) : '—'}
+	</span>
+{/snippet}
+
+{#snippet usesCell(coupon: Coupon)}
+	<span class="tabular-nums">{coupon.uses}{coupon.max_uses ? ` / ${coupon.max_uses}` : ''}</span>
+{/snippet}
+
+{#snippet endsCell(coupon: Coupon)}
+	<span class="text-muted-foreground">
+		{coupon.ends_at ? dateFormatter.format(new Date(coupon.ends_at)) : '—'}
+	</span>
+{/snippet}
+
+{#snippet actionsCell(coupon: Coupon)}
+	<div class="flex justify-end">
+		<RowActions label="Acciones del cupón {coupon.code}">
+			<DropdownMenu.Item onSelect={() => submitForm(`cambiar-cupon-${coupon.id}`)}>
+				<Power />
+				{coupon.active ? 'Desactivar' : 'Activar'}
+			</DropdownMenu.Item>
+			<DropdownMenu.Separator />
+			<DropdownMenu.Item
+				variant="destructive"
+				onSelect={() =>
+					deletion.ask(`borrar-cupon-${coupon.id}`, `¿Borrar el cupón ${coupon.code}?`, {
+						description: 'Si ya se usó, se desactiva en vez de borrarse.'
+					})}
+			>
+				<Trash2 />
+				Borrar
+			</DropdownMenu.Item>
+		</RowActions>
+	</div>
+{/snippet}
 
 <PreviewTemplate
 	title="Cupones"
@@ -57,7 +149,33 @@
 	draft={newCoupon.draft}
 	previewTitle="Así se ve tu cupón"
 >
-	<FormSection title="Nuevo cupón" class="mb-8">
+	{#snippet lead()}
+		<DataTable
+			{rows}
+			{columns}
+			rowId={(coupon) => coupon.id}
+			label="Cupones"
+			{tabs}
+			search={{ placeholder: 'Buscar código' }}
+			summary={(total) => (total === 1 ? '1 cupón' : `${total} cupones`)}
+		>
+			{#snippet actions()}
+				<Button href="#nuevo-cupon" size="sm">
+					<Plus />
+					Crear cupón
+				</Button>
+			{/snippet}
+			{#snippet empty()}
+				<p>
+					{data.coupons.length === 0
+						? 'Todavía no hay cupones. Crea el primero aquí abajo.'
+						: 'No hay cupones con ese filtro.'}
+				</p>
+			{/snippet}
+		</DataTable>
+	{/snippet}
+
+	<FormSection id="nuevo-cupon" title="Nuevo cupón">
 		<form
 			method="POST"
 			action="?/create"
@@ -146,95 +264,20 @@
 			</div>
 		</form>
 	</FormSection>
-
-	{#if data.coupons.length === 0}
-		<p
-			class="text-muted-foreground border-border border border-dashed px-6 py-16 text-center text-sm"
-		>
-			Todavía no hay cupones.
-		</p>
-	{:else}
-		<div class="border-border bg-card overflow-hidden rounded-lg border">
-			<Table.Root class="table-stack">
-				<Table.Header>
-					<Table.Row>
-						<Table.Head>Código</Table.Head>
-						<Table.Head>Descuento</Table.Head>
-						<Table.Head>Mínimo</Table.Head>
-						<Table.Head>Usos</Table.Head>
-						<Table.Head>Vence</Table.Head>
-						<Table.Head></Table.Head>
-					</Table.Row>
-				</Table.Header>
-
-				<Table.Body>
-					{#each data.coupons as coupon (coupon.id)}
-						<Table.Row>
-							<Table.Cell data-label="Código">
-								<span class="font-medium">{coupon.code}</span>
-								{#if !coupon.active}
-									<Badge variant="outline" class="ml-2">Inactivo</Badge>
-								{/if}
-							</Table.Cell>
-
-							<Table.Cell data-label="Descuento">
-								{coupon.type === 'percent' ? `${coupon.value}%` : money.format(coupon.value)}
-							</Table.Cell>
-
-							<Table.Cell data-label="Mínimo" class="tabular-nums">
-								{coupon.min_subtotal > 0 ? money.format(coupon.min_subtotal) : '—'}
-							</Table.Cell>
-
-							<Table.Cell data-label="Usos" class="tabular-nums">
-								{coupon.uses}{coupon.max_uses ? ` / ${coupon.max_uses}` : ''}
-							</Table.Cell>
-
-							<Table.Cell data-label="Vence" class="text-muted-foreground text-sm">
-								{coupon.ends_at ? dateFormatter.format(new Date(coupon.ends_at)) : '—'}
-							</Table.Cell>
-
-							<Table.Cell data-label="" class="text-right">
-								<div class="flex justify-end gap-1">
-									<form method="POST" action="?/toggle" use:enhance>
-										<input type="hidden" name="id" value={coupon.id} />
-										<input type="hidden" name="active" value={String(!coupon.active)} />
-										<Button type="submit" size="sm" variant="ghost">
-											{coupon.active ? 'Desactivar' : 'Activar'}
-										</Button>
-									</form>
-
-									<form
-										id="borrar-cupon-{coupon.id}"
-										method="POST"
-										action="?/delete"
-										use:enhance={onDelete}
-									>
-										<input type="hidden" name="id" value={coupon.id} />
-										<Button
-											type="button"
-											size="sm"
-											variant="ghost"
-											class="text-destructive"
-											aria-label="Borrar cupón {coupon.code}"
-											onclick={() =>
-												deletion.ask(
-													`borrar-cupon-${coupon.id}`,
-													`¿Borrar el cupón ${coupon.code}?`,
-													{ description: 'Si ya se usó, se desactiva en vez de borrarse.' }
-												)}
-										>
-											<Trash2 class="size-3" />
-										</Button>
-									</form>
-								</div>
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
-	{/if}
 </PreviewTemplate>
+
+<!-- Los envía el menú de cada fila, que se cierra al elegir: el form vive aquí. -->
+<div hidden>
+	{#each data.coupons as coupon (coupon.id)}
+		<form id="cambiar-cupon-{coupon.id}" method="POST" action="?/toggle" use:enhance>
+			<input type="hidden" name="id" value={coupon.id} />
+			<input type="hidden" name="active" value={String(!coupon.active)} />
+		</form>
+		<form id="borrar-cupon-{coupon.id}" method="POST" action="?/delete" use:enhance={onDelete}>
+			<input type="hidden" name="id" value={coupon.id} />
+		</form>
+	{/each}
+</div>
 
 <ConfirmDeleteDialog
 	bind:open={deletion.open}

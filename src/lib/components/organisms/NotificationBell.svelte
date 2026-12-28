@@ -8,6 +8,7 @@ sola conexión.
 -->
 <script lang="ts">
 	// Tipos
+	import type { ButtonVariant } from '$lib/components/atoms/button';
 	import type { NotificationCenter } from '$lib/stores/notification-center.svelte';
 
 	// Iconos
@@ -38,10 +39,11 @@ sola conexión.
 		/** La bandeja completa y sus acciones (`/admin/notifications`). */
 		basePath: string;
 		align?: 'start' | 'end';
+		variant?: ButtonVariant;
 		class?: string;
 	}
 
-	let { center, basePath, align = 'end', class: className }: Props = $props();
+	let { center, basePath, align = 'end', variant = 'ghost', class: className }: Props = $props();
 
 	let open = $state(false);
 	let sending = $state(false);
@@ -70,7 +72,7 @@ sola conexión.
 
 <Popover.Root bind:open {onOpenChange}>
 	<Popover.Trigger
-		class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative flex-none', className)}
+		class={cn(buttonVariants({ variant, size: 'icon-sm' }), 'relative flex-none', className)}
 		aria-label={label}
 	>
 		<Bell class="size-4" />

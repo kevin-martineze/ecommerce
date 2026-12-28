@@ -15,9 +15,15 @@
 		productSlug?: string;
 		/** Al elegir color se salta a la primera foto de ese color. */
 		activeValueId: string | null;
+		/**
+		 * En computador, todas las fotos una debajo de otra mientras la
+		 * información queda fija al lado, como las páginas de una revista.
+		 * Atelier y Maison. En celular sigue la foto grande con miniaturas.
+		 */
+		stacked?: boolean;
 	}
 
-	let { images, productName, productSlug, activeValueId }: Props = $props();
+	let { images, productName, productSlug, activeValueId, stacked = false }: Props = $props();
 
 	const transitionName = $derived(
 		productSlug ? `producto-${productSlug.replace(/[^a-z0-9]/g, '-')}` : 'none'
@@ -44,7 +50,31 @@
 
 <!-- `product-gallery` es el gancho con que una plantilla viste las fotos desde
      `app.css`, igual que `product-card` en la tarjeta. -->
-<div class="product-gallery grid gap-4 md:grid-cols-[auto_1fr]">
+{#if stacked && visible.length > 1}
+	<!-- Solo en computador: la galería de abajo se esconde ahí. -->
+	<div class="product-gallery hidden gap-4 lg:grid">
+		{#each visible as image, index (image.id)}
+			<div style={index === 0 ? `view-transition-name: ${transitionName}` : undefined}>
+				<ProductImage
+					src={image.url_full}
+					srcset="{image.url_card} 800w, {image.url_full} 1600w"
+					sizes="55vw"
+					alt={image.alt ?? productName}
+					lqip={image.lqip}
+					eager={index === 0}
+					ratio="portrait"
+				/>
+			</div>
+		{/each}
+	</div>
+{/if}
+
+<div
+	class={cn(
+		'product-gallery grid gap-4 md:grid-cols-[auto_1fr]',
+		stacked && visible.length > 1 && 'lg:hidden'
+	)}
+>
 	{#if visible.length > 1}
 		<div class="order-2 flex gap-2 overflow-x-auto md:order-1 md:flex-col md:overflow-visible">
 			{#each visible as image, index (image.id)}

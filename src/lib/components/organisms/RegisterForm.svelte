@@ -537,7 +537,12 @@
 		<p class="text-destructive text-sm">{result.error}</p>
 	{/if}
 
-	<div class="space-y-3">
+	<!-- En celular la barra queda pegada abajo mientras se ve el formulario:
+	     los tres planes con su lista completa son más altos que la pantalla, y
+	     había que bajar hasta el final para poder seguir. -->
+	<div
+		class="max-sm:bg-background max-sm:border-border space-y-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+	>
 		{#if hydrated && plans.length > 0 && steps[currentStep]?.id !== 'plan'}
 			<!-- Lo que se está comprando no desaparece al pasar de paso: decidir el
 			     plan y luego no verlo más es la forma fácil de dudar al final. -->

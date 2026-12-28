@@ -13,6 +13,7 @@
 		CORNER_OPTIONS,
 		FONT_OPTIONS,
 		HERO_OPTIONS,
+		heroName,
 		HEX_COLOR
 	} from '$lib/domain/theme';
 
@@ -45,7 +46,7 @@
 	}: Props = $props();
 
 	const info = $derived(templateOf(template));
-	const templateHero = $derived(HERO_OPTIONS.find((option) => option.code === info.hero));
+	const templateHero = $derived(heroName(info.hero));
 
 	const accentError = $derived(accentProblem(template, accent));
 </script>
@@ -134,7 +135,7 @@
 				value=""
 				bind:group={hero}
 				label="De la plantilla"
-				hint={templateHero ? `Hoy: ${templateHero.name.toLowerCase()}` : undefined}
+				hint={`Hoy: ${templateHero.toLowerCase()}`}
 			/>
 
 			{#each HERO_OPTIONS as option (option.code)}

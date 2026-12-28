@@ -13,8 +13,10 @@ borrador que sale de su ViewModel.
 	import type { StorefrontDraft } from '$lib/domain/preview';
 
 	// Componentes
+	import { useAppShell } from '$lib/components/layouts/app-shell';
 	import PageLayout from '$lib/components/layouts/PageLayout.svelte';
 	import PageHeader from '$lib/components/molecules/PageHeader.svelte';
+	import PageIntro from '$lib/components/molecules/PageIntro.svelte';
 	import PreviewPanel from '$lib/components/organisms/PreviewPanel.svelte';
 	import PreviewSheet from '$lib/components/organisms/PreviewSheet.svelte';
 
@@ -32,6 +34,8 @@ borrador que sale de su ViewModel.
 		previewTitle: string;
 		/** La cabecera se queda arriba desde `md` (por defecto); `false` la apaga. */
 		stickyHeader?: boolean;
+		/** A todo el ancho, antes del formulario: el listado del módulo. */
+		lead?: Snippet;
 		children: Snippet;
 	}
 
@@ -45,13 +49,32 @@ borrador que sale de su ViewModel.
 		draft,
 		previewTitle,
 		stickyHeader,
+		lead,
 		children
 	}: Props = $props();
+
+	// En el panel el título va en la barra y la descripción, en el contenido.
+	const shell = useAppShell();
+	const hasIntro = $derived(Boolean(description || intro));
 </script>
 
-<PageLayout asideWidth="half" asideOnMobile={false} {stickyHeader}>
+{#snippet introBlock()}
+	<PageIntro {description} children={intro} />
+{/snippet}
+
+<PageLayout
+	asideWidth="half"
+	asideOnMobile={false}
+	{stickyHeader}
+	{lead}
+	intro={shell && hasIntro ? introBlock : undefined}
+>
 	{#snippet header()}
-		<PageHeader {title} {description} {back} {actions} children={intro} />
+		{#if shell}
+			<PageHeader variant="bar" {title} {back} {actions} start={shell.start} end={shell.end} />
+		{:else}
+			<PageHeader {title} {description} {back} {actions} children={intro} />
+		{/if}
 	{/snippet}
 
 	{#snippet aside()}

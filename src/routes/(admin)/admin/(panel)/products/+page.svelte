@@ -1,22 +1,22 @@
 <script lang="ts">
 	// Tipos
+	import type { DataColumn } from '$lib/components/organisms/DataTable.svelte';
 	import type { PageData } from './$types';
 
-	// Svelte
-	import { untrack } from 'svelte';
-
 	// Iconos
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 
 	// App
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	// Componentes
 	import { Badge } from '$lib/components/atoms/badge';
 	import { Button } from '$lib/components/atoms/button';
-	import { Input } from '$lib/components/atoms/input';
-	import * as Table from '$lib/components/atoms/table';
+	import * as DropdownMenu from '$lib/components/atoms/dropdown-menu';
+	import RowActions from '$lib/components/molecules/RowActions.svelte';
+	import DataTable from '$lib/components/organisms/DataTable.svelte';
 	import PageTemplate from '$lib/components/templates/PageTemplate.svelte';
 
 	// Utilidades
@@ -28,10 +28,9 @@
 
 	let { data }: Props = $props();
 
-	const money = useMoney();
+	type Product = PageData['products'][number];
 
-	// Valor inicial del buscador: la URL manda a partir de aquí.
-	let search = $state(untrack(() => data.search ?? ''));
+	const money = useMoney();
 
 	const statusLabel = {
 		draft: 'Borrador',
@@ -39,102 +38,141 @@
 		archived: 'Archivado'
 	};
 
-	function submitSearch(event: SubmitEvent) {
-		event.preventDefault();
+	const STATUSES: Product['status'][] = ['active', 'draft', 'archived'];
 
-		const url = new URL(page.url);
-		const term = search.trim();
+	const status = $derived(page.url.searchParams.get('status'));
+	const rows = $derived(
+		STATUSES.some((candidate) => candidate === status)
+			? data.products.filter((product) => product.status === status)
+			: data.products
+	);
 
-		if (term) url.searchParams.set('q', term);
-		else url.searchParams.delete('q');
+	const tabs = $derived({
+		param: 'status',
+		label: 'Estado del producto',
+		options: [
+			{ value: '', label: 'Todos' },
+			{ value: 'active', label: 'Publicados' },
+			{
+				value: 'draft',
+				label: 'Borradores',
+				count: data.products.filter((product) => product.status === 'draft').length
+			},
+			{ value: 'archived', label: 'Archivados' }
+		]
+	});
 
-		goto(url, { keepFocus: true, noScroll: true });
-	}
+	const columns: DataColumn<Product>[] = [
+		{ id: 'photo', header: '', cell: photoCell, class: 'w-16' },
+		{ id: 'name', header: 'Producto', cell: nameCell },
+		{ id: 'category', header: 'Categoría', cell: categoryCell, hideable: true },
+		{ id: 'status', header: 'Estado', cell: statusCell, hideable: true },
+		{ id: 'stock', header: 'Stock', cell: stockCell, hideable: true, class: 'md:text-right' },
+		{ id: 'price', header: 'Precio', cell: priceCell, hideable: true, class: 'md:text-right' },
+		{ id: 'actions', header: '', cell: actionsCell, class: 'w-12' }
+	];
 </script>
 
 <svelte:head>
 	<title>Productos — Globerce</title>
 </svelte:head>
 
-<PageTemplate title="Productos" description="{data.products.length} productos.">
-	{#snippet actions()}
-		<div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-			<form onsubmit={submitSearch} class="flex min-w-0 flex-1 gap-2 sm:flex-none">
-				<Input bind:value={search} placeholder="Buscar producto" class="min-w-0 flex-1 sm:w-48" />
-				<Button type="submit" variant="outline">Buscar</Button>
-			</form>
-
-			<Button href="/admin/products/new" class="w-full sm:w-auto">
-				<Plus class="mr-2 size-4" />
-				Nuevo producto
-			</Button>
-		</div>
-	{/snippet}
-
-	{#if data.products.length === 0}
-		<div
-			class="border-border flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-20 text-center"
-		>
-			<h2 class="text-xl">Todavía no hay productos</h2>
-			<p class="text-muted-foreground max-w-sm text-sm">
-				Crea la primera: nombre, precio, fotos y las variaciones con su inventario.
-			</p>
-			<Button href="/admin/products/new">Crear producto</Button>
-		</div>
+{#snippet photoCell(product: Product)}
+	{#if product.thumbnail_url}
+		<img src={product.thumbnail_url} alt="" class="bg-muted size-10 rounded-md object-cover" />
 	{:else}
-		<div class="border-border bg-card overflow-hidden rounded-lg border">
-			<Table.Root class="table-stack">
-				<Table.Header>
-					<Table.Row>
-						<Table.Head class="w-16"></Table.Head>
-						<Table.Head>Producto</Table.Head>
-						<Table.Head>Categoría</Table.Head>
-						<Table.Head>Precio</Table.Head>
-						<Table.Head>Stock</Table.Head>
-						<Table.Head>Estado</Table.Head>
-					</Table.Row>
-				</Table.Header>
-
-				<Table.Body>
-					{#each data.products as product (product.id)}
-						{@const stock = product.total_stock}
-						<Table.Row>
-							<Table.Cell data-label="">
-								{#if product.thumbnail_url}
-									<img src={product.thumbnail_url} alt="" class="bg-muted size-12 object-cover" />
-								{:else}
-									<div class="bg-muted size-12"></div>
-								{/if}
-							</Table.Cell>
-
-							<Table.Cell data-label="Producto">
-								<a href="/admin/products/{product.id}" class="font-medium">{product.name}</a>
-								<p class="text-muted-foreground text-xs">/{product.slug}</p>
-							</Table.Cell>
-
-							<Table.Cell data-label="Categoría" class="text-muted-foreground text-sm">
-								{product.category_name ?? '—'}
-							</Table.Cell>
-
-							<Table.Cell data-label="Precio" class="tabular-nums"
-								>{money.format(product.base_price)}</Table.Cell
-							>
-
-							<Table.Cell data-label="Stock">
-								<span class={stock === 0 ? 'text-destructive' : stock <= 5 ? 'text-sale' : ''}>
-									{stock}
-								</span>
-							</Table.Cell>
-
-							<Table.Cell data-label="Estado">
-								<Badge variant={product.status === 'active' ? 'secondary' : 'outline'}>
-									{statusLabel[product.status]}
-								</Badge>
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
+		<div class="bg-muted size-10 rounded-md"></div>
 	{/if}
+{/snippet}
+
+{#snippet nameCell(product: Product)}
+	<span class="min-w-0">
+		<a
+			href="/admin/products/{product.id}"
+			class="block truncate font-medium underline-offset-4 hover:underline">{product.name}</a
+		>
+		<span class="text-muted-foreground block truncate text-xs">/{product.slug}</span>
+	</span>
+{/snippet}
+
+{#snippet categoryCell(product: Product)}
+	<span class="text-muted-foreground">{product.category_name ?? '—'}</span>
+{/snippet}
+
+{#snippet statusCell(product: Product)}
+	<Badge
+		variant="outline"
+		class={product.status === 'active' ? 'px-1.5' : 'text-muted-foreground px-1.5'}
+	>
+		{statusLabel[product.status]}
+	</Badge>
+{/snippet}
+
+{#snippet stockCell(product: Product)}
+	<span
+		class={[
+			'tabular-nums',
+			product.total_stock === 0 ? 'text-destructive' : product.total_stock <= 5 && 'text-sale'
+		]}
+	>
+		{product.total_stock}
+	</span>
+{/snippet}
+
+{#snippet priceCell(product: Product)}
+	<span class="tabular-nums">{money.format(product.base_price)}</span>
+{/snippet}
+
+{#snippet actionsCell(product: Product)}
+	<div class="flex justify-end">
+		<RowActions label="Acciones de {product.name}">
+			<DropdownMenu.Item>
+				{#snippet child({ props })}
+					<a {...props} href="/admin/products/{product.id}"><Pencil /> Editar</a>
+				{/snippet}
+			</DropdownMenu.Item>
+			{#if product.status === 'active'}
+				<DropdownMenu.Item>
+					{#snippet child({ props })}
+						<a
+							{...props}
+							href="{data.storeUrl}/shop/{product.slug}"
+							target="_blank"
+							rel="noopener noreferrer"><ExternalLink /> Ver en la tienda</a
+						>
+					{/snippet}
+				</DropdownMenu.Item>
+			{/if}
+		</RowActions>
+	</div>
+{/snippet}
+
+<PageTemplate title="Productos" width="full">
+	<DataTable
+		{rows}
+		{columns}
+		rowId={(product) => product.id}
+		label="Productos"
+		{tabs}
+		search={{ placeholder: 'Buscar producto' }}
+		summary={(total) => (total === 1 ? '1 producto' : `${total} productos`)}
+	>
+		{#snippet actions()}
+			<Button href="/admin/products/new" size="sm">
+				<Plus />
+				Crear producto
+			</Button>
+		{/snippet}
+		{#snippet empty()}
+			{#if data.search || status}
+				<p>No hay productos con ese filtro.</p>
+			{:else}
+				<h2 class="text-foreground text-base">Todavía no hay productos</h2>
+				<p class="max-w-sm">
+					Crea el primero: nombre, precio, fotos y las variaciones con su inventario.
+				</p>
+				<Button href="/admin/products/new">Crear producto</Button>
+			{/if}
+		{/snippet}
+	</DataTable>
 </PageTemplate>

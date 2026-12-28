@@ -1,6 +1,7 @@
 // Los layouts: estructura, slots y scroll (CLAUDE.md, regla 21). Son del
 // proyecto, con la metodología de GlobUI: cada uno marca `data-layout`, y cada
 // slot `data-slot` y `data-scroll` (`fixed` o `scroll`). No pintan contenido.
+export { useAppShell } from './app-shell';
 export { default as AppShellLayout } from './AppShellLayout.svelte';
 export { default as AuthLayout } from './AuthLayout.svelte';
 export { default as CanvasLayout } from './CanvasLayout.svelte';

@@ -8,8 +8,11 @@
  * no envejezcan sin remedio se regeneran con este script cuando cambie la
  * vitrina:
  *
- *   pnpm dev                                   (en otra terminal)
- *   node scripts/marketing-screenshots.mjs http://casa-oliva.localhost:5173
+ *   node scripts/marketing-screenshots.mjs https://<tienda>.globerce.store [producto]
+ *
+ * Sirve una tienda de producción: el script solo lee páginas públicas y usa
+ * el carrito del navegador, que no crea pedidos. El nombre de la tienda no
+ * sale en las fotos (`anonymize`).
  *
  * La tienda tiene que tener productos con fotos y una colección en portada.
  * Todo se hace con Playwright, que ya es dependencia: las fotos se pasan a
@@ -25,17 +28,27 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'src/lib/assets/marketing');
 const STORE = process.argv[2];
+/** El comienzo del slug del producto que se fotografía en su ficha. */
+const PRODUCT = process.argv[3] ?? '';
 
 if (!STORE) {
 	console.error(
-		'Falta la dirección de la tienda. Ej: node scripts/marketing-screenshots.mjs http://casa-oliva.localhost:5173'
+		'Falta la dirección de la tienda. Ej: node scripts/marketing-screenshots.mjs https://<tienda>.globerce.store'
 	);
 	process.exit(1);
 }
 
+/**
+ * Espera a que la red se calme. En producción puede quedar algo abierto
+ * (analítica, avisos), así que pasado el plazo se sigue igual.
+ */
+async function idle(page) {
+	await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+}
+
 /** Recorre la página para que carguen las fotos perezosas, y vuelve arriba. */
 async function settle(page) {
-	await page.waitForLoadState('networkidle');
+	await idle(page);
 	await page.evaluate(async () => {
 		for (let y = 0; y < document.body.scrollHeight; y += 400) {
 			window.scrollTo(0, y);
@@ -43,7 +56,7 @@ async function settle(page) {
 		}
 		window.scrollTo(0, 0);
 	});
-	await page.waitForLoadState('networkidle');
+	await idle(page);
 	await page.waitForTimeout(1000);
 }
 
@@ -101,7 +114,65 @@ async function toWebp(page, png, name, widths, crop = null) {
 }
 
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch();
+// `PW_CHANNEL=chrome` usa el Chrome instalado si Playwright no bajó el suyo.
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL });
+
+/**
+ * La landing no enseña el nombre ni la dirección de la tienda que fotografía:
+ * se oculta el logo de la cabecera y la franja de avisos de arriba, que suele
+ * decir de dónde es la tienda.
+ */
+async function anonymize(page) {
+	await page.addStyleTag({
+		content:
+			'[data-slot="banner"] { display: none !important; } header a[href="/"] { visibility: hidden !important; }'
+	});
+	await page.waitForTimeout(300);
+}
+
+/** Abre una página de la tienda, deja cargar sus fotos y oculta la marca. */
+async function open(page, path) {
+	await page.goto(`${STORE}${path}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	await settle(page);
+	await anonymize(page);
+}
+
+/** Echa al carrito (que vive en el navegador) el producto de esa ficha. */
+async function addToCart(page, path) {
+	await page.goto(`${STORE}${path}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	await idle(page);
+	await page
+		.getByRole('button', { name: /^Agregar/ })
+		.first()
+		.click();
+	await page.waitForTimeout(500);
+}
+
+/**
+ * Las cuatro pantallas del recorrido de una compra (`StoreTour`): portada,
+ * catálogo, ficha y carrito, en el contexto que se le pase.
+ */
+async function tour(page) {
+	await open(page, '/');
+	const portada = await page.screenshot();
+	await open(page, '/shop');
+	const catalogo = await page.screenshot();
+	const ficha = await productHref(page, PRODUCT);
+	const otra = await page.locator('a[href^="/shop/"]').nth(2).getAttribute('href');
+	await open(page, ficha);
+	const producto = await page.screenshot();
+	await addToCart(page, ficha);
+	await addToCart(page, otra);
+	await open(page, '/cart');
+	// Los totales los cotiza el servidor después de cargar: se espera a que
+	// el subtotal deje de estar en cero.
+	await page.waitForFunction(() => !/Subtotal\s*\$0\b/.test(document.body.innerText), null, {
+		timeout: 20000
+	});
+	await page.waitForTimeout(500);
+	const carrito = await page.screenshot();
+	return { portada, catalogo, producto, carrito };
+}
 
 // Escritorio: 1440 de ancho, a 2x para que se lea nítido encogido.
 const desktop = await browser.newContext({
@@ -110,13 +181,7 @@ const desktop = await browser.newContext({
 	locale: 'es-CO'
 });
 const d = await desktop.newPage();
-
-await d.goto(`${STORE}/`);
-await settle(d);
-const portada = await d.screenshot();
-await d.evaluate(() => window.scrollTo(0, 900));
-await d.waitForTimeout(800);
-const destacados = await d.screenshot();
+const enEscritorio = await tour(d);
 
 // Celular: el de un teléfono corriente, a 3x.
 const mobile = await browser.newContext({
@@ -127,20 +192,27 @@ const mobile = await browser.newContext({
 	locale: 'es-CO'
 });
 const m = await mobile.newPage();
-
-await m.goto(`${STORE}/shop`);
-await settle(m);
-const catalogo = await m.screenshot();
-await m.goto(`${STORE}${await productHref(m, 'conjunto')}`);
-await settle(m);
-const producto = await m.screenshot();
+const enCelular = await tour(m);
 
 console.log('Capturas en WebP:');
-await toWebp(d, portada, 'store-cover', [960, 1920]);
-// Solo la franja de destacados: título y la fila de productos con su precio.
-await toWebp(d, destacados, 'store-highlights', [960, 1920], { top: 0.19, bottom: 0.92 });
-await toWebp(d, catalogo, 'store-catalog-mobile', [300, 600]);
-await toWebp(d, producto, 'store-product-mobile', [300, 600]);
+for (const [name, png] of Object.entries({
+	cover: enEscritorio.portada,
+	catalog: enEscritorio.catalogo,
+	product: enEscritorio.producto,
+	cart: enEscritorio.carrito
+})) {
+	await toWebp(d, png, `store-${name}`, [960, 1920]);
+}
+for (const [name, png] of Object.entries({
+	cover: enCelular.portada,
+	catalog: enCelular.catalogo,
+	product: enCelular.producto,
+	cart: enCelular.carrito
+})) {
+	await toWebp(d, png, `store-${name}-mobile`, [300, 600]);
+}
+const portada = enEscritorio.portada;
+const catalogo = enCelular.catalogo;
 
 // La tarjeta social: la de siempre, con la tienda de verdad a la derecha.
 const fonts = pathToFileURL(join(ROOT, 'node_modules/@fontsource-variable')).href;

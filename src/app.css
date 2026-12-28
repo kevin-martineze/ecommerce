@@ -2,12 +2,13 @@
 @import 'tw-animate-css';
 /*
  * Cada familia con su sitio:
- * - Hanken Grotesk: el panel y las tiendas de los clientes (cuerpo).
+ * - Hanken Grotesk: las tiendas de los clientes (cuerpo).
  * - Fraunces: titulares de la plantilla de tienda por defecto.
  * - Inter Tight: el sitio comercial de Globerce entero, títulos y cuerpo.
  *   Grotesca cerrada y pesada en titular: es lo que hace que una portada
  *   de producto se lea como producto y no como revista.
  * - Bodoni Moda y Jost: titulares y cuerpo de la plantilla Maison.
+ * - Geist: el panel de tiendas y la plataforma, como los bloques de shadcn.
  * El navegador solo descarga la que alguna regla use en la página, así que
  * una tienda no carga un byte de Inter Tight ni el sitio comercial de Fraunces.
  * Nada de mono para números: los datos van en la misma fuente del cuerpo,
@@ -19,9 +20,70 @@
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource-variable/bodoni-moda/opsz.css';
 @import '@fontsource-variable/jost';
+@import '@fontsource-variable/geist';
 
 /* `dark:` sigue a la clase `dark` del `<html>`, pero nunca dentro de una tienda (ver abajo). */
 @custom-variant dark (:is(html.dark:not(:has([data-storefront-template]))) &);
+
+/*
+ * Los estados de las primitivas, como los publica shadcn-svelte. Sin esto,
+ * `data-active:` acierta con `data-active="false"` y `data-open:`,
+ * `data-checked:` o `data-horizontal:` no aciertan nunca, porque bits-ui
+ * escribe `data-state` y `data-orientation`.
+ */
+@custom-variant data-open {
+	&:where([data-state='open']),
+	&:where([data-open]:not([data-open='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-closed {
+	&:where([data-state='closed']),
+	&:where([data-closed]:not([data-closed='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-checked {
+	&:where([data-state='checked']),
+	&:where([data-checked]:not([data-checked='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-unchecked {
+	&:where([data-state='unchecked']),
+	&:where([data-unchecked]:not([data-unchecked='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-active {
+	&:where([data-state='active']),
+	&:where([data-active]:not([data-active='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-disabled {
+	&:where([data-disabled='true']),
+	&:where([data-disabled]:not([data-disabled='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-horizontal {
+	&:where([data-orientation='horizontal']) {
+		@slot;
+	}
+}
+
+@custom-variant data-vertical {
+	&:where([data-orientation='vertical']) {
+		@slot;
+	}
+}
 
 /*
  * Paleta editorial: neutros cálidos (stone) sobre papel crudo.
@@ -229,10 +291,11 @@ html:has([data-storefront-template]) {
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
 
-	--radius-sm: calc(var(--radius) + 2px);
-	--radius-md: calc(var(--radius) + 4px);
+	/* El panel pone sus propios pasos (`--step-*`, ver `.admin-shell`). */
+	--radius-sm: var(--step-sm, calc(var(--radius) + 2px));
+	--radius-md: var(--step-md, calc(var(--radius) + 4px));
 	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) + 8px);
+	--radius-xl: var(--step-xl, calc(var(--radius) + 8px));
 
 	/* Ritmo editorial: proporciones fijas para que la foto mande */
 	--aspect-portrait: 3 / 4;
@@ -447,64 +510,72 @@ html:has([data-storefront-template]) {
 	--sale-foreground: #0f3a35;
 	--success: #a3d9c9;
 	--success-foreground: #0f3a35;
+
+	/* El brillo del widget de ventas (`SalesWidget`): Teal Claro y Teal
+	   Globin. Es la única luz de color de la página, y solo vive ahí. */
+	--glow: #48a79c;
+	--glow-deep: #1e6f6b;
 }
 
 /*
- * El panel: neutro y claro, a la manera de un tablero de shadcn.
- *
- * Cascarón gris —ahí viven la barra lateral y el borde de la ventana— y el
- * contenido en un panel blanco con esquinas suaves (`.admin-inset`). Sobre
- * ese blanco, las cajas y tablas van en blanco con borde: la jerarquía la
- * dan los bordes y el aire, no los fondos. Se probó lino y se probó oscuro;
- * lo que cansa menos durante horas es esto.
- *
- * Lo único de marca que se conserva es lo que se pulsa: Teal Globin para la
- * acción y Teal Claro para el foco. Todo lo demás es gris neutro, para que
- * las fotos y los colores de cada tienda no compitan con la interfaz.
+ * El panel y la consola de la plataforma: el bloque `dashboard-01` de shadcn
+ * tal cual. Neutros puros, la acción en negro, barra lateral gris muy claro y
+ * el contenido en un panel blanco con esquinas suaves (`SidebarInset`). El
+ * color lo ponen las fotos y las señales (`--sale`, `--caution`, `--success`).
  *
  * Aislado en `.admin-shell` por la misma razón que `.marketing`: los átomos
  * son los mismos que usan las tiendas de los clientes, y una tienda no puede
  * cambiar de color porque el panel lo haga.
  */
 .admin-shell {
-	--background: #ffffff;
-	--foreground: #0e1a1c; /* Pizarra */
-	--card: #ffffff;
-	--card-foreground: #0e1a1c;
-	--popover: #ffffff;
-	--popover-foreground: #0e1a1c;
-	--primary: #1e6f6b; /* Teal Globin: la acción */
-	--primary-foreground: #ffffff;
-	--secondary: #f4f4f5;
-	--secondary-foreground: #0e1a1c;
-	--muted: #f4f4f5;
-	--muted-foreground: #64696b;
-	--accent: #f4f4f5;
-	--accent-foreground: #0e1a1c;
-	--border: #e4e4e7;
-	--input: #e4e4e7;
-	--ring: #48a79c; /* Teal Claro */
+	--background: oklch(1 0 0);
+	--foreground: oklch(0.145 0 0);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.145 0 0);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.145 0 0);
+	--primary: oklch(0.205 0 0);
+	--primary-foreground: oklch(0.985 0 0);
+	--secondary: oklch(0.97 0 0);
+	--secondary-foreground: oklch(0.205 0 0);
+	--muted: oklch(0.97 0 0);
+	--muted-foreground: oklch(0.54 0 0);
+	--accent: oklch(0.97 0 0);
+	--accent-foreground: oklch(0.205 0 0);
+	--border: oklch(0.922 0 0);
+	--input: oklch(0.922 0 0);
+	--ring: oklch(0.708 0 0);
 	--caution: #c0662f; /* Terracota: queda poco, alguien espera */
 
-	/* El cascarón: la barra lateral es del mismo gris que el fondo de la
-	   ventana, sin borde; lo que se destaca es el panel blanco de contenido. */
-	--sidebar: #f4f4f5;
-	--sidebar-foreground: #0e1a1c;
-	--sidebar-primary: #1e6f6b;
-	--sidebar-primary-foreground: #ffffff;
-	--sidebar-accent: #e7e7e9;
-	--sidebar-accent-foreground: #0e1a1c;
-	--sidebar-border: #e4e4e7;
-	--sidebar-ring: #48a79c;
+	--sidebar: oklch(0.985 0 0);
+	--sidebar-foreground: oklch(0.145 0 0);
+	--sidebar-primary: oklch(0.205 0 0);
+	--sidebar-primary-foreground: oklch(0.985 0 0);
+	--sidebar-accent: oklch(0.95 0 0);
+	--sidebar-accent-foreground: oklch(0.205 0 0);
+	--sidebar-border: oklch(0.922 0 0);
+	--sidebar-ring: oklch(0.708 0 0);
 
-	/* El radio de fábrica de shadcn: cajas en `rounded-lg`, tarjetas en
-	   `rounded-xl`. Interfaz tranquila: sin serif, hereda la Hanken de
-	   `:root` y el título de página ya la fuerza a sans en `@layer base`. */
 	--radius: 0.625rem;
 
 	background-color: var(--sidebar);
 	color: var(--foreground);
 	color-scheme: light;
+	font-family: var(--font-body);
+}
+
+/*
+ * La letra y los pasos de radio del panel van en `body` y no en `.admin-shell`:
+ * los menús, las hojas y los diálogos se pintan fuera del cascarón, pegados a
+ * `body`, y tienen que verse iguales.
+ */
+body:has(.admin-shell) {
+	--font-title: var(--font-body);
+	--font-body: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+	--step-sm: calc(var(--radius) * 0.6);
+	--step-md: calc(var(--radius) * 0.8);
+	--step-xl: calc(var(--radius) * 1.4);
+
 	font-family: var(--font-body);
 }
 
@@ -515,11 +586,6 @@ html:has([data-storefront-template]) {
  */
 .admin-shell[data-layout='stacked'] {
 	--layout-surface: var(--sidebar);
-}
-
-/* El panel blanco donde va el contenido, como el `SidebarInset` de shadcn. */
-.admin-inset {
-	background-color: var(--background);
 }
 
 /*
@@ -539,6 +605,9 @@ html:has([data-storefront-template]) {
  * y pisa lo suyo.
  */
 [data-storefront-template] {
+	--step-sm: initial;
+	--step-md: initial;
+	--step-xl: initial;
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.2 0 0);
 	--card: oklch(1 0 0);
@@ -602,6 +671,104 @@ html:has([data-storefront-template]) {
  */
 [data-storefront-template] .hero-veil {
 	background: linear-gradient(to top, rgb(0 0 0 / 55%), rgb(0 0 0 / 15%) 50%, transparent);
+}
+
+/*
+ * La franja de Vibrante: la lista va dos veces, así que correrla la mitad
+ * vuelve al principio sin salto. Se detiene con el cursor o el foco dentro.
+ */
+.product-marquee-track {
+	animation: product-marquee 60s linear infinite;
+}
+
+.product-marquee:hover .product-marquee-track,
+.product-marquee:focus-within .product-marquee-track {
+	animation-play-state: paused;
+}
+
+@keyframes product-marquee {
+	to {
+		translate: -50% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.product-marquee {
+		overflow-x: auto;
+	}
+
+	.product-marquee-track {
+		animation: none;
+	}
+}
+
+/*
+ * La pasarela de Galería. El carril mide su propio ancho (`cqw`): cada pieza
+ * ocupa una parte y el relleno de los lados deja la primera y la última al
+ * centro, con las vecinas asomando.
+ */
+.product-runway {
+	container-type: inline-size;
+}
+
+.product-runway-track {
+	--piece: 72cqw;
+	padding-inline: calc((100cqw - var(--piece)) / 2);
+	scrollbar-width: none;
+}
+
+.product-runway-track::-webkit-scrollbar {
+	display: none;
+}
+
+.product-runway-item {
+	width: var(--piece);
+}
+
+/* En computador caben tres: la primera arranca a la izquierda, sin hueco. */
+@media (min-width: 768px) {
+	.product-runway-track {
+		--piece: 30cqw;
+		padding-inline-start: 0;
+	}
+}
+
+/*
+ * La portada apilada (Moda). Todas las fotos comparten celda; cada una se
+ * corre según `--k` (su distancia al centro: -2, -1, 0, 1, 2) multiplicado
+ * por cuánto se abrió la pila. Arranca un poco abierta para que se lea como
+ * un montón de fotos y no como una sola; al bajar se despliega en fila.
+ * `--progress` lo escribe `scrollProgress` y queda en 1 con movimiento
+ * reducido: la fila abierta, quieta.
+ */
+.hero-stack {
+	--progress: 0;
+	--open: calc(0.18 + var(--progress) * 0.82);
+	/* Cuánto se corre cada foto, en anchos de foto. En celular se solapan. */
+	--step: 62%;
+}
+
+@media (min-width: 768px) {
+	.hero-stack {
+		--step: 104%;
+	}
+}
+
+.hero-stack-card {
+	grid-area: 1 / 1;
+	width: min(46vw, 15rem);
+	z-index: var(--z);
+	box-shadow: 0 24px 48px -24px rgb(0 0 0 / 35%);
+	translate: calc(var(--k) * var(--step) * var(--open))
+		calc(max(var(--k), calc(var(--k) * -1)) * 0.75rem * (1 - var(--progress)));
+	rotate: calc(var(--k) * 6deg * (1 - var(--progress)));
+	will-change: translate, rotate;
+}
+
+@media (min-width: 768px) {
+	.hero-stack-card {
+		width: min(17vw, 14rem);
+	}
 }
 
 /*
@@ -1100,8 +1267,8 @@ html:has([data-storefront-template]) {
 		filter: blur(16px);
 	}
 
-	/* Versión discreta: solo el borde, sin resplandor. Para listas y formularios. */
-	.ai-aurora-sutil::after {
+	/* Solo el resplandor, sin borde: la tarjeta conserva el suyo. Para las tarjetas de planes. */
+	.ai-aurora-halo::before {
 		content: none;
 	}
 
@@ -1201,7 +1368,11 @@ html:has([data-storefront-template]) {
 	 * porcentaje se mide contra el ancho del padre, no del celular; el marco lo
 	 * da el margen de la captura, que sí se mide contra el celular.
 	 */
+	/* `relative` es parte del marco: la isla se mide contra él. Sin esto se
+	   medía contra la página y salía como una píldora negra enorme encima del
+	   titular. */
 	.device-phone {
+		position: relative;
 		border-radius: 15% / 7%;
 		background: #111111;
 		box-shadow:
@@ -1209,25 +1380,27 @@ html:has([data-storefront-template]) {
 			0 40px 80px -20px rgb(0 0 0 / 45%);
 	}
 
-	/* La isla, sobre la barra de estado de la captura. */
+	/* La isla, en la franja de arriba del marco. */
 	.device-phone::before {
 		content: '';
 		position: absolute;
-		top: 3.2%;
+		top: 1.6%;
 		left: 50%;
 		z-index: 1;
 		width: 31%;
-		height: 3.6%;
+		height: 2.5%;
 		translate: -50% 0;
 		border-radius: 999px;
 		background: #111111;
 	}
 
+	/* Las capturas no traen barra de estado: arriba queda una franja del marco
+	   para la isla, y así no tapa la cabecera de la tienda. */
 	.device-phone > img {
 		display: block;
 		width: 93.2%;
 		height: auto;
-		margin: 3.4%;
+		margin: 9% 3.4% 3.4%;
 		border-radius: 12.5% / 5.8%;
 	}
 
@@ -1265,12 +1438,6 @@ html:has([data-storefront-template]) {
 
 	.device-browser-bar > i:nth-child(3) {
 		background: #61c554;
-	}
-
-	.device-browser-url {
-		border: 1px solid #e6e2da;
-		border-radius: 0.375rem;
-		background: #ffffff;
 	}
 
 	/*
