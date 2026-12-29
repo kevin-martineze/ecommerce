@@ -167,9 +167,9 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 			transition:morph={{ from: fab?.offsetWidth ?? 92 }}
 		>
 			<div class="lights" aria-hidden="true">
-				<span class="light light-violet"><span></span></span>
-				<span class="light light-indigo"><span></span></span>
-				<span class="light light-cyan"><span></span></span>
+				<span class="light light-teal"><span></span></span>
+				<span class="light light-pine"><span></span></span>
+				<span class="light light-mint"><span></span></span>
 			</div>
 
 			<div class="avatar">
@@ -247,17 +247,18 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 </div>
 
 <style>
-	/* La paleta de Eve es suya y no de la marca: vidrio oscuro con luz violeta
-	   y turquesa. Vive aquí para no tocar los tokens del sitio. */
+	/* La paleta de Eve son los verdes de Globerce: vidrio Botella casi negro
+	   con luz Teal Globin y Teal Claro. Son fijos y viven aquí porque la
+	   tarjeta es oscura en los dos temas y los tokens del sitio cambian. */
 	.eve-dock {
-		--eve-glass: #141417;
-		--eve-violet: #3b31e3;
-		--eve-indigo: #2c30b8;
-		--eve-teal: #2a9fb0;
-		--eve-cyan: #3fd2e4;
-		--eve-glow: #43c6db;
-		--eve-ink: #1b1f3a;
-		--eve-focus: #9af6ff;
+		--eve-glass: #0a1716;
+		--eve-teal: #1e6f6b; /* Teal Globin */
+		--eve-pine: #174740;
+		--eve-jade: #22716a;
+		--eve-mint: #2a7b73;
+		--eve-glow: #48a79c; /* Teal Claro */
+		--eve-ink: #0f3a35; /* Botella */
+		--eve-focus: #a3d9c9;
 		--eve-ease: cubic-bezier(0.65, 0, 0.2, 1);
 		--eve-spring: cubic-bezier(0.2, 0.9, 0.3, 1.2);
 
@@ -286,7 +287,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		background: var(--eve-glass);
 		box-shadow:
 			inset 0 0 0 1.5px rgb(255 255 255 / 12%),
-			0 16px 32px -8px rgb(13 15 38 / 45%),
+			0 16px 32px -8px rgb(6 26 23 / 45%),
 			0 18px 40px -12px color-mix(in srgb, var(--eve-glow) 55%, transparent);
 		animation: eve-arrive 0.5s var(--eve-spring) 0.8s backwards;
 		transition:
@@ -304,7 +305,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		scale: 0.9;
 		box-shadow:
 			inset 0 0 0 1.5px rgb(255 255 255 / 20%),
-			0 8px 16px -6px rgb(13 15 38 / 45%),
+			0 8px 16px -6px rgb(6 26 23 / 45%),
 			0 10px 30px -8px color-mix(in srgb, var(--eve-glow) 80%, transparent);
 	}
 
@@ -333,9 +334,9 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		inset: -40%;
 		z-index: -1;
 		background:
-			radial-gradient(35% 35% at 30% 30%, var(--eve-violet), transparent 70%),
-			radial-gradient(30% 30% at 70% 75%, var(--eve-cyan), transparent 70%),
-			radial-gradient(25% 25% at 75% 30%, var(--eve-indigo), transparent 70%);
+			radial-gradient(35% 35% at 30% 30%, var(--eve-teal), transparent 70%),
+			radial-gradient(30% 30% at 70% 75%, var(--eve-mint), transparent 70%),
+			radial-gradient(25% 25% at 75% 30%, var(--eve-pine), transparent 70%);
 		animation: eve-spin 14s linear infinite;
 	}
 
@@ -388,7 +389,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		color: #fff;
 		background: var(--eve-glass);
 		box-shadow:
-			0 26px 50px -22px rgb(10 12 24 / 55%),
+			0 26px 50px -22px rgb(6 26 23 / 55%),
 			0 34px 70px -26px color-mix(in srgb, var(--eve-glow) 75%, transparent);
 	}
 
@@ -432,68 +433,68 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		background: inherit;
 	}
 
-	.light-violet {
+	.light-teal {
 		left: 58%;
 		top: 32%;
 		width: 88%;
 		height: 46%;
-		background: var(--eve-violet);
+		background: var(--eve-teal);
 	}
 
-	.light-indigo {
+	.light-pine {
 		left: 80%;
 		top: 50%;
 		width: 50%;
 		height: 38%;
-		background: var(--eve-indigo);
+		background: var(--eve-pine);
 		opacity: 0.8;
 	}
 
-	.light-cyan {
+	.light-mint {
 		left: 24%;
 		top: 60%;
 		width: 86%;
 		height: 42%;
-		background: var(--eve-teal);
+		background: var(--eve-jade);
 	}
 
-	.light-violet > span {
+	.light-teal > span {
 		animation: eve-drift-a 9s ease-in-out infinite alternate;
 	}
 
-	.light-indigo > span {
+	.light-pine > span {
 		animation: eve-drift-b 7s ease-in-out infinite alternate;
 	}
 
-	.light-cyan > span {
+	.light-mint > span {
 		animation: eve-drift-c 11s ease-in-out infinite alternate;
 	}
 
 	/* Donde quedan en el chat (y donde aparecen sin animación). */
-	[data-step='chat'] .light-violet {
+	[data-step='chat'] .light-teal {
 		left: 30%;
 		top: 74%;
 		width: 115%;
 		height: 32%;
-		animation: eve-orbit-violet 1s var(--eve-ease) both;
+		animation: eve-orbit-teal 1s var(--eve-ease) both;
 	}
 
-	[data-step='chat'] .light-indigo {
+	[data-step='chat'] .light-pine {
 		left: 78%;
 		top: 80%;
 		width: 70%;
 		height: 30%;
 		opacity: 0.9;
-		animation: eve-orbit-indigo 1s var(--eve-ease) both;
+		animation: eve-orbit-pine 1s var(--eve-ease) both;
 	}
 
-	[data-step='chat'] .light-cyan {
+	[data-step='chat'] .light-mint {
 		left: 55%;
 		top: 102%;
 		width: 100%;
 		height: 36%;
-		background: var(--eve-cyan);
-		animation: eve-orbit-cyan 1s var(--eve-ease) both;
+		background: var(--eve-mint);
+		animation: eve-orbit-mint 1s var(--eve-ease) both;
 	}
 
 	/* Mientras giran, brillan más. */
@@ -587,7 +588,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 	.hello p {
 		margin: 8px 0 26px;
 		font-size: 1rem;
-		color: rgb(255 255 255 / 62%);
+		color: rgb(255 255 255 / 85%);
 	}
 
 	/* El botón claro: al presionarlo se vuelve vidrio, y así se queda mientras
@@ -596,7 +597,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		padding: 15px 30px;
 		border: 0;
 		border-radius: 999px;
-		background: linear-gradient(#fff, #c9d3dc);
+		background: linear-gradient(#fff, #d0dcd8);
 		color: var(--eve-ink);
 		font: inherit;
 		font-weight: 500;
@@ -773,7 +774,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 	.msg[data-from='you'] {
 		align-self: flex-end;
 		border-radius: 18px 18px 4px 18px;
-		background: linear-gradient(#fff, #dde4ea);
+		background: linear-gradient(#fff, #dfe8e5);
 		color: var(--eve-ink);
 	}
 
@@ -790,7 +791,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		margin-top: 10px;
 		padding: 7px 14px;
 		border-radius: 999px;
-		background: linear-gradient(#fff, #c9d3dc);
+		background: linear-gradient(#fff, #d0dcd8);
 		color: var(--eve-ink);
 		font-size: 0.875rem;
 		font-weight: 500;
@@ -825,7 +826,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		align-items: center;
 	}
 
-	/* Vidrio claro sobre la luz turquesa de abajo. */
+	/* Vidrio claro sobre la luz teal de abajo. */
 	.composer input {
 		flex: 1;
 		min-width: 0;
@@ -836,7 +837,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		color: #fff;
 		font: inherit;
 		font-size: 1rem;
-		background: linear-gradient(rgb(255 255 255 / 24%), rgb(255 255 255 / 10%));
+		background: linear-gradient(rgb(255 255 255 / 12%), rgb(255 255 255 / 4%));
 		box-shadow:
 			inset 0 0 0 1px rgb(255 255 255 / 32%),
 			inset 0 1px 1px rgb(255 255 255 / 30%);
@@ -846,7 +847,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 	}
 
 	.composer input::placeholder {
-		color: rgb(255 255 255 / 78%);
+		color: rgb(255 255 255 / 95%);
 	}
 
 	.composer input:focus-visible {
@@ -861,7 +862,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		height: 52px;
 		border: 0;
 		border-radius: 50%;
-		background: linear-gradient(#fff, #c9d3dc);
+		background: linear-gradient(#fff, #d0dcd8);
 		color: var(--eve-ink);
 		cursor: pointer;
 		box-shadow:
@@ -930,29 +931,29 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 	}
 
 	/* El recorrido de cada luz al empezar el chat: del saludo, por el borde,
-	   hasta abajo. El turquesa sube por la izquierda y baja por la derecha; el
-	   violeta baja por la derecha y cruza por abajo. */
-	@keyframes eve-orbit-cyan {
+	   hasta abajo. El claro sube por la izquierda y baja por la derecha; el
+	   teal baja por la derecha y cruza por abajo. */
+	@keyframes eve-orbit-mint {
 		0% {
 			left: 24%;
 			top: 60%;
 			width: 86%;
 			height: 42%;
-			background: var(--eve-teal);
+			background: var(--eve-jade);
 		}
 		22% {
 			left: 10%;
 			top: 14%;
 			width: 62%;
 			height: 40%;
-			background: var(--eve-teal);
+			background: var(--eve-jade);
 		}
 		45% {
 			left: 90%;
 			top: 22%;
 			width: 56%;
 			height: 40%;
-			background: var(--eve-teal);
+			background: var(--eve-jade);
 		}
 		70% {
 			left: 84%;
@@ -962,7 +963,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		}
 	}
 
-	@keyframes eve-orbit-violet {
+	@keyframes eve-orbit-teal {
 		0% {
 			left: 58%;
 			top: 32%;
@@ -989,7 +990,7 @@ muevan: todo cambia sin animación y Eve solo parpadea.
 		}
 	}
 
-	@keyframes eve-orbit-indigo {
+	@keyframes eve-orbit-pine {
 		0% {
 			left: 80%;
 			top: 50%;
