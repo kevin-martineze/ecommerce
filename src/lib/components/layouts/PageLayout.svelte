@@ -50,7 +50,10 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 		asideWidth?: 'sm' | 'half';
 		/** En celular la columna no se pinta: la página la ofrece de otra forma. */
 		asideOnMobile?: boolean;
-		/** El ancho máximo de la página. */
+		/**
+		 * El ancho máximo de la página. Dentro del panel `default` ocupa todo el
+		 * espacio: la barra lateral ya lo acota, y un tope dejaría un vacío al lado.
+		 */
 		width?: 'default' | 'narrow' | 'full';
 		/** La cabecera se queda arriba desde `md`. Una página que no la necesite la apaga. */
 		stickyHeader?: boolean;
@@ -154,13 +157,7 @@ celular va debajo, salvo que la página la oculte y la ofrezca de otra forma.
 			</div>
 		{/if}
 
-		<div
-			class={cn(
-				'px-4 py-4 md:py-6 lg:px-6',
-				width === 'default' && 'max-w-6xl',
-				width === 'narrow' && 'max-w-3xl'
-			)}
-		>
+		<div class={cn('px-4 py-4 md:py-6 lg:px-6', width === 'narrow' && 'max-w-3xl')}>
 			{@render body()}
 		</div>
 	</div>

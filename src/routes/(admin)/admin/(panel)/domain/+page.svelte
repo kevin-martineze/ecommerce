@@ -94,7 +94,7 @@
 			<form
 				method="POST"
 				action="?/save"
-				class="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end"
+				class="grid max-w-3xl gap-4 sm:grid-cols-[1fr_auto] sm:items-end"
 				use:enhance={submission.submit()}
 			>
 				<div class="space-y-2">

@@ -30,7 +30,6 @@
 <PageTemplate
 	title="Notificaciones"
 	description="Pedidos nuevos y pagos de tu tienda. Te llegan en vivo mientras tengas el panel abierto."
-	width="narrow"
 >
 	{#snippet actions()}
 		{#if data.inbox.unread > 0}

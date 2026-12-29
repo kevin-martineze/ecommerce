@@ -1083,15 +1083,15 @@ body:has(.admin-shell) {
 	.preview-focus {
 		outline: 2px solid var(--primary);
 		outline-offset: 4px;
-		scroll-margin-block: 6rem;
 	}
 
 	.preview-focus::after {
 		content: attr(data-preview-label);
 		position: absolute;
-		top: 0;
-		left: 0.5rem;
-		transform: translateY(-50%);
+		/* Encima del anillo (4px de aire y 2px de línea), para no tapar el campo. */
+		top: -6px;
+		left: -6px;
+		transform: translateY(-100%);
 		z-index: 20;
 		padding: 0.25rem 0.6rem;
 		border-radius: 0.25rem;
@@ -1104,6 +1104,12 @@ body:has(.admin-shell) {
 		text-transform: uppercase;
 		white-space: nowrap;
 		pointer-events: none;
+	}
+
+	.preview-focus-inside::after {
+		top: 0.5rem;
+		left: 0.5rem;
+		transform: none;
 	}
 
 	/*

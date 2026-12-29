@@ -34,6 +34,13 @@
 
 	let frame = $state<HTMLIFrameElement>();
 
+	/**
+	 * El panel ya escucha. La tienda avisa una sola vez que está lista: si el
+	 * `iframe` viniera en el HTML del servidor podría avisar antes de que esta
+	 * página arranque, y el borrador no le llegaría nunca.
+	 */
+	let ready = $state(false);
+
 	const targetOrigin = $derived(new URL(src).origin);
 
 	/**
@@ -72,6 +79,7 @@
 		}
 
 		window.addEventListener('message', onMessage);
+		ready = true;
 
 		return () => window.removeEventListener('message', onMessage);
 	});
@@ -88,5 +96,7 @@
 			: 'border-border w-full rounded-lg border'
 	)}
 >
-	<iframe bind:this={frame} {src} {title} class="size-full border-0"></iframe>
+	{#if ready}
+		<iframe bind:this={frame} {src} {title} class="size-full border-0"></iframe>
+	{/if}
 </div>
