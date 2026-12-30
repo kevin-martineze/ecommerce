@@ -47,10 +47,10 @@ cordel y se mece (`hang`) o flota sin cordel (`float`).
 			y2="224"
 			gradientUnits="userSpaceOnUse"
 		>
-			<stop offset="0" stop-color="#C9C2FF" />
-			<stop offset=".42" stop-color="#6E5CFF" />
-			<stop offset=".8" stop-color="#4F7BF5" />
-			<stop offset="1" stop-color="#5FE3F0" />
+			<stop offset="0" stop-color="#D6F0E8" />
+			<stop offset=".42" stop-color="#2F857C" />
+			<stop offset=".8" stop-color="#1E6F6B" />
+			<stop offset="1" stop-color="#7FD3C2" />
 		</linearGradient>
 		<path
 			id="{uid}-shape"
@@ -106,7 +106,7 @@ cordel y se mece (`hang`) o flota sin cordel (`float`).
 						cy="208"
 						rx="50"
 						ry="16"
-						fill="#9AF6FF"
+						fill="#BFEFE2"
 						fill-opacity=".85"
 						filter="url(#{uid}-blur-9)"
 					/>
@@ -153,7 +153,7 @@ cordel y se mece (`hang`) o flota sin cordel (`float`).
 	}
 
 	.body {
-		filter: drop-shadow(0 10px 18px rgb(95 227 240 / 45%));
+		filter: drop-shadow(0 10px 18px rgb(72 167 156 / 45%));
 	}
 
 	/* El brillo de la base respira, como si tuviera luz propia. */
